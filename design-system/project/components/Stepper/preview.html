@@ -1,0 +1,6 @@
+<!-- @dsCard group="Parcours" height=110 -->
+<div id="root" style="padding:24px;background:var(--paper)"></div>
+<script>
+const {Stepper}=window.CyrSoftLab;
+ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(Stepper,{steps:['Idée','Plan','Maquette','Construction','Mise en service','Suivi'],current:2}));
+</script>

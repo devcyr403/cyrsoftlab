@@ -1,0 +1,14 @@
+{
+  "v": 3,
+  "layout": "files",
+  "createdOnFiles": { "v": 1, "at": "2026-12-14T19:42:51Z" },
+  "title": "CyrSoftLab",
+  "namespace": "CyrSoftLab",
+  "libraries": [{ "name": "react", "version": "18" }, { "name": "react-dom", "version": "18" }],
+  "sections": {},
+  "groups": [],
+  "assetGroups": {},
+  "blobs": {},
+  "docs": { "sections": [] },
+  "lastChange": { "by": "Dev", "at": "2026-12-14T19:42:51Z", "via": "Claude (chat)", "note": "Création du design system L'Atelier (direction A validée en phase 1)" }
+}

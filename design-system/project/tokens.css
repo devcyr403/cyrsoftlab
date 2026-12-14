@@ -1,0 +1,93 @@
+/* CyrSoftLab — L'Atelier — generated from tokens.json */
+
+:root, [data-theme="papier"] {
+  --paper: #F3EEE5;
+  --paper-raised: #FBF8F2;
+  --paper-sunken: #E9E2D5;
+  --ink: #16140F;
+  --ink-muted: #5C5548;
+  --on-ink: #F3EEE5;
+  --graphite: #CFC7B8;
+  --line-strong: #857D6E;
+  --signal: #FF5A1F;
+  --on-signal: #16140F;
+  --signal-text: #B83A0B;
+  --circuit: #1E6B57;
+  --on-circuit: #F3EEE5;
+  --circuit-glow: #24876D;
+  --circuit-wash: #DCEBE3;
+  --danger: #A3241A;
+  --caution: #7A5200;
+  --focus: #1E6B57;
+  --shadow-float: 0 1px 0 #16140F14, 0 18px 40px -20px #16140F59;
+}
+
+[data-theme="nuit"] {
+  --paper: #121110;
+  --paper-raised: #1C1A17;
+  --paper-sunken: #0B0A09;
+  --ink: #F3EEE5;
+  --ink-muted: #A9A091;
+  --on-ink: #16140F;
+  --graphite: #3A362F;
+  --line-strong: #7A7266;
+  --signal: #FF6A33;
+  --on-signal: #16140F;
+  --signal-text: #FF8A5C;
+  --circuit: #4FB394;
+  --on-circuit: #121110;
+  --circuit-glow: #7FE0C0;
+  --circuit-wash: #16302A;
+  --danger: #FF8E80;
+  --caution: #E8B04A;
+  --focus: #7FE0C0;
+  --shadow-float: 0 1px 0 #00000066, 0 18px 40px -16px #000000B3;
+}
+
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+  --space-32: 128px;
+  --radius-xs: 2px;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+  --duration-quick: 140ms;
+  --duration-base: 280ms;
+  --duration-draw: 900ms;
+  --ease-settle: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-draw: cubic-bezier(0.65, 0, 0.35, 1);
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-sans: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+
+.display-xl { font-family: var(--font-display); font-size: 88px; line-height: 0.95; font-weight: 380; letter-spacing: -0.02em; font-variation-settings: 'opsz' 144; }
+
+.display-l { font-family: var(--font-display); font-size: 64px; line-height: 1; font-weight: 400; letter-spacing: -0.015em; font-variation-settings: 'opsz' 144; }
+
+.heading-1 { font-family: var(--font-display); font-size: 44px; line-height: 1.08; font-weight: 450; letter-spacing: -0.01em; font-variation-settings: 'opsz' 72; }
+
+.heading-2 { font-family: var(--font-display); font-size: 32px; line-height: 1.15; font-weight: 500; font-variation-settings: 'opsz' 48; }
+
+.heading-3 { font-family: var(--font-display); font-size: 24px; line-height: 1.25; font-weight: 550; font-variation-settings: 'opsz' 24; }
+
+.lead { font-family: var(--font-sans); font-size: 20px; line-height: 1.5; font-weight: 400; }
+
+.body { font-family: var(--font-sans); font-size: 16px; line-height: 1.625; font-weight: 400; }
+
+.body-s { font-family: var(--font-sans); font-size: 14px; line-height: 1.57; font-weight: 400; }
+
+.label { font-family: var(--font-sans); font-size: 15px; line-height: 1.33; font-weight: 560; }
+
+.annotation { font-family: var(--font-mono); font-size: 12px; line-height: 1.33; font-weight: 500; letter-spacing: 0.06em; }
+
+.code { font-family: var(--font-mono); font-size: 14px; line-height: 1.57; font-weight: 400; }

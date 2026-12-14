@@ -1,0 +1,8 @@
+<!-- @dsCard group="Formulaires" height=200 -->
+<div id="root" style="display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:20px;background:var(--paper)"></div>
+<script>
+const {Field}=window.CyrSoftLab; const e=React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(e(React.Fragment,null,
+ e(Field,{label:'Votre adresse e-mail',type:'email',autoComplete:'email',placeholder:'nom@entreprise.com',help:'Nous vous envoyons un code à 6 chiffres. Pas de mot de passe.'}),
+ e(Field,{label:'Votre adresse e-mail',type:'email',defaultValue:'awa.entreprise.com',error:'il manque le @ dans l\'adresse.'})));
+</script>

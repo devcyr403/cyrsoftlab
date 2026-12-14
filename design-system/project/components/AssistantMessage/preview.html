@@ -1,0 +1,8 @@
+<!-- @dsCard group="Assistant" height=260 -->
+<div id="root" style="display:flex;flex-direction:column;gap:16px;padding:24px;background:var(--paper)"></div>
+<script>
+const {AssistantMessage}=window.CyrSoftLab; const e=React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(e(React.Fragment,null,
+ e(AssistantMessage,{choices:['Restaurant','Boutique','Événements','Autre']},'Bonsoir. Je suis l\'assistant de CyrSoftLab. Que fait votre entreprise ? Je vous montre ce qu\'on pourrait construire.'),
+ e(AssistantMessage,{from:'visitor'},'J\'ai un restaurant à Lomé, on prend les commandes par téléphone.')));
+</script>

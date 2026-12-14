@@ -1,0 +1,9 @@
+<!-- @dsCard group="Atelier" height=240 -->
+<div id="root" style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px;padding:24px;background:var(--paper)"></div>
+<script>
+const {ToolCard}=window.CyrSoftLab; const e=React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(e(React.Fragment,null,
+ e(ToolCard,{title:'Commande et paiement',benefit:'Vos clients commandent et paient depuis leur téléphone, sans appel.',adds:'Paiement mobile',active:true}),
+ e(ToolCard,{title:'Réponses WhatsApp',benefit:'Les questions fréquentes reçoivent une réponse, même la nuit.',adds:'Assistant WhatsApp'}),
+ e(ToolCard,{title:'Billetterie',benefit:'Vendez vos places en ligne et contrôlez les entrées au QR code.',adds:'Billets QR',demo:true})));
+</script>
