@@ -9,7 +9,7 @@ Recommandation : un site Next.js pour le public, une API Django pour la logique 
 - **Site vitrine (Next.js 16, TypeScript, Tailwind, GSAP, React Three Fiber)** : pages pré-rendues pour la vitesse et le référencement, 3D chargée après le premier affichage.
 - **API et tableau de bord (Django 6.1)** : code par e-mail, réservations, assistant IA, notifications, rappels automatiques. Le tableau de bord s'appuie sur l'admin Django avec le thème Unfold, habillé aux couleurs Forge.
 - **Données** : PostgreSQL, Redis pour les files d'attente, le cache et la limitation des tentatives.
-- **Services externes** : un fournisseur d'e-mails transactionnels, l'API WhatsApp Business, un modèle de langage pour l'assistant, Google Agenda pour les disponibilités et les liens de visio.
+- **Services externes** : votre messagerie pro pour les e-mails, l'API WhatsApp Business (après vérification du compte Meta), un modèle de langage pour l'assistant, Google Agenda pour les disponibilités et les liens de visio.
 - **Déploiement** : Docker Compose derrière Caddy (HTTPS automatique), images construites par GitHub Actions, sauvegardes quotidiennes hors du VPS.
 
 Ce choix s'appuie sur ce que l'équipe maîtrise déjà (Python, Django, React) et garde un seul langage par rôle. Dix questions restent à trancher avant de coder ; elles sont listées à la fin.
@@ -36,8 +36,8 @@ Chaque brique est choisie pour un rôle précis ; les versions sont les dernièr
 | Base de données | PostgreSQL 17 | Contraintes fortes (pas de double réservation), recherche plein texte, JSON. | MySQL : correct, mais moins de garde-fous pour les créneaux. |
 | Tâches de fond | Celery + Redis, Celery Beat pour les tâches planifiées | Rappels, envois d'e-mails et de WhatsApp en arrière-plan avec nouvelles tentatives. | Tâches lancées dans la requête : lentes et perdues en cas d'erreur. |
 | Assistant IA | SDK Python du fournisseur de modèle de langage, avec appels d'outils | Réponses guidées par des outils (créneaux libres, fiche prospect) plutôt que du texte libre. | Modèle hébergé sur le VPS : trop lourd pour le serveur et moins fiable. |
-| E-mails | Fournisseur transactionnel (Brevo, Postmark ou Amazon SES) via django-anymail | Délivrabilité : codes et confirmations qui n'arrivent pas en indésirables. | Serveur SMTP sur le VPS : mauvaise réputation d'envoi. |
-| WhatsApp | API WhatsApp Business (Cloud API de Meta) | Rappels et confirmations par modèles validés ; liens « wa.me » pour l'équipe. | Passerelles non officielles : risque de blocage du numéro. |
+| E-mails | Messagerie pro (SMTP) au lancement, fournisseur transactionnel (Brevo, Postmark ou SES) si besoin, via django-anymail | Délivrabilité : codes et confirmations qui n'arrivent pas en indésirables. | Serveur SMTP sur le VPS : mauvaise réputation d'envoi. |
+| WhatsApp | Liens « wa.me » au lancement ; API WhatsApp Business (Cloud API de Meta) après vérification du compte Meta Business | Rappels et confirmations par modèles validés ; liens « wa.me » pour l'équipe. | Passerelles non officielles : risque de blocage du numéro. |
 | Agenda et visio | Google Agenda (API) avec liens Google Meet | Les créneaux tiennent compte du vrai agenda de l'équipe ; lien de visio créé à la réservation. | Jitsi auto-hébergé : à garder en solution de secours. |
 | Mesure d'audience | Umami auto-hébergé + événements du parcours en base | Sans cookie publicitaire, données gardées sur le serveur. | Google Analytics : bandeau de consentement et données hors de votre contrôle. |
 
@@ -94,7 +94,7 @@ Statuts d'un rendez-vous : demandé, confirmé, reporté, annulé, honoré, abse
 - Celery Beat déclenche les rappels (par exemple la veille et une heure avant ; délais à fixer par l'équipe).
 - Chaque envoi passe par une tâche Celery avec nouvelles tentatives et figure dans `notifications_log`.
 - L'équipe est prévenue de chaque nouvelle réservation, annulation et nouveau prospect.
-- Côté WhatsApp, Meta [facture chaque modèle délivré](https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing.md) ; un modèle « utilitaire » envoyé pendant une conversation ouverte avec le client est gratuit. Les rappels sont donc des modèles utilitaires, sans contenu publicitaire.
+- Côté WhatsApp, Meta [facture chaque modèle délivré](https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing.md) ; un modèle « utilitaire » envoyé pendant une conversation ouverte avec le client est gratuit. Les rappels WhatsApp seront donc des modèles utilitaires, sans contenu publicitaire, activés après la vérification du compte Meta Business ; d'ici là, les rappels partent par e-mail.
 
 ## Performance, 3D, accessibilité et référencement
 
@@ -183,7 +183,7 @@ Six lots, chacun livré en pré-production et validé par toi avant le suivant ;
    - Validation : une réservation de bout en bout avec e-mail et invitation reçus.
 4. **Tableau de bord** : rendez-vous, calendrier, disponibilités, prospects, notes, contact e-mail/WhatsApp/appel, statistiques.
    - Validation : l'équipe gère une semaine de rendez-vous de test.
-5. **Assistant et notifications** : assistant IA avec outils, résumés, rappels e-mail et WhatsApp.
+5. **Assistant et notifications** : assistant IA avec outils, résumés, rappels par e-mail ; rappels WhatsApp dès que le compte Meta Business est vérifié.
    - Validation : dix scénarios de conversation réussis, rappels reçus aux bons moments.
 6. **Tests, sécurité et lancement** : tests de bout en bout, audit de sécurité, tests multi-appareils, sauvegardes, supervision, mise en ligne sur le domaine.
    - Validation : liste de contrôle de lancement complète.
@@ -192,12 +192,12 @@ Six lots, chacun livré en pré-production et validé par toi avant le suivant ;
 
 Ces dix réponses fixent la configuration et permettent de chiffrer les lots.
 
-1. **VPS** : nombre de vCPU, mémoire, disque et système installé ? D'autres projets tournent-ils dessus ?
+1. **VPS** : nombre de vCPU, mémoire, disque et système installé ? D'autres projets tournent-ils dessus ? Lisible directement une fois le connecteur Hostinger branché.
 2. **Domaine** : quel nom de domaine, et chez quel registraire sont gérés les DNS ?
-3. **Localisation des données** : dans quel centre de données Hostinger se trouve le VPS, et CyrSoftLab est-elle établie au Togo ? À vérifier au regard des exigences de l'IPDCP.
-4. **E-mails** : Brevo, Postmark ou Amazon SES, et depuis quelle adresse (par exemple `bonjour@` + domaine) ?
-5. **WhatsApp** : un numéro dédié à l'API WhatsApp Business et un compte Meta Business vérifié sont-ils disponibles ?
-6. **Agenda** : l'équipe utilise-t-elle Google Workspace (Agenda, Meet) ? Sinon, Jitsi pour la visio.
+3. **Localisation des données** : dans quel centre de données Hostinger se trouve le VPS (lisible via le connecteur Hostinger), et CyrSoftLab est-elle établie au Togo ? À vérifier au regard des exigences de l'IPDCP.
+4. **E-mails** — décidé : l'expéditeur est votre adresse mail pro. Au lancement, envoi par le serveur SMTP de cette messagerie, avec SPF, DKIM et DMARC configurés sur le domaine ; passage à un fournisseur transactionnel si les volumes ou la délivrabilité l'exigent. Reste à préciser : qui héberge cette messagerie, et quelle adresse sert d'expéditeur ?
+5. **WhatsApp** — décidé : pas encore de compte Meta Business vérifié. Au lancement, confirmations et rappels par e-mail, et liens « wa.me » pour écrire sur WhatsApp. L'API WhatsApp Business arrive après la vérification du compte Meta Business, à lancer dès maintenant avec les documents de l'entreprise.
+6. **Agenda** — décidé : le compte Google de l'équipe gère les agendas et Meet. La plateforme s'y connecte par l'API Google Agenda pour lire les plages occupées et créer chaque rendez-vous avec son lien Meet. Reste à préciser : compte Google Workspace ou compte Gmail ?
 7. **Assistant** : quel fournisseur de modèle de langage, et quel budget mensuel maximal ?
 8. **Langues** : français seulement, ou anglais aussi dès le lancement ?
 9. **Rendez-vous** : combien de personnes reçoivent des rendez-vous, quelle durée par format, jusqu'à quand peut-on annuler, à quels moments envoyer les rappels ?
