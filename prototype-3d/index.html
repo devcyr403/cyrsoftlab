@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="nuit">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CyrSoftLab — Prototype 3D de l'ouverture</title>
+<meta name="claude:search" content="Prototype interactif en 3D de la page d'ouverture du site CyrSoftLab. Un téléphone pliable en 3D et des formes liquides brillantes réagissent au curseur ; le visiteur choisit son métier et ajoute des outils, et le téléphone se déplie. Ambiance forge, orange braise sur fond sombre, avec un mode jour.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Geist:wght@400..700&family=Geist+Mono:wght@400..600&display=swap">
+<style>
+:root{--bg:#140804;--raised:#22100A;--sunken:#0C0503;--ink:#FFF4EC;--muted:#CDB2A2;--pill:#FFF4EC;--on-pill:#1F0D05;--line:#B8957F;--glass:rgba(28,11,5,.58);--glass-line:rgba(255,214,190,.16);--ember:#FF6B1A;--on-ember:#1F0D05;--amber:#FFB020;--magenta:#F0457A;--ember-text:#FF9A63;--live:#4EE0A0;--live-wash:#0F2A20;--focus:#FFD08A;--h1:#C2410C;--h2:#6A1E07;--h3:#2A0E05;--px:0;--py:0}
+[data-theme=jour]{--bg:#FBF3EC;--raised:#FFFFFF;--sunken:#F3E6DA;--ink:#1F0D05;--muted:#6B4A3A;--pill:#1F0D05;--on-pill:#FFF4EC;--line:#9A7A68;--glass:rgba(255,255,255,.72);--glass-line:rgba(70,28,8,.12);--ember:#F2590C;--amber:#E89A0C;--magenta:#D62F66;--ember-text:#B4400A;--live:#0F6C4B;--live-wash:#DDF1E7;--focus:#1F0D05;--h1:#FFB98A;--h2:#FFD9BF;--h3:#FDEADB}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Geist,system-ui,sans-serif;overflow-x:clip;transition:background-color .32s,color .32s}
+h1,h2,h3{font-family:"Bricolage Grotesque","Arial Black",sans-serif;font-weight:800;letter-spacing:-.04em;margin:0}
+a{color:inherit}
+button,a{font:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;gap:12px;padding:14px 24px;border-radius:999px;border:1px solid transparent;font-weight:600;font-size:15px;text-decoration:none;cursor:pointer;transition:box-shadow .16s,transform .16s}
+.btn:hover{box-shadow:0 18px 50px -12px rgba(255,107,26,.55)}.btn:active{transform:scale(.98)}
+.pill{background:var(--pill);color:var(--on-pill)}.glass{background:var(--glass);border-color:var(--glass-line);color:var(--ink);backdrop-filter:blur(24px)}
+.arrow{display:inline-grid;place-items:center;width:28px;height:28px;margin-right:-8px;border-radius:999px;background:var(--ember);color:var(--on-ember);transition:transform .16s}.btn:hover .arrow{transform:rotate(-35deg)}
+.mono{font:500 12px/1.3 "Geist Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{position:relative;min-height:100vh;overflow:hidden;background:radial-gradient(120% 90% at calc(72% + var(--px)*6%) calc(8% + var(--py)*6%),var(--h1) 0%,var(--h2) 38%,var(--h3) 68%,var(--bg) 100%);transition:background .32s}
+#stage{position:absolute;inset:0;width:100%;height:100%;display:block}
+header{position:relative;z-index:3;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:24px clamp(16px,5vw,64px)}
+.logo{font:800 26px "Bricolage Grotesque",sans-serif;letter-spacing:-.03em;text-decoration:none}
+nav{display:flex;flex-wrap:wrap;gap:28px}nav a{text-decoration:none;color:var(--muted);font-size:15px;font-weight:500}nav a:hover{color:var(--ink)}
+.toggle{display:inline-flex;padding:4px;gap:4px;border-radius:999px;background:var(--glass);border:1px solid var(--glass-line)}
+.toggle button{border:0;background:transparent;color:var(--muted);padding:8px 16px;border-radius:999px;font-weight:600;font-size:14px;cursor:pointer;min-height:36px}
+.toggle button[aria-pressed=true]{background:var(--pill);color:var(--on-pill)}
+.copy{position:relative;z-index:2;max-width:620px;padding:clamp(24px,8vh,96px) clamp(16px,5vw,64px) 48px;display:flex;flex-direction:column;gap:24px;pointer-events:none}
+.copy a,.copy button{pointer-events:auto}
+.copy h1{font-size:clamp(56px,7.4vw,112px);line-height:.88}
+.w{display:inline-block;animation:forge 1.1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes forge{0%{opacity:0;filter:blur(14px);transform:translateY(.25em) scaleY(1.3);color:var(--ember)}55%{color:var(--amber)}100%{opacity:1;filter:none;transform:none}}
+.lead{font-size:20px;line-height:1.5;color:var(--muted);margin:0;max-width:30em}
+.live{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;padding:5px 12px;border-radius:999px;background:var(--glass);border:1px solid var(--glass-line);color:var(--live)}
+.live::before{content:"";width:7px;height:7px;border-radius:999px;background:var(--live)}
+.ctas{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+@media (max-width:820px){nav,.hcta{display:none!important}.hero{min-height:calc(100svh + 440px)}.copy{padding-top:8px}}
+</style>
+<section class="hero" id="top">
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <header>
+    <a class="logo" href="#top">CyrSoftLab</a>
+    <nav aria-label="Principale"><a href="#etabli">L'atelier</a><a href="#etabli">Solutions</a><a href="#etabli">Méthode</a><a href="#etabli">IA et automatisation</a></nav>
+    <div style="display:flex;gap:12px;align-items:center">
+      <div class="toggle" role="group" aria-label="Mode d'affichage"><button type="button" data-mode="jour" aria-pressed="false">Jour</button><button type="button" data-mode="nuit" aria-pressed="true">Nuit</button></div>
+      <a class="btn pill hcta" href="#etabli">Réserver un échange<span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+  </header>
+  <div class="copy">
+    <span class="live mono">Assistant en ligne</span>
+    <h1><span class="w">Vous</span> <span class="w" style="animation-delay:.08s">avez</span> <span class="w" style="animation-delay:.16s">l'idée.</span> <span class="w" style="animation-delay:.38s">Nous</span> <span class="w" style="animation-delay:.46s">la</span> <span class="w" style="animation-delay:.54s">forgeons.</span></h1>
+    <p class="lead">Dites-nous ce que fait votre entreprise, ajoutez des outils, et regardez le téléphone se déplier avec votre projet.</p>
+    <div class="ctas"><a class="btn pill" href="#etabli">Construire mon prototype<span class="arrow" aria-hidden="true">→</span></a><button class="btn glass" type="button" id="liteBtn">Version légère</button></div>
+  </div>
+</section>
+
+<style>
+#lite{display:none;position:absolute;right:clamp(16px,6vw,96px);top:50%;transform:translateY(-40%);z-index:1;gap:8px;perspective:1600px}
+.lite #lite{display:flex}.lite #stage{display:none}
+.scr{width:min(42vw,250px);aspect-ratio:1/2;border-radius:40px;border:9px solid #120804;box-shadow:0 30px 60px -24px rgba(0,0,0,.7);overflow:hidden;padding:20px;display:flex;flex-direction:column;gap:10px}
+.scr.l{background:linear-gradient(140deg,#FFB020,#FF6B1A 48%,#F0457A);color:#1F0D05;transform:rotateY(18deg)}
+.scr.r{background:var(--raised);transform:rotateY(-18deg)}
+@media (max-width:820px){#lite{position:relative;right:auto;top:auto;transform:none;justify-content:center;padding:0 16px 48px}}
+</style>
+<div id="lite" aria-hidden="true">
+  <div class="scr l"><span class="mono" id="lSector">Restaurant</span><h3 id="lTitle" style="font-size:34px;line-height:.92;transform:rotate(-6deg);margin:18px 0 8px">Commande et paiement</h3></div>
+  <div class="scr r"><span class="mono" style="color:var(--muted)">Votre plan</span><div id="lPlan" style="display:flex;flex-direction:column;gap:8px"></div></div>
+</div>
+
+<style>
+.bench{max-width:1240px;margin:0 auto;padding:72px clamp(16px,5vw,64px) 96px;display:flex;flex-direction:column;gap:32px}
+.bench h2{font-size:clamp(34px,4vw,48px);line-height:1}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:10px 22px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:var(--ink);font-weight:600;font-size:15px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ember);color:var(--on-ember);border-color:var(--ember);box-shadow:0 16px 40px -14px rgba(255,107,26,.55)}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px}
+.tool{position:relative;overflow:hidden;text-align:left;padding:24px;border-radius:20px;border:1px solid var(--glass-line);background:var(--glass);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;gap:10px;transition:transform .32s cubic-bezier(.2,.8,.2,1),border-color .16s}
+.tool:hover{transform:translateY(-4px);border-color:var(--line)}
+.tool[aria-pressed=true]{border-color:var(--ember);box-shadow:0 18px 50px -12px rgba(255,107,26,.55)}
+.tool b{font:700 22px/1.18 "Bricolage Grotesque",sans-serif;letter-spacing:-.01em}
+.tool span{color:var(--muted)}.tool i{font-style:normal;color:var(--ember-text)}
+.note{color:var(--muted);font-size:14px;margin:0}
+</style>
+<section class="bench" id="etabli">
+  <span class="mono" style="color:var(--ember-text)">L'établi — étape 01</span>
+  <h2>Que fait votre entreprise ?</h2>
+  <div class="row" id="sectors" role="group" aria-label="Votre métier"></div>
+  <div class="tools" id="tools"></div>
+  <p class="note">Prototype de démonstration de l'ouverture, à valider avant le développement. Menus et prix sont des exemples.</p>
+</section>
+
+<style>
+.cur{position:fixed;left:0;top:0;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:999px;background:linear-gradient(140deg,#FFB020,#FF6B1A,#F0457A);box-shadow:0 0 22px 6px rgba(255,107,26,.5);pointer-events:none;z-index:50;opacity:0;transition:transform .12s linear,opacity .25s}
+.cur-l{position:fixed;left:0;top:0;z-index:51;pointer-events:none;padding:4px 12px;border-radius:999px;background:var(--pill);color:var(--on-pill);font:600 13px Geist,sans-serif;opacity:0;transition:opacity .2s}
+@media (hover:none),(prefers-reduced-motion:reduce){.cur,.cur-l{display:none}}
+</style>
+<div class="cur" id="cur" aria-hidden="true"></div><div class="cur-l" id="curL" aria-hidden="true"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script>
+{
+const root=document.documentElement, $=(s)=>document.querySelector(s);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const S={
+  restaurant:{label:'Restaurant',title:'Commande et paiement',items:[['Attiéké poisson','2 500 F'],['Poulet braisé','4 000 F'],['Jus de bissap','500 F']],action:'Commander',
+    tools:[['pay','Commande et paiement','Vos clients commandent et paient depuis leur téléphone.','Paiement mobile'],['wa','Réponses WhatsApp','Les questions fréquentes reçoivent une réponse, même la nuit.','Assistant WhatsApp'],['book','Réservation de tables','Vos clients réservent en ligne et reçoivent un rappel.','Réservations']]},
+  boutique:{label:'Boutique',title:'Votre boutique en ligne',items:[['Robe en wax','15 000 F'],['Sac en raphia','9 000 F'],['Sandales en cuir','12 000 F']],action:'Ajouter au panier',
+    tools:[['shop','Boutique en ligne','Votre catalogue ouvert jour et nuit, avec panier et suivi.','Catalogue et panier'],['pay','Paiement mobile','Vos clients paient comme ils en ont l’habitude.','Paiement mobile'],['wa','Commandes WhatsApp','Une commande WhatsApp arrive dans votre tableau de bord.','Commandes WhatsApp']]},
+  events:{label:'Événements',title:'Billets en un scan',items:[['Pass standard','5 000 F'],['Pass VIP','20 000 F'],['Table de 6','90 000 F']],action:'Acheter un billet',
+    tools:[['ticket','Billetterie','Vendez vos places en ligne et suivez les ventes.','Billets QR'],['scan','Contrôle des entrées','Chaque billet est scanné à l’entrée, même hors connexion.','Scan hors ligne'],['remind','Rappels automatiques','L’adresse et l’heure partent la veille, par e-mail et WhatsApp.','Rappels']]}
+};
+const st={sector:'restaurant',active:{restaurant:['pay'],boutique:[],events:[]}};
+let redraw=()=>{};
+const esc=(t)=>String(t).replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function ui(){
+  const s=S[st.sector],act=st.active[st.sector];
+  $('#sectors').innerHTML=Object.keys(S).map(k=>`<button type="button" class="chip" data-s="${k}" aria-pressed="${k===st.sector}">${esc(S[k].label)}</button>`).join('');
+  $('#tools').innerHTML=s.tools.map(t=>`<button type="button" class="tool" data-t="${t[0]}" aria-pressed="${act.includes(t[0])}"><b>${esc(t[1])}</b><span>${esc(t[2])}</span><i class="mono">${act.includes(t[0])?'Ajouté : ':'+ '}${esc(t[3])}</i></button>`).join('');
+  $('#lSector').textContent=s.label;$('#lTitle').textContent=s.title;
+  $('#lPlan').innerHTML=plan().map(p=>`<div style="padding:10px 14px;border-radius:14px;background:var(--live-wash);font-weight:600;font-size:14px">${esc(p)}</div>`).join('')||'<p class="note">Ajoutez des outils depuis l’établi.</p>';
+  redraw();
+}
+function plan(){const s=S[st.sector];return s.tools.filter(t=>st.active[st.sector].includes(t[0])).map(t=>t[3]);}
+$('#sectors').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){st.sector=b.dataset.s;ui();}});
+$('#tools').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const a=st.active[st.sector],id=b.dataset.t;st.active[st.sector]=a.includes(id)?a.filter(x=>x!==id):a.concat(id);ui();});
+function setMode(m){root.dataset.theme=m;document.querySelectorAll('.toggle button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));try{localStorage.setItem('cs-theme',m)}catch(e){}redraw();}
+document.querySelectorAll('.toggle button').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
+let saved=null;try{saved=localStorage.getItem('cs-theme')}catch(e){}
+setMode(saved||(matchMedia('(prefers-color-scheme: light)').matches?'jour':'nuit'));
+const weak=(navigator.hardwareConcurrency||8)<=2||(navigator.deviceMemory||8)<=2||(navigator.connection&&navigator.connection.saveData);
+function setLite(on){document.body.classList.toggle('lite',on);$('#liteBtn').textContent=on?'Version 3D':'Version légère';}
+$('#liteBtn').addEventListener('click',()=>setLite(!document.body.classList.contains('lite')));
+/* cursor */
+const cur=$('#cur'),curL=$('#curL');const P={x:0,y:0,nx:0,ny:0};
+addEventListener('pointermove',e=>{
+  P.x=e.clientX;P.y=e.clientY;P.nx=e.clientX/innerWidth*2-1;P.ny=e.clientY/innerHeight*2-1;
+  root.style.setProperty('--px',(P.nx/2).toFixed(3));root.style.setProperty('--py',(P.ny/2).toFixed(3));
+  const t=e.target.closest&&e.target, tool=t&&t.closest('.tool'), inter=t&&t.closest('a,button');
+  cur.style.opacity=1;cur.style.transform=`translate(${e.clientX}px,${e.clientY}px) scale(${tool?2.6:inter?1.8:1})`;
+  curL.style.transform=`translate(${e.clientX+22}px,${e.clientY+18}px)`;
+  curL.textContent=tool?(tool.getAttribute('aria-pressed')==='true'?'Retirer':'Ajouter'):'';curL.style.opacity=tool?1:0;
+});
+addEventListener('pointerleave',()=>{cur.style.opacity=0;curL.style.opacity=0;});
+
+/* 3D */
+let gl=null;
+try{const c=document.createElement('canvas');gl=c.getContext('webgl2')||c.getContext('webgl');}catch(e){}
+if(!window.THREE||!gl||weak){setLite(true);ui();}
+else{
+  const T=THREE,cv=$('#stage');
+  const R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+  R.setPixelRatio(Math.min(devicePixelRatio,1.75));R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
+  const scene=new T.Scene(),cam=new T.PerspectiveCamera(32,1,.1,100);cam.position.set(0,0,15);
+  /* warm studio environment for reflections */
+  const env=new T.Scene();env.add(new T.Mesh(new T.BoxGeometry(30,30,30),new T.MeshBasicMaterial({color:0x1a0a05,side:T.BackSide})));
+  const lamp=(c,k,x,y,z,w,h)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(k),side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);env.add(m);};
+  lamp(0xff8a3d,6,8,9,6,10,6);lamp(0xffe0c0,4,-9,4,8,6,8);lamp(0xf0457a,3,2,-8,6,10,3);
+  const pm=new T.PMREMGenerator(R);scene.environment=pm.fromScene(env,.04).texture;
+  const key=new T.DirectionalLight(0xffd2b0,1.2);key.position.set(5,6,8);scene.add(key);scene.add(new T.AmbientLight(0xffffff,.25));
+
+  /* phone panels */
+  const W=2.6,H=5.4,r=.38,D=.12;
+  const shape=new T.Shape();shape.moveTo(-W/2+r,-H/2);shape.lineTo(W/2-r,-H/2);shape.quadraticCurveTo(W/2,-H/2,W/2,-H/2+r);shape.lineTo(W/2,H/2-r);shape.quadraticCurveTo(W/2,H/2,W/2-r,H/2);shape.lineTo(-W/2+r,H/2);shape.quadraticCurveTo(-W/2,H/2,-W/2,H/2-r);shape.lineTo(-W/2,-H/2+r);shape.quadraticCurveTo(-W/2,-H/2,-W/2+r,-H/2);
+  const body=new T.ExtrudeGeometry(shape,{depth:D,bevelEnabled:true,bevelThickness:.04,bevelSize:.04,bevelSegments:4,curveSegments:16});body.translate(0,0,-D/2);
+  const bezel=new T.MeshPhysicalMaterial({color:0x160904,metalness:.75,roughness:.28,clearcoat:1,clearcoatRoughness:.15});
+  const inner=new T.Shape();const w2=W-.22,h2=H-.22,r2=r-.1;inner.moveTo(-w2/2+r2,-h2/2);inner.lineTo(w2/2-r2,-h2/2);inner.quadraticCurveTo(w2/2,-h2/2,w2/2,-h2/2+r2);inner.lineTo(w2/2,h2/2-r2);inner.quadraticCurveTo(w2/2,h2/2,w2/2-r2,h2/2);inner.lineTo(-w2/2+r2,h2/2);inner.quadraticCurveTo(-w2/2,h2/2,-w2/2,h2/2-r2);inner.lineTo(-w2/2,-h2/2+r2);inner.quadraticCurveTo(-w2/2,-h2/2,-w2/2+r2,-h2/2);
+  const scrGeo=new T.ShapeGeometry(inner,16);{const uv=scrGeo.attributes.uv,p=scrGeo.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,p.getX(i)/w2+.5,p.getY(i)/h2+.5);}
+  const mkTex=()=>{const c=document.createElement('canvas');c.width=512;c.height=1064;const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=4;return{c,t};};
+  const LT=mkTex(),RT=mkTex();
+  const panel=(tex,side)=>{const pivot=new T.Group(),g=new T.Group();g.add(new T.Mesh(body,bezel));const s=new T.Mesh(scrGeo,new T.MeshPhysicalMaterial({map:tex.t,roughness:.18,clearcoat:1,clearcoatRoughness:.05,metalness:0,emissive:0xffffff,emissiveMap:tex.t,emissiveIntensity:.55}));s.position.z=D/2+.045;g.add(s);g.position.x=side*(W/2+.03);pivot.add(g);return pivot;};
+  const left=panel(LT,-1),right=panel(RT,1),phone=new T.Group();phone.add(left,right);scene.add(phone);
+
+  /* liquid blobs */
+  const uT={value:0};
+  const blobMat=()=>{const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.24,metalness:0,clearcoat:1,clearcoatRoughness:.1,envMapIntensity:.45});
+    m.onBeforeCompile=(sh)=>{sh.uniforms.uT=uT;sh.uniforms.uA={value:new T.Color(0xff9a0a)};sh.uniforms.uB={value:new T.Color(0xff4d0a)};sh.uniforms.uC={value:new T.Color(0xe02a62)};
+      sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uT;varying vec3 vP;').replace('#include <begin_vertex>','#include <begin_vertex>\nfloat d=sin(position.x*2.1+uT)*sin(position.y*2.4+uT*1.3)*sin(position.z*1.8+uT*.8);transformed+=normal*d*.22;vP=position;');
+      sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uA;uniform vec3 uB;uniform vec3 uC;varying vec3 vP;').replace('vec4 diffuseColor = vec4( diffuse, opacity );','float k=clamp(.4+.34*(vP.y-vP.x*.6),0.,1.);vec3 g=k>.5?mix(uB,uA,(k-.5)*2.):mix(uC,uB,k*2.);vec4 diffuseColor=vec4(g,opacity);');};
+    return m;};
+  const geo=new T.IcosahedronGeometry(1,40);
+  const blobs=[[1.05,-3.2,2.4,1],[.62,3.4,-2.2,.6],[.42,2.6,2.9,-.8],[.34,-2.6,-2.6,.4]].map(([s,x,y,z],i)=>{const m=new T.Mesh(geo,blobMat());m.scale.setScalar(s);m.userData={base:new T.Vector3(x,y,z),ph:i*1.7,s};scene.add(m);return m;});
+
+  /* screen drawing */
+  const css=(n)=>getComputedStyle(root).getPropertyValue(n).trim();
+  const rr=(x,a,b,w,h,r)=>{x.beginPath();x.roundRect?x.roundRect(a,b,w,h,r):x.rect(a,b,w,h);};
+  redraw=()=>{
+    const s=S[st.sector],p=plan(),open=Math.min(p.length,3)/3;target.open=open;
+    let x=LT.c.getContext('2d');const g=x.createLinearGradient(0,0,512,1064);g.addColorStop(0,'#FFB020');g.addColorStop(.48,'#FF6B1A');g.addColorStop(1,'#F0457A');x.fillStyle=g;x.fillRect(0,0,512,1064);
+    x.fillStyle='#1F0D05';x.font='500 22px "Geist Mono", monospace';x.fillText(s.label.toUpperCase(),40,70);
+    rr(x,330,40,140,44,22);x.setLineDash([6,5]);x.strokeStyle='#1F0D05';x.lineWidth=2;x.stroke();x.setLineDash([]);x.fillText('[DÉMO]',352,70);
+    x.save();x.translate(40,330);x.rotate(-.1);x.font='800 82px "Bricolage Grotesque", sans-serif';
+    const words=s.title.split(' ');let line='',y=0;words.forEach(w=>{const t=line?line+' '+w:w;if(x.measureText(t).width>430&&line){x.fillText(line,0,y);line=w;y+=78;}else line=t;});x.fillText(line,0,y);x.restore();
+    s.items.forEach((it,i)=>{const yy=560+i*96;rr(x,36,yy,440,76,26);x.fillStyle='rgba(31,13,5,.13)';x.fill();x.fillStyle='#1F0D05';x.font='600 28px Geist, sans-serif';x.fillText(it[0],64,yy+48);x.font='500 22px "Geist Mono", monospace';x.textAlign='right';x.fillText(it[1],450,yy+47);x.textAlign='left';});
+    rr(x,36,930,440,84,42);x.fillStyle='#1F0D05';x.fill();x.fillStyle='#FFF4EC';x.font='600 28px Geist, sans-serif';x.textAlign='center';x.fillText(s.action,256,982);x.textAlign='left';
+    LT.t.needsUpdate=true;
+    x=RT.c.getContext('2d');x.fillStyle=css('--raised');x.fillRect(0,0,512,1064);
+    x.fillStyle=css('--muted');x.font='500 22px "Geist Mono", monospace';x.fillText('VOTRE PLAN',40,80);
+    x.fillStyle=css('--ink');x.font='720 52px "Bricolage Grotesque", sans-serif';x.fillText('Votre '+s.label.toLowerCase().replace('événements','événement'),40,150);
+    if(!p.length){x.fillStyle=css('--muted');x.font='400 28px Geist, sans-serif';['Ajoutez des outils','depuis l’établi :','ils apparaissent ici.'].forEach((l,i)=>x.fillText(l,40,240+i*40));}
+    p.forEach((m,i)=>{const yy=210+i*104;rr(x,36,yy,440,84,26);x.fillStyle=css('--live-wash');x.fill();x.beginPath();x.arc(78,yy+42,10,0,7);x.fillStyle=css('--live');x.fill();x.fillStyle=css('--ink');x.font='600 30px Geist, sans-serif';x.fillText(m,106,yy+52);});
+    x.fillStyle=css('--muted');x.font='500 22px "Geist Mono", monospace';x.fillText('PROCHAINE ÉTAPE',40,930);x.fillStyle=css('--ink');x.font='600 28px Geist, sans-serif';x.fillText('Un échange avec l’équipe',40,975);
+    RT.t.needsUpdate=true;
+    const day=root.dataset.theme==='jour';R.toneMappingExposure=day?1.25:1.05;key.intensity=day?1.6:1.2;
+    if(reduce)requestAnimationFrame(frame);
+  };
+  const target={open:0},now={open:reduce?1:-.4,intro:reduce?1:0};
+  const fit=()=>{const w=cv.clientWidth,h=cv.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();const wide=w/h>1.05,hh=Math.tan(T.MathUtils.degToRad(cam.fov/2))*cam.position.z,hw=hh*cam.aspect;if(wide){phone.position.set(3.6,-.2,0);phone.scale.setScalar(1);}else{const sc=Math.min(.9,hw*1.7/5.4);phone.scale.setScalar(sc);phone.position.set(0,-hh+H*sc*.62,0);}blobs.forEach(b=>b.userData.k=wide?1:.55);};
+  new ResizeObserver(fit).observe(cv);fit();
+  let run=true;new IntersectionObserver(([e])=>{run=e.isIntersecting;if(run)loop();}).observe(cv);
+  document.addEventListener('visibilitychange',()=>{run=!document.hidden;if(run)loop();});
+  const ptr=new T.Vector3();let last=performance.now(),raf=0;
+  function frame(t){
+    const dt=Math.min((t-last)/1000,.05);last=t;uT.value+=reduce?0:dt*.9;
+    now.intro=Math.min(1,now.intro+dt*.7);
+    const goal=.35+.55*target.open;now.open=reduce?goal:now.open+(goal-now.open)*Math.min(1,dt*3);
+    const fold=(1-Math.max(0,now.open))*Math.PI*.5;left.rotation.y=fold;right.rotation.y=-fold;
+    const e=1-Math.pow(1-now.intro,3);
+    phone.rotation.y+=((reduce?0:P.nx*.35)-.12-phone.rotation.y)*Math.min(1,dt*4);
+    phone.rotation.x+=((reduce?0:P.ny*.18)+.05-phone.rotation.x)*Math.min(1,dt*4);
+    phone.children.forEach(c=>c.position.y=(1-e)*-3+(reduce?0:Math.sin(t/1600)*.08));
+    ptr.set(P.nx*6,-P.ny*3.5,1);
+    blobs.forEach((b,i)=>{const u=b.userData,bob=reduce?0:Math.sin(t/1400+u.ph)*.18;
+      const tx=u.base.x+(ptr.x-u.base.x)*.09,ty=u.base.y+bob+(ptr.y-u.base.y)*.09;
+      b.position.x+=(tx+phone.position.x*.6-b.position.x)*Math.min(1,dt*2.5);b.position.y+=(ty-b.position.y)*Math.min(1,dt*2.5);b.position.z=u.base.z;
+      b.rotation.x+=dt*.15;b.rotation.y+=dt*.2;b.scale.setScalar(u.s*e*(u.k||1));});
+    R.render(scene,cam);
+  }
+  function loop(){cancelAnimationFrame(raf);const tick=(t)=>{frame(t);if(run&&!reduce)raf=requestAnimationFrame(tick);};raf=requestAnimationFrame(tick);}
+  document.fonts.ready.then(()=>{redraw();if(reduce)requestAnimationFrame(frame);});
+  ui();loop();
+}
+if(location.hash==='#version-legere')setLite(true);
+}
+</script>
+</body>
+</html>
