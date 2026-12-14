@@ -1,6 +1,5 @@
 <!-- @dsCard height=288 -->
-<style>#cover{background:var(--bg)} html:not([data-theme="papier"]) #cover{background:var(--gradient-forge)}</style>
-<div id="cover" style="position:relative;width:960px;height:288px;overflow:hidden">
+<div id="cover" class="cs-stage" style="position:relative;width:960px;height:288px;overflow:hidden">
   <svg width="960" height="288" viewBox="0 0 960 288" style="position:absolute;inset:0" aria-hidden="true">
     <!-- blocs : ember 150x268 (pilule, bord bas perdu), pill 150x220 (bord haut perdu), magenta 150x150, amber 112x112 (disque), ember-deep 112x160 ; rayons = demi-côté (radius-pill)
          disposition : colonnes de pilules décalées, comme des pièces liquides qui montent dans la forge
@@ -8,7 +7,7 @@
          pas : --space-6 (24px) entre colonnes, --space-4 (16px) entre blocs ; reflets de 20px -->
     <style>
       .ember{fill:var(--ember)} .pill{fill:var(--pill)} .magenta{fill:var(--magenta)} .amber{fill:var(--amber)} .deep{fill:var(--ember-deep)}
-      .gloss{fill:var(--pill);opacity:.55}
+      .gloss{fill:var(--pill);opacity:.55} [data-theme="jour"] .gloss{fill:var(--on-pill)}
     </style>
     <rect class="ember" x="520" y="36" width="150" height="268" rx="75"/>
     <rect class="pill" x="694" y="-70" width="150" height="220" rx="75"/>

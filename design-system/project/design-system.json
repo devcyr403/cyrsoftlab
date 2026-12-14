@@ -26,8 +26,8 @@
   },
   "lastChange": {
     "by": "Dev",
-    "at": "2026-12-14T20:23:29Z",
+    "at": "2026-12-14T20:27:56Z",
     "via": "Claude (chat)",
-    "note": "Refonte visuelle « Forge » : thème sombre braise, dégradés liquides, Bricolage Grotesque, StatChip et SolutionCard"
+    "note": "Modes Jour et Nuit à égalité : foyer par mode (hearth-*), interrupteur ThemeToggle"
   }
 }

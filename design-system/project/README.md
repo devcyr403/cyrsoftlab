@@ -12,17 +12,20 @@ La Forge est l'univers visuel de la plateforme vitrine de CyrSoftLab. Le récit 
 
 ## Couleurs
 
-Deux thèmes : **Forge** (par défaut, sombre et lumineux) et **Papier** (clair, pour la réservation, les mentions et le tableau de bord si l'équipe le préfère). Les mêmes noms de tokens servent dans les deux.
+Deux modes, **Nuit** et **Jour**, de même rang : les mêmes noms de tokens servent dans les deux, et chaque composant est vérifié dans les deux.
 
-- **Les sections immersives** (ouverture, prototype vivant, conclusion) se posent sur `gradient-forge` : un foyer de braise en haut à droite qui s'éteint vers le noir. Les sections de lecture se posent sur `bg`.
+- **Choix du mode** : le site suit la préférence de l'appareil (`prefers-color-scheme`) ; sans préférence, il s'ouvre en Nuit, le mode signature. Le visiteur bascule avec `ThemeToggle` dans l'en-tête, et son choix est retenu.
+- **Nuit** : la forge la nuit, braise sur fond presque noir. **Jour** : la même forge en plein jour, lumière pêche sur fond crème, encre brun foncé. On ne réserve pas un mode à une partie du site : réservation, assistant et tableau de bord existent dans les deux.
+- **Les sections immersives** (ouverture, prototype vivant, conclusion) se posent sur le foyer, classe `cs-stage` : une tache de lumière en haut à droite (`hearth-core`) qui s'éteint vers `hearth-mid`, `hearth-edge` puis `bg`. Il suit le mode. Les sections de lecture se posent sur `bg`.
 - Panneaux pleins sur `bg-raised`, zones en retrait sur `bg-sunken`, cartes posées sur un dégradé en verre teinté : `glass` + `gradient-glass` + `blur-glass`, liseré `glass-line`.
-- Texte en `ink`, secondaire en `ink-muted`. Les deux tiennent 4,5:1 sur toutes les surfaces, y compris une carte en verre posée sur le point le plus chaud de `gradient-forge`.
-- **`ember` (la braise) est la couleur de marque** : aplats d'action, étape en cours, créneau choisi, cœur des formes 3D. Son libellé est toujours en `on-ember`. Pour un mot ou un lien orange, utiliser `ember-text`.
+- Texte en `ink`, secondaire en `ink-muted`. Les deux tiennent 4,5:1 sur toutes les surfaces, y compris une carte en verre posée sur le cœur du foyer, dans les deux modes.
+- **`ember` (la braise) est la couleur de marque** dans les deux modes : aplats d'action, étape en cours, créneau choisi, cœur des formes 3D. Son libellé est toujours en `on-ember`. Pour un mot ou un lien orange, utiliser `ember-text`.
 - **`gradient-ember`** (ambre, braise, magenta) est la matière liquide : formes 3D, `SolutionCard`, avatar de l'assistant. Jamais en texte : pas de texte en dégradé.
 - `amber` est le reflet (point lumineux, unités des chiffres), `magenta` la fin du dégradé : ni l'un ni l'autre n'indique un état.
 - **`live` (vert) veut dire « ça fonctionne »** : pastille « En service », automatisation, étapes faites. Messages de l'assistant sur `live-wash`.
 - Bordures de champs, cases et créneaux en `line-strong` (3:1). `glass-line` est décoratif.
 - `danger` et `caution` s'accompagnent toujours d'un mot (« Erreur : … », « Bientôt complet »).
+- Le passage d'un mode à l'autre est un fondu des couleurs sur `duration-base`, jamais un flash.
 - Interdits : dégradés bleu-violet, néons froids, texte en dégradé, particules génériques.
 
 ## Typographie
@@ -47,7 +50,7 @@ Deux thèmes : **Forge** (par défaut, sombre et lumineux) et **Papier** (clair,
 - **Les formes liquides** : des pièces 3D brillantes en `gradient-ember`, avec un reflet clair en haut à gauche. Elles flottent dans les sections immersives et se figent en interface quand on s'en approche. Version 2D (CSS ou SVG) sur les appareils modestes et en bas débit.
 - **Le bouton pilule** : `pill` avec la pastille `ember` qui porte la flèche ; la flèche pivote au survol.
 - **Les puces de chiffres** (`StatChip`) en verre ou sur `gradient-ember`, avec l'unité en `amber`.
-- **Le foyer** : `gradient-forge` se déplace doucement avec le défilement, pour que la lumière suive le visiteur de chapitre en chapitre.
+- **Le foyer** : le dégradé de `cs-stage` se déplace doucement avec le défilement, pour que la lumière suive le visiteur de chapitre en chapitre.
 
 ## Mouvement
 
@@ -73,4 +76,4 @@ Deux thèmes : **Forge** (par défaut, sombre et lumineux) et **Papier** (clair,
 
 ## Composants
 
-`Button`, `Tag`, `StatChip`, `SolutionCard`, `ToolCard`, `Stepper`, `AssistantMessage`, `Field`, `OtpInput`, `SlotPicker` : chargés par `components/bundle.js` sous `window.CyrSoftLab`, stylés par `components/bundle.css` (classes `cs-…`). Envelopper une section dans `cs-stage` pour obtenir le bon fond selon le thème. Lire le README de chaque composant avant de l'utiliser.
+`ThemeToggle`, `Button`, `Tag`, `StatChip`, `SolutionCard`, `ToolCard`, `Stepper`, `AssistantMessage`, `Field`, `OtpInput`, `SlotPicker` : chargés par `components/bundle.js` sous `window.CyrSoftLab`, stylés par `components/bundle.css` (classes `cs-…`). Envelopper une section immersive dans `cs-stage` pour obtenir le foyer du mode en cours. Lire le README de chaque composant avant de l'utiliser.

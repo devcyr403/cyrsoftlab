@@ -1,9 +1,12 @@
 /* CyrSoftLab — generated from tokens.json */
 
-:root, [data-theme="forge"] {
+:root, [data-theme="nuit"] {
   --bg: #140804;
   --bg-raised: #22100A;
   --bg-sunken: #0C0503;
+  --hearth-core: #C2410C;
+  --hearth-mid: #6A1E07;
+  --hearth-edge: #2A0E05;
   --glass: rgba(28, 11, 5, 0.58);
   --glass-line: rgba(255, 214, 190, 0.16);
   --ink: #FFF4EC;
@@ -26,10 +29,13 @@
   --shadow-glow: 0 18px 50px -12px rgba(255, 107, 26, 0.55);
 }
 
-[data-theme="papier"] {
+[data-theme="jour"] {
   --bg: #FBF3EC;
   --bg-raised: #FFFFFF;
   --bg-sunken: #F3E6DA;
+  --hearth-core: #FFB98A;
+  --hearth-mid: #FFD9BF;
+  --hearth-edge: #FDEADB;
   --glass: rgba(255, 255, 255, 0.72);
   --glass-line: rgba(70, 28, 8, 0.12);
   --ink: #1F0D05;

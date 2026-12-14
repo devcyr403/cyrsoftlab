@@ -12,10 +12,8 @@
   -webkit-backdrop-filter: var(--blur-glass); backdrop-filter: var(--blur-glass);
   border: 1px solid var(--glass-line);
 }
-.cs-forge-bg { background: var(--gradient-forge); }
-/* Scène : dégradé de forge en thème Forge, fond uni en Papier */
-.cs-stage { background: var(--bg); }
-html:not([data-theme="papier"]) .cs-stage { background: var(--gradient-forge); }
+/* Scène : le foyer, composé des couleurs hearth-*, suit le mode Jour ou Nuit */
+.cs-stage { background: radial-gradient(120% 90% at 72% 8%, var(--hearth-core) 0%, var(--hearth-mid) 38%, var(--hearth-edge) 68%, var(--bg) 100%); }
 
 /* ---------- Button ---------- */
 .cs-btn {
@@ -43,6 +41,18 @@ html:not([data-theme="papier"]) .cs-stage { background: var(--gradient-forge); }
 .cs-btn--ember .cs-btn__arrow { background: var(--on-ember); color: var(--ember); }
 .cs-btn:hover .cs-btn__arrow { transform: rotate(-35deg); }
 
+/* ---------- ThemeToggle ---------- */
+.cs-theme { display: inline-flex; padding: 4px; gap: 4px; border-radius: var(--radius-pill); }
+.cs-theme__opt {
+  display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-4); border-radius: var(--radius-pill);
+  font-family: var(--font-sans); font-size: 14px; font-weight: 600; border: 0; background: transparent; color: var(--ink-muted); cursor: pointer;
+  transition: background-color var(--duration-base) var(--ease-settle), color var(--duration-base) var(--ease-settle);
+}
+.cs-theme__opt svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; }
+.cs-theme__opt[aria-pressed="true"] { background: var(--pill); color: var(--on-pill); }
+.cs-theme__opt[aria-pressed="true"] svg { stroke: var(--ember); }
+[data-theme="jour"] .cs-theme__opt[aria-pressed="true"] svg { stroke: var(--amber); }
+
 /* ---------- Tag ---------- */
 .cs-tag {
   display: inline-flex; align-self: flex-start; align-items: center; gap: var(--space-2);
@@ -61,7 +71,7 @@ html:not([data-theme="papier"]) .cs-stage { background: var(--gradient-forge); }
 .cs-stat__value { font-family: var(--font-display); font-size: 30px; line-height: 1; font-weight: 700; letter-spacing: -0.02em; font-variation-settings: 'opsz' 32; color: var(--ink); }
 .cs-stat__value em { font-style: normal; color: var(--amber); }
 .cs-stat__label { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-muted); }
-[data-theme="papier"] .cs-stat__value em { color: var(--ember-text); }
+[data-theme="jour"] .cs-stat__value em { color: var(--ember-text); }
 .cs-stat--on-ember { background: rgba(31, 13, 5, 0.12); border: 1px solid rgba(31, 13, 5, 0.18); }
 .cs-stat--on-ember .cs-stat__value, .cs-stat--on-ember .cs-stat__label { color: var(--on-ember); }
 .cs-stat--on-ember .cs-stat__value em { color: var(--on-ember); }
@@ -134,7 +144,7 @@ html:not([data-theme="papier"]) .cs-stage { background: var(--gradient-forge); }
 /* ---------- Stepper ---------- */
 .cs-steps { list-style: none; margin: 0; padding: 0; display: flex; gap: var(--space-2); }
 .cs-step { flex: 1; display: flex; flex-direction: column; gap: var(--space-2); }
-.cs-step__bar { height: 6px; border-radius: var(--radius-pill); background: var(--glass); border: 1px solid var(--glass-line); }
+.cs-step__bar { height: 6px; border-radius: var(--radius-pill); background: var(--bg-sunken); border: 1px solid var(--glass-line); }
 .cs-step__num { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-muted); }
 .cs-step__name { font-size: 15px; font-weight: 600; line-height: 1.2; }
 .cs-step--done .cs-step__bar { background: var(--live); border-color: var(--live); }
@@ -172,6 +182,6 @@ html:not([data-theme="papier"]) .cs-stage { background: var(--gradient-forge); }
 .cs-slots__tz { font-size: 14px; color: var(--ink-muted); }
 
 @media (prefers-reduced-motion: reduce) {
-  .cs-btn, .cs-btn__arrow, .cs-tool, .cs-tool__orb, .cs-chip { transition-duration: 1ms !important; }
+  .cs-btn, .cs-btn__arrow, .cs-tool, .cs-tool__orb, .cs-chip, .cs-theme__opt { transition-duration: 1ms !important; }
   .cs-tool:hover, .cs-btn:hover .cs-btn__arrow, .cs-btn:active { transform: none; }
 }

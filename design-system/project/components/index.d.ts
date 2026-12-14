@@ -1,5 +1,12 @@
 import type { ReactNode } from "react";
 
+export interface ThemeToggleProps {
+  /** Mode affiché. Sans value, le composant lit data-theme sur <html>. */
+  value?: "jour" | "nuit";
+  /** Sans onChange, le composant pose data-theme sur <html> et retient le choix (localStorage « cs-theme »). */
+  onChange?: (mode: "jour" | "nuit") => void;
+}
+
 export interface ButtonProps {
   /** pill = action principale (une par écran) ; ember = action de marque ; glass = secondaire sur dégradé ; ghost = lien souligné orange. */
   variant?: "pill" | "ember" | "glass" | "ghost";

@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"CyrSoftLab","components":[{"name":"Button"},{"name":"Tag"},{"name":"StatChip"},{"name":"SolutionCard"},{"name":"ToolCard"},{"name":"Stepper"},{"name":"AssistantMessage"},{"name":"Field"},{"name":"OtpInput"},{"name":"SlotPicker"}]} */
+/* @ds-bundle: {"format":4,"namespace":"CyrSoftLab","components":[{"name":"ThemeToggle"},{"name":"Button"},{"name":"Tag"},{"name":"StatChip"},{"name":"SolutionCard"},{"name":"ToolCard"},{"name":"Stepper"},{"name":"AssistantMessage"},{"name":"Field"},{"name":"OtpInput"},{"name":"SlotPicker"}]} */
 (function () {
   var React = window.React;
   var h = React.createElement;
@@ -11,6 +11,24 @@
       className: cx("cs-root cs-btn cs-focusable", "cs-btn--" + variant, p.size === "sm" && "cs-btn--sm"),
       href: p.href, onClick: p.onClick, disabled: p.disabled, type: p.href ? undefined : (p.type || "button")
     }, p.children, p.arrow ? h("span", { className: "cs-btn__arrow", "aria-hidden": "true" }, "→") : null);
+  }
+
+  var SUN = h("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }, h("circle", { cx: 12, cy: 12, r: 4 }), h("path", { d: "M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" }));
+  var MOON = h("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }, h("path", { d: "M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" }));
+  function readTheme() { var t = document.documentElement.getAttribute("data-theme"); return t === "jour" ? "jour" : "nuit"; }
+  function ThemeToggle(p) {
+    var st = React.useState(p.value || readTheme());
+    var mode = p.value || st[0], setMode = st[1];
+    function choose(m) {
+      setMode(m);
+      if (p.onChange) { p.onChange(m); return; }
+      document.documentElement.setAttribute("data-theme", m);
+      try { window.localStorage.setItem("cs-theme", m); } catch (e) {}
+    }
+    function opt(m, label, icon) {
+      return h("button", { type: "button", className: "cs-theme__opt cs-focusable", "aria-pressed": mode === m ? "true" : "false", onClick: function () { choose(m); } }, icon, label);
+    }
+    return h("div", { className: "cs-root cs-theme cs-glass", role: "group", "aria-label": "Mode d'affichage" }, opt("jour", "Jour", SUN), opt("nuit", "Nuit", MOON));
   }
 
   function Tag(p) {
@@ -133,5 +151,5 @@
       p.timezone ? h("span", { className: "cs-slots__tz" }, "Heures affichées : " + p.timezone) : null);
   }
 
-  window.CyrSoftLab = { Button: Button, Tag: Tag, StatChip: StatChip, SolutionCard: SolutionCard, ToolCard: ToolCard, Stepper: Stepper, AssistantMessage: AssistantMessage, Field: Field, OtpInput: OtpInput, SlotPicker: SlotPicker };
+  window.CyrSoftLab = { ThemeToggle: ThemeToggle, Button: Button, Tag: Tag, StatChip: StatChip, SolutionCard: SolutionCard, ToolCard: ToolCard, Stepper: Stepper, AssistantMessage: AssistantMessage, Field: Field, OtpInput: OtpInput, SlotPicker: SlotPicker };
 })();
