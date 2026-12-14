@@ -1,13 +1,13 @@
-/* @ds-bundle: {"format":4,"namespace":"CyrSoftLab","components":[{"name":"Button"},{"name":"Tag"},{"name":"Field"},{"name":"OtpInput"},{"name":"ToolCard"},{"name":"Stepper"},{"name":"AssistantMessage"},{"name":"SlotPicker"}]} */
+/* @ds-bundle: {"format":4,"namespace":"CyrSoftLab","components":[{"name":"Button"},{"name":"Tag"},{"name":"StatChip"},{"name":"SolutionCard"},{"name":"ToolCard"},{"name":"Stepper"},{"name":"AssistantMessage"},{"name":"Field"},{"name":"OtpInput"},{"name":"SlotPicker"}]} */
 (function () {
   var React = window.React;
   var h = React.createElement;
   function cx() { return Array.prototype.filter.call(arguments, Boolean).join(" "); }
 
   function Button(p) {
-    var variant = p.variant || "signal";
-    var Tag = p.href ? "a" : "button";
-    return h(Tag, {
+    var variant = p.variant || "pill";
+    var El = p.href ? "a" : "button";
+    return h(El, {
       className: cx("cs-root cs-btn cs-focusable", "cs-btn--" + variant, p.size === "sm" && "cs-btn--sm"),
       href: p.href, onClick: p.onClick, disabled: p.disabled, type: p.href ? undefined : (p.type || "button")
     }, p.children, p.arrow ? h("span", { className: "cs-btn__arrow", "aria-hidden": "true" }, "→") : null);
@@ -16,8 +16,68 @@
   function Tag(p) {
     var kind = p.kind || "default";
     var text = kind === "demo" && !p.children ? "Démo" : p.children;
-    return h("span", { className: cx("cs-root cs-tag", kind !== "default" && "cs-tag--" + kind) },
+    return h("span", { className: cx("cs-root cs-tag", kind !== "default" && "cs-tag--" + kind, p.onEmber && "cs-tag--on-ember") },
       kind === "demo" ? "[" + text + "]" : text);
+  }
+
+  function StatChip(p) {
+    return h("span", { className: cx("cs-root cs-stat", p.onEmber ? "cs-stat--on-ember" : "cs-glass") },
+      h("span", { className: "cs-stat__value" }, p.value, p.unit ? h("em", null, " " + p.unit) : null),
+      h("span", { className: "cs-stat__label" }, p.label));
+  }
+
+  function SolutionCard(p) {
+    return h("article", { className: "cs-root cs-sol" },
+      h("span", { className: "cs-sol__blob cs-sol__blob--a", "aria-hidden": "true" }),
+      h("span", { className: "cs-sol__blob cs-sol__blob--b", "aria-hidden": "true" }),
+      h("div", null,
+        h("div", { className: "cs-sol__top" },
+          h("span", { className: "cs-sol__sector" }, p.sector),
+          p.demo ? h(Tag, { kind: "demo", onEmber: true }) : null),
+        h("h3", { className: "cs-sol__title" }, p.title)),
+      h("div", { className: "cs-sol__bottom" },
+        h("div", { style: { display: "flex", flexDirection: "column", gap: "var(--space-4)" } },
+          h("p", { className: "cs-sol__benefit" }, p.benefit),
+          p.stats ? h("div", { className: "cs-sol__stats" }, p.stats.map(function (s, i) {
+            return h(StatChip, { key: i, value: s.value, unit: s.unit, label: s.label, onEmber: true });
+          })) : null),
+        p.action ? h(Button, { variant: "pill", arrow: true, onClick: p.onAction }, p.action) : null));
+  }
+
+  function ToolCard(p) {
+    return h("button", {
+      type: "button", className: "cs-root cs-tool cs-focusable", "aria-pressed": p.active ? "true" : "false", onClick: p.onClick
+    },
+      h("span", { className: "cs-tool__orb", "aria-hidden": "true" }),
+      h("span", { className: "cs-tool__head" },
+        p.demo ? h(Tag, { kind: "demo" }) : h("span", null),
+        h("span", { className: "cs-tool__check", "aria-hidden": "true" }, "✓")),
+      h("span", { className: "cs-tool__title", role: "heading", "aria-level": 3 }, p.title),
+      h("span", { className: "cs-tool__benefit" }, p.benefit),
+      p.adds ? h("span", { className: "cs-tool__adds" }, (p.active ? "Ajouté : " : "+ ") + p.adds) : null);
+  }
+
+  function Stepper(p) {
+    var current = p.current || 0;
+    return h("ol", { className: "cs-root cs-steps" }, p.steps.map(function (s, i) {
+      var state = i < current ? "done" : i === current ? "current" : "todo";
+      return h("li", { key: i, className: cx("cs-step", "cs-step--" + state), "aria-current": state === "current" ? "step" : undefined },
+        h("span", { className: "cs-step__bar", "aria-hidden": "true" }),
+        h("span", { className: "cs-step__num" }, (i < 9 ? "0" : "") + (i + 1) + (state === "done" ? " · fait" : state === "current" ? " · en cours" : "")),
+        h("span", { className: "cs-step__name" }, s));
+    }));
+  }
+
+  function AssistantMessage(p) {
+    var from = p.from || "assistant";
+    return h("div", { className: cx("cs-root cs-msg", "cs-msg--" + from) },
+      from === "assistant" ? h("span", { className: "cs-msg__avatar", "aria-hidden": "true" }, "C") : null,
+      h("div", { className: "cs-msg__body" },
+        h("span", { className: "cs-msg__who" }, from === "assistant" ? (p.name || "Assistant CyrSoftLab") : "Vous"),
+        h("div", { className: "cs-msg__bubble" }, p.children),
+        p.choices ? h("div", { className: "cs-msg__chips" }, p.choices.map(function (c) {
+          return h("button", { key: c, type: "button", className: "cs-chip cs-focusable", onClick: function () { p.onChoose && p.onChoose(c); } }, c);
+        })) : null));
   }
 
   var fieldSeq = 0;
@@ -57,40 +117,6 @@
       }));
   }
 
-  function ToolCard(p) {
-    return h("button", {
-      type: "button", className: "cs-root cs-tool cs-focusable", "aria-pressed": p.active ? "true" : "false", onClick: p.onClick
-    },
-      h("span", { className: "cs-tool__marks", "aria-hidden": "true" },
-        h("span", { className: "cs-tool__mark cs-tool__mark--tl" }), h("span", { className: "cs-tool__mark cs-tool__mark--br" })),
-      p.demo ? h(Tag, { kind: "demo" }) : null,
-      h("h3", { className: "cs-tool__title" }, p.title),
-      h("p", { className: "cs-tool__benefit" }, p.benefit),
-      p.adds ? h("span", { className: "cs-tool__adds" }, "+ " + p.adds) : null);
-  }
-
-  function Stepper(p) {
-    var current = p.current || 0;
-    return h("ol", { className: "cs-root cs-steps" }, p.steps.map(function (s, i) {
-      var state = i < current ? "done" : i === current ? "current" : "todo";
-      return h("li", { key: i, className: cx("cs-step", "cs-step--" + state), "aria-current": state === "current" ? "step" : undefined },
-        h("span", { className: "cs-step__num" }, (i < 9 ? "0" : "") + (i + 1) + (state === "done" ? " — fait" : "")),
-        h("span", { className: "cs-step__name" }, s));
-    }));
-  }
-
-  function AssistantMessage(p) {
-    var from = p.from || "assistant";
-    return h("div", { className: cx("cs-root cs-msg", "cs-msg--" + from) },
-      from === "assistant" ? h("span", { className: "cs-msg__avatar", "aria-hidden": "true" }, "C") : null,
-      h("div", { className: "cs-msg__body" },
-        h("span", { className: "cs-msg__who" }, from === "assistant" ? (p.name || "Chef d'atelier") : "Vous"),
-        h("div", { className: "cs-msg__bubble" }, p.children),
-        p.choices ? h("div", { className: "cs-msg__chips" }, p.choices.map(function (c) {
-          return h("button", { key: c, type: "button", className: "cs-chip cs-focusable", onClick: function () { p.onChoose && p.onChoose(c); } }, c);
-        })) : null));
-  }
-
   function SlotPicker(p) {
     var st = React.useState(p.selected || null);
     var sel = st[0], setSel = st[1];
@@ -107,5 +133,5 @@
       p.timezone ? h("span", { className: "cs-slots__tz" }, "Heures affichées : " + p.timezone) : null);
   }
 
-  window.CyrSoftLab = { Button: Button, Tag: Tag, Field: Field, OtpInput: OtpInput, ToolCard: ToolCard, Stepper: Stepper, AssistantMessage: AssistantMessage, SlotPicker: SlotPicker };
+  window.CyrSoftLab = { Button: Button, Tag: Tag, StatChip: StatChip, SolutionCard: SolutionCard, ToolCard: ToolCard, Stepper: Stepper, AssistantMessage: AssistantMessage, Field: Field, OtpInput: OtpInput, SlotPicker: SlotPicker };
 })();

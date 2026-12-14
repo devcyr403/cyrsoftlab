@@ -1,10 +1,10 @@
-<!-- @dsCard group="Actions" height=88 -->
-<div id="root" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:20px;background:var(--paper)"></div>
+<!-- @dsCard group="Actions" height=104 -->
+<div id="root" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:28px" class="cs-stage"></div>
 <script>
-const {Button}=window.CyrSoftLab;
-ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(React.Fragment,null,
- React.createElement(Button,{arrow:true},'Réserver un échange'),
- React.createElement(Button,{variant:'ink'},'Emporter mon plan'),
- React.createElement(Button,{variant:'outline'},'Voir un autre secteur'),
- React.createElement(Button,{variant:'ghost'},'Comment on travaille')));
+const {Button}=window.CyrSoftLab; const e=React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(e(React.Fragment,null,
+ e(Button,{arrow:true},'Réserver un échange'),
+ e(Button,{variant:'ember'},'Emporter mon plan'),
+ e(Button,{variant:'glass'},'Voir un autre secteur'),
+ e(Button,{variant:'ghost'},'Comment on travaille')));
 </script>

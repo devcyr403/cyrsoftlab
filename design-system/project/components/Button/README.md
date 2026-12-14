@@ -1,14 +1,14 @@
-Bouton d'action de CyrSoftLab ; une seule variante signal par écran.
+Bouton en pilule de CyrSoftLab ; un seul bouton principal par écran.
 
-## Quand l'utiliser
-- `signal` : l'action qui fait avancer le visiteur (« Réserver un échange », « Emporter mon plan »). Une par écran.
-- `ink` : action forte posée sur un fond chargé, ou deuxième action principale dans le dock du prototype.
-- `outline` : actions secondaires (« Voir un autre secteur »).
-- `ghost` : lien d'action dans un texte, souligné en `signal`.
+## Variantes
+- `pill` (par défaut) : l'action qui fait avancer le visiteur (« Réserver un échange »). Clair sur Forge, sombre sur Papier. Avec `arrow`, une pastille ember porte la flèche, qui pivote au survol.
+- `ember` : action de marque sur fond neutre (« Emporter mon plan »).
+- `glass` : action secondaire posée sur un dégradé ou une image.
+- `ghost` : lien d'action dans un texte, souligné en `ember`.
 
 ## Ce que fournit le consommateur
-Le libellé (`children`), un verbe à l'infinitif ou une promesse courte, jamais « Cliquez ici ». `arrow` pour les actions qui font progresser le récit.
+Le libellé (`children`) : un verbe ou une promesse courte, jamais « Cliquez ici ». `arrow` pour les actions qui font progresser le récit.
 
 ## À éviter
-- Deux boutons `signal` côte à côte.
-- Un libellé en capitales ou plus long que 4 mots.
+- Deux boutons `pill` ou `ember` côte à côte.
+- Un libellé en capitales ou de plus de 4 mots.

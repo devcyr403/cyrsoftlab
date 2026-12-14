@@ -1,70 +1,76 @@
-L'Atelier est l'univers de la plateforme vitrine de CyrSoftLab : le visiteur apporte son idée et la voit prendre forme, du trait de crayon à l'interface finie. Chaque règle ci-dessous sert ce récit : **montrer qu'on fabrique, ne pas le dire**.
+La Forge est l'univers visuel de la plateforme vitrine de CyrSoftLab. Le récit reste celui de l'atelier : le visiteur apporte son idée et la voit prendre forme sous ses yeux. La matière, elle, est celle d'une forge : une lumière de braise, des pièces liquides et brillantes qui se solidifient en interfaces, des titres massifs et inclinés. Chaque règle ci-dessous sert ce récit : **montrer qu'on fabrique, ne pas le dire**.
 
 ## Voix et contenu
 
 - **Vouvoiement**, phrases courtes, verbes d'action. On parle au chef d'entreprise, pas à un développeur : « Vos clients commandent et paient depuis leur téléphone », jamais « Application React avec API de paiement ».
 - **Le bénéfice d'abord**, la technique seulement si on la demande. Pas de liste de langages ou de frameworks dans les textes de vente.
-- **Ton confiant, humain, sans emphase.** Pas de « révolutionnaire », « solutions innovantes de pointe », « leader ». Exemples de la marque : « Vous avez l'idée. Nous fabriquons ce qui la fait tourner. » · « Emportez votre plan. »
-- **Honnêteté absolue sur les preuves.** Aucun client, témoignage, chiffre ou projet inventé. Tout exemple porte le composant `Tag` en `kind="demo"` ([DÉMO]). Les réalisations s'appellent « Prototypes de l'atelier » tant qu'il n'y a pas de cas réels publiables.
-- **Casse** : majuscule en début de phrase uniquement, y compris dans les titres et les boutons. Les capitales sont réservées au style `annotation`.
+- **Ton confiant, humain, sans emphase.** Pas de « révolutionnaire », « solutions innovantes de pointe », « leader ». Exemples de la marque : « Vous avez l'idée. Nous la forgeons, sous vos yeux. » · « Emportez votre plan. »
+- **Honnêteté absolue sur les preuves.** Aucun client, témoignage, chiffre ou projet inventé. Tout exemple porte `Tag` en `kind="demo"` ([DÉMO]). Les puces `StatChip` ne montrent que des chiffres vrais sur CyrSoftLab (durées, étapes). Les réalisations s'appellent « Prototypes de l'atelier » tant qu'il n'y a pas de cas réels publiables.
+- **Casse** : majuscule en début de phrase uniquement, titres et boutons compris. Les capitales sont réservées au style `annotation`.
 - **Pas d'emoji**, ni dans l'interface, ni dans l'assistant.
-- **L'assistant** s'appelle le « chef d'atelier » : il commente ce que le visiteur construit, pose une question à la fois, dit qu'il est un assistant et propose toujours de parler à l'équipe.
+- **L'assistant** commente ce que le visiteur construit, pose une question à la fois, dit qu'il est un assistant et propose toujours de parler à l'équipe.
 
 ## Couleurs
 
-Deux thèmes : **Papier** (par défaut) et **Atelier de nuit**. Les mêmes noms de tokens servent dans les deux.
+Deux thèmes : **Forge** (par défaut, sombre et lumineux) et **Papier** (clair, pour la réservation, les mentions et le tableau de bord si l'équipe le préfère). Les mêmes noms de tokens servent dans les deux.
 
-- Fond de page `paper` ; cartes, champs, assistant et dock sur `paper-raised` ; zones en retrait sur `paper-sunken`.
-- Texte en `ink`, secondaire en `ink-muted`. Les deux tiennent 4,5:1 sur les trois surfaces, dans les deux thèmes.
-- **`signal` (orange atelier) est rare et précieux** : l'action principale, le trait du crayon, la brique active. En aplat seulement, avec son libellé en `on-signal`. Pour un mot ou un lien orange, utiliser `signal-text`.
-- **`circuit` (vert) veut dire « ça fonctionne »** : automatisation, IA, succès, étapes faites. Messages de l'assistant sur `circuit-wash`.
-- **`circuit-glow`** est réservé aux lignes et nœuds lumineux de la section IA et automatisation (le motif des connexions). Jamais du texte.
-- Traits de construction et séparateurs en `graphite` ; dès qu'un trait délimite un contrôle (champ, carte cliquable), passer à `line-strong`.
-- `danger` et `caution` s'accompagnent toujours d'un mot (« Erreur : … », « Bientôt complet ») : la couleur ne porte jamais l'information seule.
-- Interdits : dégradés bleu-violet, néons, fonds sombres à particules génériques. La profondeur vient des traits, pas des effets.
+- **Les sections immersives** (ouverture, prototype vivant, conclusion) se posent sur `gradient-forge` : un foyer de braise en haut à droite qui s'éteint vers le noir. Les sections de lecture se posent sur `bg`.
+- Panneaux pleins sur `bg-raised`, zones en retrait sur `bg-sunken`, cartes posées sur un dégradé en verre teinté : `glass` + `gradient-glass` + `blur-glass`, liseré `glass-line`.
+- Texte en `ink`, secondaire en `ink-muted`. Les deux tiennent 4,5:1 sur toutes les surfaces, y compris une carte en verre posée sur le point le plus chaud de `gradient-forge`.
+- **`ember` (la braise) est la couleur de marque** : aplats d'action, étape en cours, créneau choisi, cœur des formes 3D. Son libellé est toujours en `on-ember`. Pour un mot ou un lien orange, utiliser `ember-text`.
+- **`gradient-ember`** (ambre, braise, magenta) est la matière liquide : formes 3D, `SolutionCard`, avatar de l'assistant. Jamais en texte : pas de texte en dégradé.
+- `amber` est le reflet (point lumineux, unités des chiffres), `magenta` la fin du dégradé : ni l'un ni l'autre n'indique un état.
+- **`live` (vert) veut dire « ça fonctionne »** : pastille « En service », automatisation, étapes faites. Messages de l'assistant sur `live-wash`.
+- Bordures de champs, cases et créneaux en `line-strong` (3:1). `glass-line` est décoratif.
+- `danger` et `caution` s'accompagnent toujours d'un mot (« Erreur : … », « Bientôt complet »).
+- Interdits : dégradés bleu-violet, néons froids, texte en dégradé, particules génériques.
 
 ## Typographie
 
-- **Titres en Fraunces** (famille `display`) : `display-xl` pour l'accroche d'ouverture (une seule par page), `display-l` pour un chapitre, puis `heading-1` à `heading-3`. L'axe de graisse de Fraunces peut « respirer » au survol des titres de chapitre (de 380 à 450).
+- **Titres en Bricolage Grotesque** (famille `display`), graisse 700 à 800, approche serrée : `display-xl` pour l'accroche d'ouverture (une par page), `display-l` pour un chapitre, puis `heading-1` à `heading-3`, et `stat` pour les chiffres des puces.
+- **Le titre incliné** est la signature de la marque : dans une `SolutionCard` ou un écran de l'appareil pliable, un titre `display-l` pivote de -6°. Une seule inclinaison par écran.
 - **Texte en Geist** (famille `sans`) : `lead` sous un titre de chapitre, `body` pour le courant, `body-s` pour les aides, `label` pour boutons et libellés.
-- **Annotations en Geist Mono** (famille `mono`) : `annotation`, en capitales, pour les cotes, numéros d'étape et [DÉMO] ; `code` pour les valeurs techniques montrées dans les démos.
-- Les trois familles viennent de Google Fonts (chargées par `components/bundle.css`). Sur mobile, réduire `display-xl` à 56px, `display-l` à 40px et `heading-1` à 32px.
-- Longueur de ligne : 60 à 70 caractères pour `body`, 60 au plus pour `lead`.
+- **Annotations en Geist Mono** (famille `mono`) : `annotation`, en capitales, pour les numéros d'étape, les unités et [DÉMO] ; `code` pour les valeurs techniques montrées dans les démos.
+- Les trois familles viennent de Google Fonts (chargées par `components/bundle.css`). Sur mobile : `display-xl` à 60px, `display-l` à 44px, `heading-1` à 34px.
+- Longueur de ligne : 60 à 70 caractères pour `body`, 56 au plus pour `lead`.
 
 ## Espacement, rayons et mise en page
 
-- Grille de 4px : `space-1` à `space-32`. Padding des cartes `space-6`, marges latérales `space-8` (mobile) et `space-16` (desktop), écart entre chapitres `space-24` (mobile) et `space-32` (desktop).
-- Rayons : `radius-xs` pour étiquettes et cotes, `radius-sm` pour boutons et champs, `radius-md` pour cartes et bulles, `radius-lg` pour le dock et les panneaux, `radius-pill` pour créneaux et pastilles.
-- Compositions asymétriques : le texte sur une colonne étroite, l'établi (le prototype) sur la plus large. Éviter les grilles de trois cartes identiques répétées section après section.
-- Une seule ombre, `shadow-float`, pour ce qui flotte (dock du prototype vivant, assistant ouvert, menus).
+- Grille de 4px : `space-1` à `space-32`. Cartes en verre à `space-6`, `SolutionCard` à `space-8`, marges latérales `space-8` (mobile) et `space-16` (desktop), écart entre chapitres `space-24` (mobile) et `space-32` (desktop).
+- Rayons d'objet tenu en main : `radius-sm` pour champs et étiquettes, `radius-md` pour cartes outil et bulles, `radius-lg` pour `SolutionCard` et panneaux, `radius-xl` pour les écrans de l'appareil pliable, `radius-pill` pour tous les boutons, créneaux et puces.
+- Compositions asymétriques et en profondeur : un grand objet (l'appareil, une forme liquide) déborde du cadre, le texte tient sur une colonne étroite. Éviter les grilles de trois cartes identiques répétées.
+- Ombres : `shadow-float` pour ce qui flotte (dock, appareil, modale), `shadow-glow` pour le halo chaud sous un élément `ember`.
 
-## Le motif de l'atelier
+## Les signatures de la Forge
 
-- **Traits de construction** : lignes `graphite` de 1px, repères de coupe (deux équerres `signal` aux angles d'un élément actif, voir `ToolCard`), cotes en `annotation`.
-- **Du croquis à l'interface** : un élément apparaît d'abord en trait (`graphite`), puis se remplit (surfaces et couleurs) sur `duration-draw` avec `ease-draw`.
-- **Le prototype vivant** : un dock `paper-raised`, `radius-lg`, `shadow-float`, ancré en bas d'écran, qui s'enrichit à chaque outil ajouté.
-- **Les connexions** (section IA uniquement) : lignes `circuit-glow` qui relient les briques ; un message entre, est traité, une action sort.
+- **Le prototype dans un appareil pliable** : le prototype vivant s'affiche dans un téléphone pliable (écrans en `radius-xl`, `shadow-float`) qui se déplie quand le visiteur ajoute des outils. Un écran montre l'outil, l'autre son plan. Sur mobile, un seul écran, qu'on fait glisser.
+- **Les formes liquides** : des pièces 3D brillantes en `gradient-ember`, avec un reflet clair en haut à gauche. Elles flottent dans les sections immersives et se figent en interface quand on s'en approche. Version 2D (CSS ou SVG) sur les appareils modestes et en bas débit.
+- **Le bouton pilule** : `pill` avec la pastille `ember` qui porte la flèche ; la flèche pivote au survol.
+- **Les puces de chiffres** (`StatChip`) en verre ou sur `gradient-ember`, avec l'unité en `amber`.
+- **Le foyer** : `gradient-forge` se déplace doucement avec le défilement, pour que la lumière suive le visiteur de chapitre en chapitre.
 
 ## Mouvement
 
-- Chaque mouvement raconte une fabrication : un trait qui se trace, une pièce qui s'emboîte, une interface qui se remplit. Pas d'animation décorative.
-- Durées : `duration-quick` (survol, pression), `duration-base` (emboîtement, ouverture de l'assistant), `duration-draw` (tracés). Courbes : `ease-settle` pour ce qui se pose, `ease-draw` pour les tracés et transitions de chapitre.
-- Le curseur est un crayon : un trait éphémère `signal` le suit et s'accroche aux éléments interactifs. Désactivé au tactile.
-- **`prefers-reduced-motion`** : aucun déplacement, aucun tracé ; les éléments apparaissent par fondu de 120ms au plus et le prototype se met à jour sans animation.
-- Appareils modestes et bas débit : la 3D (briques du prototype) passe en 2D animée, avec le même récit.
+- Chaque mouvement raconte une fabrication : une pièce liquide qui se pose, un appareil qui se déplie, une interface qui se remplit. Pas d'animation décorative.
+- Durées : `duration-quick` (survol, pression), `duration-base` (emboîtement, ouverture de l'assistant), `duration-unfold` (dépliage de l'appareil, passage de chapitre). Courbes : `ease-settle` pour ce qui se pose, `ease-unfold` pour les dépliages et transitions.
+- Le curseur (desktop) attire légèrement les formes liquides proches ; au tactile, elles réagissent à l'inclinaison si elle est disponible.
+- **`prefers-reduced-motion`** : aucun déplacement, aucune rotation animée, aucun dépliage ; fondus de 120ms au plus. Le titre incliné reste incliné (c'est une mise en page, pas une animation).
+- Appareils modestes et bas débit : formes liquides en 2D, une seule à la fois, pas de flou d'arrière-plan.
 
 ## États et accessibilité
 
 - Focus clavier : anneau `focus` plein de 2px, décalé de 2px, sur tout élément interactif (classe `cs-focusable`).
-- Survol des boutons : la flèche avance de 3px, le bouton `signal` creuse son ombre intérieure. Pression : descente de 1px.
-- Désactivé : opacité 50 % et curseur interdit ; un créneau complet est barré et en pointillés, et annoncé « complet ».
+- Survol : halo `shadow-glow` sur les éléments `ember` et `pill`, élévation de 4px sur les cartes outil. Pression : réduction à 98 %.
+- Sélection : jamais par la couleur seule (coche pleine et « Ajouté : … » sur `ToolCard`, « fait » et « en cours » sur `Stepper`).
+- Désactivé : opacité 50 % ; un créneau complet est barré, en pointillés, et annoncé « complet ».
 - Cibles tactiles de 44px au moins sur mobile.
 
 ## Iconographie et logo
 
-- **Aucun logo n'a été fourni** : le nom CyrSoftLab se compose en Fraunces (`heading-3` ou plus), en `ink`. L'avatar de l'assistant est un « C » en Fraunces sur `ink`.
-- **Aucun jeu d'icônes n'a été fourni.** Proposition à valider : Lucide, trait de 1,5px, taille 20px, couleur héritée du texte. Les flèches d'action sont le caractère « → ».
+- **Aucun logo n'a été fourni** : le nom CyrSoftLab se compose en Bricolage Grotesque 800, en `ink`. L'avatar de l'assistant est un « C » sur une pastille `gradient-ember`.
+- **Aucun jeu d'icônes n'a été fourni.** Proposition à valider : Lucide, trait de 1,75px, taille 20px, couleur héritée du texte. Les flèches d'action sont le caractère « → » dans la pastille du bouton.
+- Aucune photo de personne réelle présentée comme client. Les photos d'ambiance, s'il y en a, sont étalonnées chaud (ombres brunes, hautes lumières ambrées).
 
 ## Composants
 
-`Button`, `Tag`, `Field`, `OtpInput`, `ToolCard`, `Stepper`, `AssistantMessage`, `SlotPicker` : chargés par `components/bundle.js` sous `window.CyrSoftLab`, stylés par `components/bundle.css` (classes `cs-…`). Lire le README de chaque composant avant de l'utiliser.
+`Button`, `Tag`, `StatChip`, `SolutionCard`, `ToolCard`, `Stepper`, `AssistantMessage`, `Field`, `OtpInput`, `SlotPicker` : chargés par `components/bundle.js` sous `window.CyrSoftLab`, stylés par `components/bundle.css` (classes `cs-…`). Envelopper une section dans `cs-stage` pour obtenir le bon fond selon le thème. Lire le README de chaque composant avant de l'utiliser.

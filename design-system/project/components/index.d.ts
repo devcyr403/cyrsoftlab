@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
 export interface ButtonProps {
-  /** signal = action principale (une par écran) ; ink = action forte sur fond chargé ; outline = secondaire ; ghost = lien souligné orange. */
-  variant?: "signal" | "ink" | "outline" | "ghost";
+  /** pill = action principale (une par écran) ; ember = action de marque ; glass = secondaire sur dégradé ; ghost = lien souligné orange. */
+  variant?: "pill" | "ember" | "glass" | "ghost";
   size?: "md" | "sm";
   /** Ajoute une flèche qui avance au survol. Pour les actions qui font progresser le récit. */
   arrow?: boolean;
@@ -16,7 +16,28 @@ export interface ButtonProps {
 export interface TagProps {
   /** demo = contenu de démonstration, obligatoire sur tout exemple qui n'est pas un vrai projet ; live = fonctionne réellement ; step = numéro d'étape. */
   kind?: "default" | "demo" | "live" | "step";
+  /** Sur un fond gradient-ember. */
+  onEmber?: boolean;
   children?: ReactNode;
+}
+
+export interface StatChipProps {
+  /** Un chiffre vrai sur CyrSoftLab (durée, nombre d'étapes). Jamais un résultat client inventé. */
+  value: string;
+  unit?: string;
+  label: string;
+  onEmber?: boolean;
+}
+
+export interface SolutionCardProps {
+  sector: string;
+  /** 2 à 4 mots, affichés inclinés. */
+  title: string;
+  benefit: string;
+  stats?: { value: string; unit?: string; label: string }[];
+  action?: string;
+  onAction?: () => void;
+  demo?: boolean;
 }
 
 export interface FieldProps {

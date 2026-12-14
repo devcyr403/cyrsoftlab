@@ -1,0 +1,8 @@
+<!-- @dsCard group="Atelier" height=500 -->
+<div id="root" style="display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:28px" class="cs-stage"></div>
+<script>
+const {SolutionCard}=window.CyrSoftLab; const e=React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(e(React.Fragment,null,
+ e(SolutionCard,{sector:'Restauration',title:'Commande et paiement',benefit:'Vos clients commandent depuis leur téléphone et paient par mobile money, sans appeler.',stats:[{value:'4',unit:'sem.',label:'Mise en service'}],action:'Voir le prototype',demo:true}),
+ e(SolutionCard,{sector:'Événementiel',title:'Billets en un scan',benefit:'Vendez vos places en ligne et contrôlez les entrées au QR code, même hors connexion.',action:'Voir le prototype',demo:true})));
+</script>

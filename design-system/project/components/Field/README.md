@@ -6,5 +6,5 @@ Champ de saisie avec libellé, aide et erreur, utilisé dans la réservation et 
 ## Erreurs
 `error` passe la bordure en `danger` 2px et remplace l'aide par « Erreur : … ». Dire comment corriger : « Il manque le @ dans l'adresse. »
 
-## À éviter
-- Demander une information dont l'équipe n'a pas besoin pour le premier rendez-vous.
+## Où le poser
+Sur `bg`, `bg-raised` ou une carte en verre. Le champ reste lisible jusque sur le point le plus chaud de `gradient-forge`.
