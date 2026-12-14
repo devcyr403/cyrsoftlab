@@ -15,6 +15,6 @@ Plateforme vitrine de CyrSoftLab : conception et développement, phase par phase
 
 - [x] Phase 1 — Direction créative
 - [x] Phase 2 — Design system, maquettes, prototype 3D
-- [ ] Phase 3 — Architecture technique et développement
+- [ ] Phase 3 — Architecture technique (proposée, `docs/phase-3-architecture.md`) et développement
 - [ ] Phase 4 — Tests et optimisation
 - [ ] Phase 5 — Déploiement sur le VPS
