@@ -1,0 +1,53 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-14T20:33:00Z"
+  },
+  "title": "CyrSoftLab — Maquettes",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1820,
+      "title": "Desktop — Ouverture et établi",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Mobile.dc.html": {
+      "x": 1520,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Mobile — Ouverture",
+      "is_interactive": true
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Mobile.dc.html"
+  ],
+  "notes": {
+    "intro": {
+      "x": 0,
+      "y": -300,
+      "text": "CyrSoftLab — phase 2 : maquettes « Forge »",
+      "kind": "title1",
+      "maxW": 1910
+    }
+  },
+  "designSystems": [
+    {
+      "title": "CyrSoftLab",
+      "namespace": "cyrsoftlab",
+      "artifact": "https://claude.ai/code/artifact/0085c7ab-ed96-41da-a4d1-af973f8ca420",
+      "version": "1797280084-b5f0",
+      "copiedAt": "2026-12-14T20:33:00Z"
+    }
+  ]
+}

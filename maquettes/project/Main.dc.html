@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>CyrSoftLab — Ouverture et établi</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/cyrsoftlab/tokens.css">
+<link rel="stylesheet" href="ds/cyrsoftlab/components/bundle.css">
+<script src="ds/cyrsoftlab/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:inherit}a:hover{color:var(--ember-text)}
+.nav a{text-decoration:none;font-size:15px;font-weight:500;color:var(--ink-muted)}
+.nav a:hover{color:var(--ink)}
+.blob{position:absolute;border-radius:46% 54% 60% 40% / 52% 40% 60% 48%;background:radial-gradient(ellipse 24% 18% at 32% 28%, #FFFFFFB3 0%, transparent 100%),radial-gradient(circle at 40% 35%, var(--amber) 0%, var(--ember) 50%, var(--magenta) 100%);box-shadow:inset -14px -18px 34px rgba(120,20,40,.35)}
+.screen{width:300px;height:580px;border-radius:var(--radius-xl);border:10px solid #120804;box-shadow:var(--shadow-float);overflow:hidden;position:relative;box-sizing:border-box}
+@media (prefers-reduced-motion: no-preference){.fold{transition:transform var(--duration-unfold) var(--ease-unfold)}}
+</style>
+</helmet>
+<div data-theme="{{mode}}" class="cs-root" style="background: var(--bg); color: var(--ink); min-height: 100%;">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-6) var(--space-16); position: relative; z-index: 2;">
+  <a href="#top" style="font-family: var(--font-display); font-size: 26px; font-weight: 800; letter-spacing: -0.03em; text-decoration: none; color: var(--ink);">CyrSoftLab</a>
+  <nav class="nav" style="display: flex; flex-wrap: wrap; gap: var(--space-8);">
+    <a href="#etabli">L'atelier</a>
+    <a href="#etabli">Solutions</a>
+    <a href="#etabli">Méthode</a>
+    <a href="#etabli">IA et automatisation</a>
+  </nav>
+  <div style="display: flex; align-items: center; gap: var(--space-3);">
+    <x-import component-from-global-scope="CyrSoftLab.ThemeToggle" value="{{mode}}" on-change="{{setMode}}"></x-import>
+    <x-import component-from-global-scope="CyrSoftLab.Button" variant="pill" size="sm" arrow="{{yes}}">Réserver un échange</x-import>
+  </div>
+</header>
+
+<section id="top" class="cs-stage" style="margin-top: -88px; padding: 136px var(--space-16) var(--space-24); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-12); overflow: hidden; position: relative;">
+  <div style="flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: var(--space-6); position: relative; z-index: 1;">
+    <x-import component-from-global-scope="CyrSoftLab.Tag" kind="live">Assistant en ligne</x-import>
+    <h1 class="display-xl" style="margin: 0; font-size: clamp(60px, 7vw, 108px);">Vous avez l'idée. Nous la forgeons.</h1>
+    <p class="lead" style="margin: 0; max-width: 30em; color: var(--ink-muted);">Applications, boutiques, paiements, WhatsApp, IA : dites-nous ce que fait votre entreprise et regardez votre outil prendre forme, ici, en quelques secondes.</p>
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-6);">
+      <a href="#etabli" class="cs-btn cs-btn--pill cs-focusable" style="text-decoration: none;">Construire mon prototype<span class="cs-btn__arrow" aria-hidden="true">→</span></a>
+      <a href="#etabli" class="cs-btn cs-btn--ghost">Voir comment on travaille</a>
+    </div>
+  </div>
+
+  <div style="flex: 1 1 560px; min-width: 0; height: 640px; position: relative; display: flex; align-items: center; justify-content: center; perspective: 1600px;">
+    <div class="blob" aria-hidden="true" style="width: 150px; height: 130px; left: 4%; top: 6%; transform: rotate(-20deg);"></div>
+    <div class="blob" aria-hidden="true" style="width: 90px; height: 80px; right: 6%; bottom: 8%; transform: rotate(30deg);"></div>
+    <div class="blob" aria-hidden="true" style="width: 54px; height: 48px; right: 14%; top: 4%;"></div>
+
+    <div style="display: flex; transform-style: preserve-3d; position: relative; z-index: 1;">
+      <div class="screen fold" style="transform: rotateY({{leftFold}}) translateZ(0); transform-origin: right center; background: var(--gradient-ember); color: var(--on-ember); padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-4);">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span class="annotation">{{sectorLabel}}</span>
+          <x-import component-from-global-scope="CyrSoftLab.Tag" kind="demo" on-ember="{{yes}}"></x-import>
+        </div>
+        <h2 class="display-l" style="margin: var(--space-6) 0 var(--space-2); font-size: 52px; transform: rotate(-6deg); transform-origin: left bottom;">{{appTitle}}</h2>
+        <sc-for list="{{items}}" as="it" hint-placeholder-count="3">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: rgba(31, 13, 5, 0.12);">
+            <span style="font-weight: 600; font-size: 15px;">{{it.name}}</span>
+            <span class="annotation">{{it.meta}}</span>
+          </div>
+        </sc-for>
+        <div style="margin-top: auto; display: flex; justify-content: center; padding: var(--space-4); border-radius: var(--radius-pill); background: #1F0D05; color: #FFF4EC; font-weight: 600; font-size: 15px;">{{appAction}}</div>
+      </div>
+
+      <div class="screen fold" style="transform: rotateY({{rightFold}}); transform-origin: left center; background: var(--bg-raised); padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-4);">
+        <span class="annotation" style="color: var(--ink-muted);">Votre plan</span>
+        <h3 class="heading-2" style="margin: 0;">{{planTitle}}</h3>
+        <sc-if value="{{hasActive}}" hint-placeholder-val="{{ true }}">
+          <sc-for list="{{activeList}}" as="m" hint-placeholder-count="2">
+            <div style="display: flex; gap: var(--space-3); align-items: center; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--live-wash);">
+              <span aria-hidden="true" style="width: 10px; height: 10px; border-radius: var(--radius-pill); background: var(--live); flex: none;"></span>
+              <span style="font-size: 15px; font-weight: 600;">{{m}}</span>
+            </div>
+          </sc-for>
+        </sc-if>
+        <sc-if value="{{noActive}}" hint-placeholder-val="{{ false }}">
+          <p class="body-s" style="margin: 0; color: var(--ink-muted);">Ajoutez des outils depuis l'établi : ils apparaissent ici.</p>
+        </sc-if>
+        <div style="margin-top: auto; display: flex; flex-direction: column; gap: var(--space-2);">
+          <span class="annotation" style="color: var(--ink-muted);">Prochaine étape</span>
+          <span style="font-size: 15px; font-weight: 600;">Un échange avec l'équipe, à votre rythme</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="etabli" style="padding: var(--space-24) var(--space-16); display: flex; flex-direction: column; gap: var(--space-8); max-width: 1280px; margin: 0 auto; box-sizing: border-box;">
+  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--space-6);">
+    <div style="display: flex; flex-direction: column; gap: var(--space-3); max-width: 640px;">
+      <span class="annotation" style="color: var(--ember-text);">L'établi — étape 01</span>
+      <h2 class="heading-1" style="margin: 0;">Que fait votre entreprise ?</h2>
+      <p class="lead" style="margin: 0; color: var(--ink-muted);">Choisissez votre métier, puis ajoutez les outils qui vous manquent. Le téléphone au-dessus se construit avec vous.</p>
+    </div>
+    <div role="group" aria-label="Votre métier" style="display: flex; flex-wrap: wrap; gap: var(--space-2);">
+      <sc-for list="{{sectors}}" as="s" hint-placeholder-count="3">
+        <button type="button" class="cs-slot cs-focusable" aria-pressed="{{s.pressed}}" onClick="{{s.pick}}" style="font-family: var(--font-sans); font-weight: 600; font-size: 15px;">{{s.label}}</button>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-6);">
+    <sc-for list="{{tools}}" as="t" hint-placeholder-count="3">
+      <x-import component-from-global-scope="CyrSoftLab.ToolCard" title="{{t.title}}" benefit="{{t.benefit}}" adds="{{t.adds}}" active="{{t.active}}" on-click="{{t.toggle}}"></x-import>
+    </sc-for>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-8);">
+    <x-import component-from-global-scope="CyrSoftLab.AssistantMessage" choices="{{assistantChoices}}">{{assistantText}}</x-import>
+    <div style="display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3);">
+      <x-import component-from-global-scope="CyrSoftLab.Button" variant="ember" arrow="{{yes}}">Emporter mon plan</x-import>
+      <span class="body-s" style="color: var(--ink-muted);">Votre sélection est jointe à votre demande de rendez-vous.</span>
+    </div>
+  </div>
+</section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["nuit","jour"],"default":"nuit"},"$preview":{"width":1440,"height":1820}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { mode: null, sector: 'restaurant', active: { restaurant: ['pay'], boutique: [], events: [] } };
+  }
+  renderVals() {
+    const S = {
+      restaurant: { label: 'Restaurant', appTitle: 'Commande et paiement', action: 'Commander', plan: 'Votre restaurant',
+        items: [{ name: 'Attiéké poisson', meta: '2 500 F' }, { name: 'Poulet braisé', meta: '4 000 F' }, { name: 'Jus de bissap', meta: '500 F' }],
+        tools: [
+          { id: 'pay', title: 'Commande et paiement', benefit: 'Vos clients commandent et paient depuis leur téléphone, sans appeler.', adds: 'Paiement mobile' },
+          { id: 'wa', title: 'Réponses WhatsApp', benefit: 'Menu, horaires, livraison : les questions fréquentes reçoivent une réponse, même la nuit.', adds: 'Assistant WhatsApp' },
+          { id: 'book', title: 'Réservation de tables', benefit: 'Vos clients réservent en ligne et reçoivent un rappel la veille.', adds: 'Réservations' } ] },
+      boutique: { label: 'Boutique', appTitle: 'Votre boutique en ligne', action: 'Ajouter au panier', plan: 'Votre boutique',
+        items: [{ name: 'Robe en wax', meta: '15 000 F' }, { name: 'Sac en raphia', meta: '9 000 F' }, { name: 'Sandales en cuir', meta: '12 000 F' }],
+        tools: [
+          { id: 'shop', title: 'Boutique en ligne', benefit: 'Votre catalogue ouvert jour et nuit, avec panier et suivi de commande.', adds: 'Catalogue et panier' },
+          { id: 'pay', title: 'Paiement mobile', benefit: 'Vos clients paient comme ils en ont l’habitude, et vous voyez chaque paiement.', adds: 'Paiement mobile' },
+          { id: 'wa', title: 'Commandes WhatsApp', benefit: 'Une commande passée sur WhatsApp arrive directement dans votre tableau de bord.', adds: 'Commandes WhatsApp' } ] },
+      events: { label: 'Événements', appTitle: 'Billets en un scan', action: 'Acheter un billet', plan: 'Votre événement',
+        items: [{ name: 'Pass standard', meta: '5 000 F' }, { name: 'Pass VIP', meta: '20 000 F' }, { name: 'Table de 6', meta: '90 000 F' }],
+        tools: [
+          { id: 'ticket', title: 'Billetterie', benefit: 'Vendez vos places en ligne et suivez les ventes en direct.', adds: 'Billets QR' },
+          { id: 'scan', title: 'Contrôle des entrées', benefit: 'Chaque billet est scanné à l’entrée, même sans connexion.', adds: 'Scan hors ligne' },
+          { id: 'remind', title: 'Rappels automatiques', benefit: 'Les acheteurs reçoivent l’adresse et l’heure la veille, par e-mail et WhatsApp.', adds: 'Rappels' } ] }
+    };
+    const key = this.state.sector, s = S[key], act = this.state.active[key] || [];
+    const toggle = (id) => {
+      const cur = this.state.active[key] || [];
+      const next = cur.includes(id) ? cur.filter((x) => x !== id) : cur.concat(id);
+      this.setState({ active: { ...this.state.active, [key]: next } });
+    };
+    const activeList = s.tools.filter((t) => act.includes(t.id)).map((t) => t.adds);
+    const n = activeList.length;
+    const open = Math.min(n, 3) / 3;
+    return {
+      yes: true,
+      mode: this.state.mode ?? this.props.mode ?? 'nuit',
+      setMode: (m) => this.setState({ mode: m }),
+      sectorLabel: s.label, appTitle: s.appTitle, appAction: s.action, items: s.items, planTitle: s.plan,
+      leftFold: Math.round(28 - 22 * open) + 'deg', rightFold: Math.round(-28 + 22 * open) + 'deg',
+      sectors: Object.keys(S).map((k) => ({ label: S[k].label, pressed: k === key ? 'true' : 'false', pick: () => this.setState({ sector: k }) })),
+      tools: s.tools.map((t) => ({ ...t, active: act.includes(t.id), toggle: () => toggle(t.id) })),
+      activeList, hasActive: n > 0, noActive: n === 0,
+      assistantText: n === 0 ? 'Ajoutez un premier outil : je vous montre ce qu’il change pour vos clients.' : `Avec ${n} outil${n > 1 ? 's' : ''}, ${s.plan.toLowerCase()} prend forme. On en parle avec l’équipe ?`,
+      assistantChoices: n === 0 ? ['Je ne sais pas par où commencer'] : ['Réserver un échange', 'Ajouter un autre outil']
+    };
+  }
+}
+</script>
+</body>
+</html>
