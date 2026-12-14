@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>CyrSoftLab — Solutions</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/cyrsoftlab/tokens.css">
+<link rel="stylesheet" href="ds/cyrsoftlab/components/bundle.css">
+<script src="ds/cyrsoftlab/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:inherit}a:hover{color:var(--ember-text)}
+</style>
+</helmet>
+<div data-theme="{{mode}}" class="cs-root" style="background: var(--bg); color: var(--ink);">
+<section id="solutions" style="max-width: 1280px; margin: 0 auto; box-sizing: border-box; padding: var(--space-24) var(--space-16); display: flex; flex-direction: column; gap: var(--space-12);">
+
+  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--space-6);">
+    <div style="display: flex; flex-direction: column; gap: var(--space-3); max-width: 680px;">
+      <span class="annotation" style="color: var(--ember-text);">Solutions — étape 02</span>
+      <h2 class="heading-1" style="margin: 0;">Vous vous reconnaissez ?</h2>
+      <p class="lead" style="margin: 0; color: var(--ink-muted);">Chaque métier a ses pertes de temps et ses ventes manquées. Voici celles que nous réglons le plus souvent.</p>
+    </div>
+    <x-import component-from-global-scope="CyrSoftLab.Button" variant="glass" arrow="{{yes}}">Décrire mon besoin</x-import>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: var(--space-6);">
+    <x-import component-from-global-scope="CyrSoftLab.SolutionCard" sector="Restauration" title="Commande et paiement" benefit="Vos clients commandent depuis leur téléphone et paient par mobile money, sans appeler." action="Voir le prototype" demo="{{yes}}"></x-import>
+    <x-import component-from-global-scope="CyrSoftLab.SolutionCard" sector="Événementiel" title="Billets en un scan" benefit="Vendez vos places en ligne et contrôlez les entrées au QR code, même hors connexion." action="Voir le prototype" demo="{{yes}}"></x-import>
+    <x-import component-from-global-scope="CyrSoftLab.SolutionCard" sector="Commerce" title="Boutique ouverte la nuit" benefit="Votre catalogue en ligne, vos commandes WhatsApp et vos paiements au même endroit." action="Voir le prototype" demo="{{yes}}"></x-import>
+    <x-import component-from-global-scope="CyrSoftLab.SolutionCard" sector="Services" title="Rendez-vous sans appels" benefit="Vos clients choisissent un créneau en ligne et reçoivent un rappel automatique la veille." action="Voir le prototype" demo="{{yes}}"></x-import>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: var(--space-6);">
+    <h3 class="heading-2" style="margin: 0;">Et si votre besoin est ailleurs</h3>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-4);">
+      <sc-for list="{{needs}}" as="n" hint-placeholder-count="8">
+        <div class="cs-glass" style="border-radius: var(--radius-md); padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-3);">
+          <span class="heading-3" style="font-size: 19px;">{{n.q}}</span>
+          <span class="body-s" style="color: var(--ink-muted);">{{n.a}}</span>
+          <span class="annotation" style="color: var(--ember-text); margin-top: auto;">{{n.tag}}</span>
+        </div>
+      </sc-for>
+    </div>
+    <p class="body" style="margin: 0; color: var(--ink-muted); max-width: 46em;">Vous n'avez pas besoin de tout savoir sur le numérique : nous vous accompagnons de la première idée jusqu'à l'usage au quotidien.</p>
+  </div>
+
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["nuit","jour"],"default":"nuit"},"$preview":{"width":1440,"height":1860}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      yes: true,
+      mode: this.props.mode ?? 'nuit',
+      needs: [
+        { q: 'Personne ne vous trouve en ligne ?', a: 'Un site vitrine rapide, clair et bien référencé, qui donne envie de vous contacter.', tag: 'Site vitrine' },
+        { q: 'Votre idée d’application tourne en rond ?', a: 'Nous la transformons en application web ou mobile sur mesure, étape par étape.', tag: 'Application sur mesure' },
+        { q: 'Vos clients écrivent surtout sur WhatsApp ?', a: 'Commandes, réponses et suivi arrivent dans WhatsApp, et dans votre tableau de bord.', tag: 'Solutions WhatsApp' },
+        { q: 'Les paiements vous font perdre du temps ?', a: 'Paiement mobile et carte intégrés, avec chaque transaction visible au même endroit.', tag: 'Paiement' },
+        { q: 'Vos visiteurs repartent sans acheter ?', a: 'Un parcours de vente qui guide chaque visiteur jusqu’à l’achat ou au rendez-vous.', tag: 'Tunnel de vente' },
+        { q: 'Il vous manque des visuels et des contenus ?', a: 'Visuels, vidéos courtes et textes pour vos réseaux et votre site.', tag: 'Contenus numériques' },
+        { q: 'Les mêmes tâches reviennent chaque jour ?', a: 'Relances, tri des demandes, réponses : l’IA s’en charge, vous gardez la main.', tag: 'Automatisation IA' },
+        { q: 'Vous voulez montrer votre produit autrement ?', a: 'Une expérience 3D ou interactive que vos clients manipulent eux-mêmes.', tag: 'Expérience 3D' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,53 +1,30 @@
 {
   "v": 3,
-  "createdOnFiles": {
-    "v": 1,
-    "at": "2026-12-14T20:33:00Z"
-  },
-  "title": "CyrSoftLab — Maquettes",
-  "launch": {
-    "view": "canvas"
-  },
-  "pages": [],
+  "attachments": {},
   "boards": {
-    "Main.dc.html": {
-      "x": 0,
-      "y": 0,
-      "w": 1440,
-      "h": 1820,
-      "title": "Desktop — Ouverture et établi",
-      "expand": "fill",
-      "is_interactive": true
-    },
-    "Mobile.dc.html": {
-      "x": 1520,
-      "y": 0,
-      "w": 390,
-      "h": 844,
-      "title": "Mobile — Ouverture",
-      "is_interactive": true
-    }
+    "Main.dc.html": { "expand": "fill", "h": 1820, "is_interactive": true, "title": "Desktop — Ouverture et établi", "w": 1440, "x": 0, "y": 0 },
+    "Mobile.dc.html": { "h": 844, "is_interactive": true, "title": "Mobile — Ouverture", "w": 390, "x": 1520, "y": 0 },
+    "Solutions.dc.html": { "expand": "fill", "h": 1860, "title": "Desktop — Solutions", "w": 1440, "x": 0, "y": 1940, "page": "site" },
+    "Methode.dc.html": { "expand": "fill", "h": 1220, "title": "Desktop — Méthode", "w": 1440, "x": 0, "y": 3920, "page": "site" },
+    "IA.dc.html": { "expand": "fill", "h": 1260, "title": "Desktop — IA et automatisation", "w": 1440, "x": 0, "y": 5260, "page": "site", "is_interactive": true },
+    "Fin.dc.html": { "expand": "fill", "h": 1980, "title": "Desktop — Prototypes, conclusion, pied de page", "w": 1440, "x": 0, "y": 6640, "page": "site" },
+    "Reservation.dc.html": { "expand": "fill", "h": 860, "title": "Réservation — 6 étapes (prototype)", "w": 1280, "x": 0, "y": 0, "page": "reservation", "is_interactive": true },
+    "Assistant.dc.html": { "h": 860, "title": "Assistant ouvert", "w": 440, "x": 1360, "y": 0, "page": "reservation" },
+    "Admin.dc.html": { "expand": "fill", "h": 1560, "title": "Tableau de bord — vue d’ensemble", "w": 1440, "x": 0, "y": 0, "page": "admin", "is_interactive": true }
   },
-  "order": [
-    "Main.dc.html",
-    "Mobile.dc.html"
-  ],
-  "notes": {
-    "intro": {
-      "x": 0,
-      "y": -300,
-      "text": "CyrSoftLab — phase 2 : maquettes « Forge »",
-      "kind": "title1",
-      "maxW": 1910
-    }
-  },
+  "createdOnFiles": { "at": "2026-12-14T20:33:00Z", "v": 1 },
   "designSystems": [
-    {
-      "title": "CyrSoftLab",
-      "namespace": "cyrsoftlab",
-      "artifact": "https://claude.ai/code/artifact/0085c7ab-ed96-41da-a4d1-af973f8ca420",
-      "version": "1797280084-b5f0",
-      "copiedAt": "2026-12-14T20:33:00Z"
-    }
-  ]
+    { "artifact": "https://claude.ai/code/artifact/0085c7ab-ed96-41da-a4d1-af973f8ca420", "copiedAt": "2026-12-14T20:33:00Z", "namespace": "cyrsoftlab", "title": "CyrSoftLab", "version": "1797280084-b5f0" }
+  ],
+  "launch": { "view": "canvas", "page": "site" },
+  "notes": {
+    "intro": { "kind": "title1", "maxW": 1910, "text": "CyrSoftLab — phase 2 : maquettes « Forge »", "w": 240, "x": 0, "y": -300 }
+  },
+  "order": ["Main.dc.html", "Mobile.dc.html", "Solutions.dc.html", "Methode.dc.html", "IA.dc.html", "Fin.dc.html", "Reservation.dc.html", "Assistant.dc.html", "Admin.dc.html"],
+  "pages": [
+    { "id": "site", "name": "Site vitrine" },
+    { "id": "reservation", "name": "Réservation et assistant" },
+    { "id": "admin", "name": "Tableau de bord" }
+  ],
+  "title": "CyrSoftLab — Maquettes"
 }

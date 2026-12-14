@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>CyrSoftLab — IA et automatisation</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/cyrsoftlab/tokens.css">
+<link rel="stylesheet" href="ds/cyrsoftlab/components/bundle.css">
+<script src="ds/cyrsoftlab/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.wire{flex:0 0 48px;align-self:center;height:2px;border-radius:2px;background:var(--live);box-shadow:0 0 12px var(--live)}
+</style>
+</helmet>
+<div data-theme="{{mode}}" class="cs-root cs-stage" style="color: var(--ink);">
+<section id="ia" style="max-width: 1280px; margin: 0 auto; box-sizing: border-box; padding: var(--space-24) var(--space-16); display: flex; flex-direction: column; gap: var(--space-12);">
+
+  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--space-6);">
+    <div style="display: flex; flex-direction: column; gap: var(--space-3); max-width: 700px;">
+      <span class="annotation" style="color: var(--ember-text);">IA et automatisation — étape 04</span>
+      <h2 class="heading-1" style="margin: 0;">Vos tâches répétitives, prises en charge.</h2>
+      <p class="lead" style="margin: 0; color: var(--ink-muted);">Un message arrive, l'IA le comprend, l'action se fait. Choisissez un exemple et regardez.</p>
+    </div>
+    <div role="group" aria-label="Exemple" style="display: flex; flex-wrap: wrap; gap: var(--space-2);">
+      <sc-for list="{{scenarios}}" as="sc" hint-placeholder-count="3">
+        <button type="button" class="cs-slot cs-focusable" aria-pressed="{{sc.pressed}}" onClick="{{sc.pick}}" style="font-family: var(--font-sans); font-weight: 600; font-size: 15px;">{{sc.label}}</button>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--space-4);">
+    <div class="cs-glass" style="flex: 1 1 300px; min-width: 0; border-radius: var(--radius-lg); padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-4);">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <span class="annotation" style="color: var(--ink-muted);">1 · Message reçu</span>
+        <x-import component-from-global-scope="CyrSoftLab.Tag" kind="demo"></x-import>
+      </div>
+      <div style="align-self: flex-start; max-width: 92%; padding: var(--space-4); border-radius: var(--radius-md); border-top-left-radius: 6px; background: var(--bg-raised); font-size: 16px; line-height: 1.55;">{{s.msg}}</div>
+      <span class="body-s" style="color: var(--ink-muted); margin-top: auto;">Reçu sur WhatsApp · {{s.time}}</span>
+    </div>
+    <span class="wire" aria-hidden="true"></span>
+    <div class="cs-glass" style="flex: 1 1 300px; min-width: 0; border-radius: var(--radius-lg); padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-4);">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <span class="annotation" style="color: var(--ink-muted);">2 · Compris</span>
+        <x-import component-from-global-scope="CyrSoftLab.Tag" kind="live">Automatique</x-import>
+      </div>
+      <dl style="margin: 0; display: flex; flex-direction: column; gap: var(--space-3);">
+        <sc-for list="{{s.fields}}" as="f" hint-placeholder-count="3">
+          <div style="display: flex; justify-content: space-between; gap: var(--space-4); padding-bottom: var(--space-3); border-bottom: 1px solid var(--glass-line);">
+            <dt class="annotation" style="color: var(--ink-muted);">{{f.k}}</dt>
+            <dd style="margin: 0; font-weight: 600; font-size: 15px; text-align: right;">{{f.v}}</dd>
+          </div>
+        </sc-for>
+      </dl>
+    </div>
+    <span class="wire" aria-hidden="true"></span>
+    <div class="cs-glass" style="flex: 1 1 300px; min-width: 0; border-radius: var(--radius-lg); padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-3);">
+      <span class="annotation" style="color: var(--ink-muted);">3 · Fait</span>
+      <sc-for list="{{s.actions}}" as="a" hint-placeholder-count="3">
+        <div style="display: flex; gap: var(--space-3); align-items: center; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--live-wash);">
+          <span aria-hidden="true" style="flex: none; width: 22px; height: 22px; border-radius: var(--radius-pill); background: var(--live); color: var(--bg); display: grid; place-items: center; font-size: 12px; font-weight: 700;">✓</span>
+          <span style="font-size: 15px; font-weight: 600;">{{a}}</span>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--space-6);">
+    <sc-for list="{{caps}}" as="c" hint-placeholder-count="3">
+      <div style="border-radius: var(--radius-md); background: var(--bg-raised); padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-2);">
+        <span class="heading-3">{{c.t}}</span>
+        <span class="body-s" style="color: var(--ink-muted);">{{c.d}}</span>
+      </div>
+    </sc-for>
+  </div>
+
+  <p class="body" style="margin: 0; color: var(--ink-muted);">Vous gardez la main : chaque action automatique peut être relue et validée par votre équipe avant de partir.</p>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["nuit","jour"],"default":"nuit"},"$preview":{"width":1440,"height":1260}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { sc: 'order' }; }
+  renderVals() {
+    const S = {
+      order: { label: 'Une commande', time: '19:12', msg: 'Bonsoir, je veux 2 attiéké poisson livrés à Bè vers 20 h. Je paie par mobile money.',
+        fields: [{ k: 'Demande', v: 'Commande' }, { k: 'Produits', v: '2 × attiéké poisson' }, { k: 'Livraison', v: 'Bè, vers 20 h' }, { k: 'Paiement', v: 'Mobile money' }],
+        actions: ['Commande créée', 'Lien de paiement envoyé', 'Cuisine prévenue', 'Confirmation envoyée au client'] },
+      faq: { label: 'Une question', time: '07:45', msg: 'Vous êtes ouverts le dimanche ?',
+        fields: [{ k: 'Demande', v: 'Question fréquente' }, { k: 'Sujet', v: 'Horaires' }, { k: 'Urgence', v: 'Faible' }],
+        actions: ['Réponse envoyée avec vos horaires', 'Conversation classée', 'Aucune intervention de l’équipe'] },
+      rdv: { label: 'Un rendez-vous', time: '14:30', msg: 'Bonjour, j’aimerais un devis pour le site de ma boutique. On peut en parler cette semaine ?',
+        fields: [{ k: 'Demande', v: 'Rendez-vous' }, { k: 'Besoin', v: 'Site pour une boutique' }, { k: 'Délai souhaité', v: 'Cette semaine' }],
+        actions: ['Trois créneaux proposés', 'Fiche prospect créée', 'Résumé transmis à l’équipe'] }
+    };
+    const key = this.state.sc;
+    return {
+      mode: this.props.mode ?? 'nuit',
+      s: S[key],
+      scenarios: Object.keys(S).map((k) => ({ label: S[k].label, pressed: k === key ? 'true' : 'false', pick: () => this.setState({ sc: k }) })),
+      caps: [
+        { t: 'Chatbots et agents IA', d: 'Un assistant à vos couleurs qui accueille, répond et qualifie vos clients sur votre site et WhatsApp.' },
+        { t: 'Automatisation marketing', d: 'Relances, campagnes et messages de suivi qui partent au bon moment, sans copier-coller.' },
+        { t: 'Tri et suivi des demandes', d: 'Chaque demande est classée, résumée et confiée à la bonne personne de votre équipe.' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

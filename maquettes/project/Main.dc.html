@@ -27,13 +27,13 @@ a{color:inherit}a:hover{color:var(--ember-text)}
   <a href="#top" style="font-family: var(--font-display); font-size: 26px; font-weight: 800; letter-spacing: -0.03em; text-decoration: none; color: var(--ink);">CyrSoftLab</a>
   <nav class="nav" style="display: flex; flex-wrap: wrap; gap: var(--space-8);">
     <a href="#etabli">L'atelier</a>
-    <a href="#etabli">Solutions</a>
-    <a href="#etabli">Méthode</a>
-    <a href="#etabli">IA et automatisation</a>
+    <a href="Solutions.dc.html">Solutions</a>
+    <a href="Methode.dc.html">Méthode</a>
+    <a href="IA.dc.html">IA et automatisation</a>
   </nav>
   <div style="display: flex; align-items: center; gap: var(--space-3);">
     <x-import component-from-global-scope="CyrSoftLab.ThemeToggle" value="{{mode}}" on-change="{{setMode}}"></x-import>
-    <x-import component-from-global-scope="CyrSoftLab.Button" variant="pill" size="sm" arrow="{{yes}}">Réserver un échange</x-import>
+    <a href="Reservation.dc.html" class="cs-btn cs-btn--pill cs-btn--sm cs-focusable" style="text-decoration: none;">Réserver un échange<span class="cs-btn__arrow" aria-hidden="true">→</span></a>
   </div>
 </header>
 
@@ -55,11 +55,11 @@ a{color:inherit}a:hover{color:var(--ember-text)}
 
     <div style="display: flex; transform-style: preserve-3d; position: relative; z-index: 1;">
       <div class="screen fold" style="transform: rotateY({{leftFold}}) translateZ(0); transform-origin: right center; background: var(--gradient-ember); color: var(--on-ember); padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-4);">
-        <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h2 class="display-l" style="margin: var(--space-6) 0 var(--space-2); font-size: 52px; transform: rotate(-6deg); transform-origin: left bottom; width: 261px; height: 100px">{{appTitle}}</h2><div style="display: flex; justify-content: space-between; align-items: center;">
           <span class="annotation">{{sectorLabel}}</span>
           <x-import component-from-global-scope="CyrSoftLab.Tag" kind="demo" on-ember="{{yes}}"></x-import>
         </div>
-        <h2 class="display-l" style="margin: var(--space-6) 0 var(--space-2); font-size: 52px; transform: rotate(-6deg); transform-origin: left bottom;">{{appTitle}}</h2>
+        
         <sc-for list="{{items}}" as="it" hint-placeholder-count="3">
           <div style="display: flex; justify-content: space-between; align-items: center; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: rgba(31, 13, 5, 0.12);">
             <span style="font-weight: 600; font-size: 15px;">{{it.name}}</span>
@@ -115,7 +115,7 @@ a{color:inherit}a:hover{color:var(--ember-text)}
   <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-8);">
     <x-import component-from-global-scope="CyrSoftLab.AssistantMessage" choices="{{assistantChoices}}">{{assistantText}}</x-import>
     <div style="display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3);">
-      <x-import component-from-global-scope="CyrSoftLab.Button" variant="ember" arrow="{{yes}}">Emporter mon plan</x-import>
+      <a href="Reservation.dc.html" class="cs-btn cs-btn--ember cs-focusable" style="text-decoration: none;">Emporter mon plan<span class="cs-btn__arrow" aria-hidden="true">→</span></a>
       <span class="body-s" style="color: var(--ink-muted);">Votre sélection est jointe à votre demande de rendez-vous.</span>
     </div>
   </div>

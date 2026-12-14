@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>CyrSoftLab — Réserver un échange</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/cyrsoftlab/tokens.css">
+<link rel="stylesheet" href="ds/cyrsoftlab/components/bundle.css">
+<script src="ds/cyrsoftlab/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:inherit}
+.opt{font:inherit;text-align:left;cursor:pointer;color:var(--ink);background:var(--glass);border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:var(--space-6);display:flex;flex-direction:column;gap:var(--space-2)}
+.opt[aria-pressed="true"]{border:2px solid var(--ember);box-shadow:var(--shadow-glow)}
+textarea.cs-field__input{resize:vertical;min-height:110px;font-family:var(--font-sans)}
+</style>
+</helmet>
+<div data-theme="{{mode}}" class="cs-root" style="min-height: 860px; display: flex; flex-wrap: wrap; background: var(--bg); color: var(--ink);">
+
+  <aside class="cs-stage" style="flex: 1 1 380px; max-width: 460px; box-sizing: border-box; padding: var(--space-12) var(--space-12); display: flex; flex-direction: column; gap: var(--space-8);">
+    <span style="font-family: var(--font-display); font-size: 24px; font-weight: 800; letter-spacing: -0.03em;">CyrSoftLab</span>
+    <div style="display: flex; flex-direction: column; gap: var(--space-3);">
+      <h1 class="heading-1" style="margin: 0;">Réserver un échange</h1>
+      <p class="body" style="margin: 0; color: var(--ink-muted);">Quelques minutes, sans mot de passe. Votre compte est créé dès que vous validez le code reçu.</p>
+    </div>
+    <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2);">
+      <sc-for list="{{steps}}" as="s" hint-placeholder-count="6">
+        <li aria-current="{{s.current}}" style="display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-pill); background: {{s.bg}};">
+          <span style="flex: none; width: 28px; height: 28px; border-radius: var(--radius-pill); display: grid; place-items: center; font-family: var(--font-mono); font-size: 12px; background: {{s.dotBg}}; color: {{s.dotInk}};">{{s.mark}}</span>
+          <span style="font-size: 15px; font-weight: 600; color: {{s.ink}};">{{s.name}}</span>
+          <span class="annotation" style="margin-left: auto; color: var(--ink-muted);">{{s.state}}</span>
+        </li>
+      </sc-for>
+    </ol>
+    <div class="cs-glass" style="margin-top: auto; border-radius: var(--radius-md); padding: var(--space-4) var(--space-6); display: flex; flex-direction: column; gap: var(--space-2);">
+      <span class="annotation" style="color: var(--ink-muted);">Plan joint depuis l'établi</span>
+      <span style="font-size: 15px; font-weight: 600;">Restaurant · Paiement mobile · Assistant WhatsApp</span>
+    </div>
+  </aside>
+
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: var(--space-16); display: flex; flex-direction: column; gap: var(--space-8); max-width: 820px;">
+    <span class="annotation" style="color: var(--ember-text);">Étape {{num}} sur 6</span>
+
+    <sc-if value="{{is0}}" hint-placeholder-val="{{ true }}">
+      <h2 class="heading-2" style="margin: 0;">Où pouvons-nous vous écrire ?</h2>
+      <div style="max-width: 460px;"><x-import component-from-global-scope="CyrSoftLab.Field" label="Votre adresse e-mail" type="email" auto-complete="email" placeholder="nom@entreprise.com" help="Nous vous envoyons un code à 6 chiffres. Pas de mot de passe."></x-import></div>
+      <div style="display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center;">
+        <x-import component-from-global-scope="CyrSoftLab.Button" variant="pill" arrow="{{yes}}" on-click="{{next}}">Recevoir mon code</x-import>
+        <x-import component-from-global-scope="CyrSoftLab.Button" variant="ghost" on-click="{{next}}">Recevoir le code par WhatsApp</x-import>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{is1}}" hint-placeholder-val="{{ false }}">
+      <h2 class="heading-2" style="margin: 0;">Entrez le code reçu</h2>
+      <p class="body" style="margin: 0; color: var(--ink-muted);">Envoyé à nom@entreprise.com. <a href="#" style="color: var(--ember-text);">Changer d'adresse</a></p>
+      <x-import component-from-global-scope="CyrSoftLab.OtpInput" default-value="482"></x-import>
+      <span class="body-s" style="color: var(--caution);">Attention : le code expire dans 9 min. <a href="#" style="color: var(--ember-text);">Renvoyer le code</a></span>
+      <div style="display: flex; gap: var(--space-4); align-items: center;">
+        <x-import component-from-global-scope="CyrSoftLab.Button" variant="pill" arrow="{{yes}}" on-click="{{next}}">Valider et créer mon compte</x-import>
+        <x-import component-from-global-scope="CyrSoftLab.Button" variant="ghost" on-click="{{back}}">Retour</x-import>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{is2}}" hint-placeholder-val="{{ false }}">
+      <h2 class="heading-2" style="margin: 0;">Parlez-nous de votre projet</h2>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6);">
+        <x-import component-from-global-scope="CyrSoftLab.Field" label="Votre nom" auto-complete="name"></x-import>
+        <x-import component-from-global-scope="CyrSoftLab.Field" label="Votre entreprise" auto-complete="organization"></x-import>
+        <x-import component-from-global-scope="CyrSoftLab.Field" label="Téléphone ou WhatsApp" type="tel" auto-complete="tel" help="Seulement si vous choisissez un appel."></x-import>
+        <x-import component-from-global-scope="CyrSoftLab.Field" label="Pour quand ?" placeholder="Ex. avant la rentrée"></x-import>
+      </div>
+      <div class="cs-root cs-field">
+        <label class="cs-field__label" for="projet">Votre projet en quelques mots</label>
+        <textarea id="projet" class="cs-field__input">Je veux que mes clients commandent et paient depuis leur téléphone, et que les questions WhatsApp reçoivent une réponse automatique.</textarea>
+        <span class="cs-field__help">Prérempli avec votre plan de l'établi : modifiez-le librement.</span>
+      </div>
+      <div style="display: flex; gap: var(--space-4); align-items: center;">
+        <x-import component-from-global-scope="CyrSoftLab.Button" variant="pill" arrow="{{yes}}" on-click="{{next}}">Continuer</x-import>
+        <x-import component-from-global-scope="CyrSoftLab.Button" variant="ghost" on-click="{{back}}">Retour</x-import>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{is3}}" hint-placeholder-val="{{ false }}">
+      <h2 class="heading-2" style="margin: 0;">Comment préférez-vous échanger ?</h2>
+      <div role="group" aria-label="Format du rendez-vous" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4);">
+        <sc-for list="{{formats}}" as="f" hint-placeholder-count="4">
+          <button type="button" class="opt cs-focusable" aria-pressed="{{f.pressed}}" onClick="{{f.pick}}">
+            <span class="heading-3">{{f.t}}</span>
+            <span class="body-s" style="color: var(--ink-muted);">{{f.d}}</span>
+          </button>
+        </sc-for>
+      </div>
+      <div style="display: flex; gap: var(--space-4); align-items: center;">
+        <x-import component-from-global-scope="CyrSoftLab.Button" variant="pill" arrow="{{yes}}" on-click="{{next}}">Choisir un créneau</x-import>
+        <x-import component-from-global-scope="CyrSoftLab.Button" variant="ghost" on-click="{{back}}">Retour</x-import>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{is4}}" hint-placeholder-val="{{ false }}">
+      <h2 class="heading-2" style="margin: 0;">Choisissez un créneau</h2>
+      <div role="group" aria-label="Jour" style="display: flex; flex-wrap: wrap; gap: var(--space-2);">
+        <sc-for list="{{days}}" as="d" hint-placeholder-count="5">
+          <button type="button" class="cs-slot cs-focusable" aria-pressed="{{d.pressed}}" onClick="{{d.pick}}" style="font-family: var(--font-sans); font-weight: 600;">{{d.label}}</button>
+        </sc-for>
+      </div>
+      <x-import component-from-global-scope="CyrSoftLab.SlotPicker" day="{{dayLong}}" timezone="votre fuseau, Lomé (GMT)" selected="10:30" slots="{{slots}}"></x-import>
+      <div style="display: flex; gap: var(--space-4); align-items: center;">
+        <x-import component-from-global-scope="CyrSoftLab.Button" variant="ember" arrow="{{yes}}" on-click="{{next}}">Confirmer la réservation</x-import>
+        <x-import component-from-global-scope="CyrSoftLab.Button" variant="ghost" on-click="{{back}}">Retour</x-import>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{is5}}" hint-placeholder-val="{{ false }}">
+      <div style="width: 72px; height: 72px; border-radius: var(--radius-pill); background: var(--live); color: var(--bg); display: grid; place-items: center; font-size: 34px; font-weight: 800;" aria-hidden="true">✓</div>
+      <h2 class="display-l" style="margin: 0; font-size: 60px;">C'est réservé.</h2>
+      <div class="cs-glass" style="border-radius: var(--radius-lg); padding: var(--space-6) var(--space-8); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); max-width: 640px;">
+        <div style="display: flex; flex-direction: column; gap: var(--space-1);"><span class="annotation" style="color: var(--ink-muted);">Format</span><span style="font-weight: 600;">{{formatName}}</span></div>
+        <div style="display: flex; flex-direction: column; gap: var(--space-1);"><span class="annotation" style="color: var(--ink-muted);">Date</span><span style="font-weight: 600;">{{dayLong}}</span></div>
+        <div style="display: flex; flex-direction: column; gap: var(--space-1);"><span class="annotation" style="color: var(--ink-muted);">Heure</span><span style="font-weight: 600;">10:30 (GMT)</span></div>
+      </div>
+      <p class="body" style="margin: 0; color: var(--ink-muted); max-width: 36em;">Un e-mail de confirmation vient de partir avec tous les détails. Vous recevrez un rappel avant le rendez-vous.</p>
+      <div style="display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center;">
+        <x-import component-from-global-scope="CyrSoftLab.Button" variant="pill">Ajouter à mon agenda</x-import>
+        <x-import component-from-global-scope="CyrSoftLab.Button" variant="glass" on-click="{{toSlot}}">Modifier</x-import>
+        <x-import component-from-global-scope="CyrSoftLab.Button" variant="ghost" on-click="{{restart}}">Annuler le rendez-vous</x-import>
+      </div>
+    </sc-if>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["nuit","jour"],"default":"nuit"},"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { step: 0, format: 'visio', day: 1 }; }
+  renderVals() {
+    const st = this.state.step;
+    const names = ['E-mail', 'Code', 'Projet', 'Format', 'Créneau', 'Confirmation'];
+    const F = [
+      { id: 'visio', t: 'Visioconférence', d: 'Le lien de la réunion arrive avec la confirmation.' },
+      { id: 'wa', t: 'Appel WhatsApp', d: 'Nous vous appelons sur WhatsApp à l’heure choisie.' },
+      { id: 'tel', t: 'Appel téléphonique', d: 'Un appel classique, sur le numéro que vous avez donné.' },
+      { id: 'meet', t: 'Rencontre', d: 'Selon nos disponibilités et le lieu : l’équipe vous confirme sous réserve.' }
+    ];
+    const D = ['Lun. 15 déc.', 'Mar. 16 déc.', 'Mer. 17 déc.', 'Jeu. 18 déc.', 'Ven. 19 déc.'];
+    const DL = ['Lundi 15 décembre', 'Mardi 16 décembre', 'Mercredi 17 décembre', 'Jeudi 18 décembre', 'Vendredi 19 décembre'];
+    const go = (n) => this.setState({ step: Math.max(0, Math.min(5, n)) });
+    const v = { yes: true, mode: this.props.mode ?? 'nuit', num: st + 1,
+      next: () => go(st + 1), back: () => go(st - 1), toSlot: () => go(4), restart: () => go(0),
+      steps: names.map((n, i) => {
+        const done = i < st, cur = i === st;
+        return { name: n, mark: done ? '✓' : String(i + 1), state: done ? 'fait' : cur ? 'en cours' : '', current: cur ? 'step' : 'false',
+          bg: cur ? 'var(--glass)' : 'transparent', dotBg: done ? 'var(--live)' : cur ? 'var(--ember)' : 'transparent',
+          dotInk: done ? 'var(--bg)' : cur ? 'var(--on-ember)' : 'var(--ink-muted)', ink: done || cur ? 'var(--ink)' : 'var(--ink-muted)' };
+      }),
+      formats: F.map((f) => ({ ...f, pressed: f.id === this.state.format ? 'true' : 'false', pick: () => this.setState({ format: f.id }) })),
+      formatName: F.find((f) => f.id === this.state.format).t,
+      days: D.map((d, i) => ({ label: d, pressed: i === this.state.day ? 'true' : 'false', pick: () => this.setState({ day: i }) })),
+      dayLong: DL[this.state.day],
+      slots: ['09:00', { time: '09:30', taken: true }, '10:30', '11:00', { time: '14:00', taken: true }, '15:30', '16:00']
+    };
+    for (let i = 0; i < 6; i++) v['is' + i] = st === i;
+    return v;
+  }
+}
+</script>
+</body>
+</html>

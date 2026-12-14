@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>CyrSoftLab — Prototypes, conclusion et pied de page</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/cyrsoftlab/tokens.css">
+<link rel="stylesheet" href="ds/cyrsoftlab/components/bundle.css">
+<script src="ds/cyrsoftlab/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:inherit}a:hover{color:var(--ember-text)}
+.foot a{text-decoration:none;color:var(--ink-muted);font-size:15px}
+.foot a:hover{color:var(--ink)}
+.blob{position:absolute;border-radius:46% 54% 60% 40% / 52% 40% 60% 48%;background:radial-gradient(ellipse 24% 18% at 32% 28%, #FFFFFFB3 0%, transparent 100%),radial-gradient(circle at 40% 35%, var(--amber) 0%, var(--ember) 50%, var(--magenta) 100%);box-shadow:inset -14px -18px 34px rgba(120,20,40,.35)}
+</style>
+</helmet>
+<div data-theme="{{mode}}" class="cs-root" style="background: var(--bg); color: var(--ink);">
+
+<section id="prototypes" style="max-width: 1280px; margin: 0 auto; box-sizing: border-box; padding: var(--space-24) var(--space-16); display: flex; flex-direction: column; gap: var(--space-12);">
+  <div style="display: flex; flex-direction: column; gap: var(--space-3); max-width: 720px;">
+    <span class="annotation" style="color: var(--ember-text);">Prototypes de l'atelier — étape 05</span>
+    <h2 class="heading-1" style="margin: 0;">Ce que nous pouvons construire, à essayer.</h2>
+    <p class="lead" style="margin: 0; color: var(--ink-muted);">Nos réalisations clients prendront place ici. En attendant, voici des prototypes de démonstration, clairement identifiés comme tels.</p>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: var(--space-6);">
+    <sc-for list="{{protos}}" as="p" hint-placeholder-count="3">
+      <article style="border-radius: var(--radius-lg); background: var(--bg-raised); border: 1px solid var(--glass-line); overflow: hidden; display: flex; flex-direction: column;">
+        <div style="height: 180px; position: relative; overflow: hidden; background: {{p.bg}}; padding: var(--space-6); box-sizing: border-box;">
+          <div style="position: absolute; left: 50%; top: 28px; width: 140px; height: 190px; margin-left: -70px; border-radius: 24px; border: 6px solid #120804; background: var(--bg-raised); box-sizing: border-box; padding: 14px 10px; display: flex; flex-direction: column; gap: 8px; transform: rotate({{p.tilt}});">
+            <span style="height: 12px; width: 70%; border-radius: 6px; background: var(--ink); opacity: .85;"></span>
+            <span style="height: 34px; border-radius: 10px; background: var(--gradient-ember);"></span>
+            <span style="height: 18px; border-radius: 9px; background: var(--live-wash);"></span>
+            <span style="height: 18px; border-radius: 9px; background: var(--live-wash);"></span>
+          </div>
+        </div>
+        <div style="padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-3); flex: 1;">
+          <x-import component-from-global-scope="CyrSoftLab.Tag" kind="demo"></x-import>
+          <h3 class="heading-3" style="margin: 0;">{{p.t}}</h3>
+          <p class="body-s" style="margin: 0; color: var(--ink-muted);">{{p.d}}</p>
+          <a href="#prototypes" class="cs-btn cs-btn--ghost" style="margin-top: auto; align-self: flex-start;">Tester le prototype</a>
+        </div>
+      </article>
+    </sc-for>
+    <a href="Reservation.dc.html" style="border-radius: var(--radius-lg); border: 2px dashed var(--line-strong); padding: var(--space-8); display: flex; flex-direction: column; justify-content: center; gap: var(--space-3); text-decoration: none; min-height: 300px; box-sizing: border-box;">
+      <span class="heading-2">Votre projet ici ?</span>
+      <span class="body-s" style="color: var(--ink-muted);">Racontez-nous votre idée : nous en faisons le prochain prototype de l'atelier.</span>
+      <span class="annotation" style="color: var(--ember-text);">Réserver un échange →</span>
+    </a>
+  </div>
+</section>
+
+<section id="conclusion" class="cs-stage" style="position: relative; overflow: hidden; padding: var(--space-32) var(--space-16);">
+  <div class="blob" aria-hidden="true" style="width: 220px; height: 190px; right: 10%; top: 18%; transform: rotate(-18deg);"></div>
+  <div class="blob" aria-hidden="true" style="width: 110px; height: 96px; right: 28%; bottom: 14%; transform: rotate(24deg);"></div>
+  <div style="max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-8); position: relative;">
+    <h2 class="display-xl" style="margin: 0; max-width: 11ch; font-size: clamp(56px, 6.5vw, 100px);">Votre idée mérite d'exister.</h2>
+    <p class="lead" style="margin: 0; max-width: 32em; color: var(--ink-muted);">Un premier échange pour comprendre votre projet et vous dire franchement ce que nous ferions.</p>
+    <div style="display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center;">
+      <a href="Reservation.dc.html" class="cs-btn cs-btn--pill cs-focusable" style="text-decoration: none;">Réserver un échange<span class="cs-btn__arrow" aria-hidden="true">→</span></a>
+      <a href="Assistant.dc.html" class="cs-btn cs-btn--glass cs-focusable" style="text-decoration: none;">Parler à l'assistant</a>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: var(--space-2);">
+      <x-import component-from-global-scope="CyrSoftLab.Tag">Visioconférence</x-import>
+      <x-import component-from-global-scope="CyrSoftLab.Tag">Appel WhatsApp</x-import>
+      <x-import component-from-global-scope="CyrSoftLab.Tag">Téléphone</x-import>
+      <x-import component-from-global-scope="CyrSoftLab.Tag">Rencontre, selon disponibilité</x-import>
+    </div>
+  </div>
+</section>
+
+<footer class="foot" style="background: var(--bg-sunken); padding: var(--space-16) var(--space-16) var(--space-8);">
+  <div style="max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-12);">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-12);">
+      <div style="display: flex; flex-direction: column; gap: var(--space-3); max-width: 340px;">
+        <span style="font-family: var(--font-display); font-size: 30px; font-weight: 800; letter-spacing: -0.03em;">CyrSoftLab</span>
+        <span class="body-s" style="color: var(--ink-muted);">Solutions numériques sur mesure, de l'idée au lancement.</span>
+      </div>
+      <nav aria-label="Pied de page" style="display: flex; flex-wrap: wrap; gap: var(--space-16);">
+        <div style="display: flex; flex-direction: column; gap: var(--space-3);">
+          <span class="annotation" style="color: var(--ink-muted);">Explorer</span>
+          <a href="#top">L'atelier</a><a href="#solutions">Solutions</a><a href="#methode">Méthode</a><a href="#ia">IA et automatisation</a><a href="#prototypes">Prototypes</a>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: var(--space-3);">
+          <span class="annotation" style="color: var(--ink-muted);">Contact</span>
+          <a href="#conclusion">[ADRESSE E-MAIL]</a><a href="#conclusion">[NUMÉRO WHATSAPP]</a><a href="#conclusion">[TÉLÉPHONE]</a><span class="body-s" style="color: var(--ink-muted);">[VILLE, PAYS]</span>
+        </div>
+      </nav>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-4); padding-top: var(--space-6); border-top: 1px solid var(--glass-line);">
+      <span class="body-s" style="color: var(--ink-muted);">© 2026 CyrSoftLab</span>
+      <div style="display: flex; gap: var(--space-6);"><a href="#top">Mentions légales</a><a href="#top">Confidentialité</a></div>
+    </div>
+  </div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["nuit","jour"],"default":"nuit"},"$preview":{"width":1440,"height":1980}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      yes: true,
+      mode: this.props.mode ?? 'nuit',
+      protos: [
+        { t: 'Maquis en ligne', d: 'Menu, commande et paiement mobile pour un restaurant, avec suivi de la livraison.', bg: 'var(--gradient-ember)', tilt: '-6deg' },
+        { t: 'Billetterie de concert', d: 'Vente de billets, QR code par acheteur et contrôle des entrées hors connexion.', bg: 'var(--bg-sunken)', tilt: '5deg' },
+        { t: 'Assistant WhatsApp de boutique', d: 'Réponses aux questions, prise de commande et relance des paniers oubliés.', bg: 'var(--live-wash)', tilt: '-3deg' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

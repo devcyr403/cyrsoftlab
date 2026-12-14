@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>CyrSoftLab — Tableau de bord</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/cyrsoftlab/tokens.css">
+<link rel="stylesheet" href="ds/cyrsoftlab/components/bundle.css">
+<script src="ds/cyrsoftlab/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.side a{display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:999px;text-decoration:none;color:var(--ink-muted);font-size:15px;font-weight:500}
+.side a:hover{color:var(--ink);background:var(--glass)}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;width:100%;border-radius:var(--radius-md)}
+.t th,.t td{text-align:left;padding:14px 16px;border-bottom:1px solid var(--glass-line);font-size:14px;vertical-align:top}
+.t thead th{font-family:var(--font-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:500;color:var(--ink-muted);background:var(--bg-sunken)}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+.card{background:var(--bg-raised);border:1px solid var(--glass-line);border-radius:var(--radius-lg);padding:var(--space-6);display:flex;flex-direction:column;gap:var(--space-4);box-sizing:border-box}
+.chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600}
+</style>
+</helmet>
+<div data-theme="{{mode}}" class="cs-root" style="background: var(--bg); color: var(--ink); display: flex; flex-wrap: wrap; min-height: 100%;">
+
+<aside class="side" style="flex: 1 1 220px; max-width: 260px; box-sizing: border-box; padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-6); background: var(--bg-sunken);">
+  <span style="font-family: var(--font-display); font-size: 22px; font-weight: 800; letter-spacing: -0.03em; padding: 0 var(--space-4);">CyrSoftLab</span>
+  <nav aria-label="Administration" style="display: flex; flex-direction: column; gap: var(--space-1);">
+    <a href="#" aria-current="page" style="background: var(--pill); color: var(--on-pill);">Vue d'ensemble</a>
+    <a href="#rdv">Rendez-vous</a>
+    <a href="#prospects">Prospects et clients</a>
+    <a href="#">Conversations</a>
+    <a href="#">Disponibilités</a>
+    <a href="#stats">Statistiques</a>
+    <a href="#">Réglages</a>
+  </nav>
+  <div style="margin-top: auto;"><x-import component-from-global-scope="CyrSoftLab.ThemeToggle" value="{{mode}}" on-change="{{setMode}}"></x-import></div>
+</aside>
+
+<main style="flex: 999 1 640px; min-width: 0; box-sizing: border-box; padding: var(--space-8) var(--space-12); display: flex; flex-direction: column; gap: var(--space-8);">
+  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-4);">
+    <div style="display: flex; flex-direction: column; gap: var(--space-1);">
+      <h1 class="heading-1" style="margin: 0; font-size: 40px;">Bonjour, l'équipe</h1>
+      <span class="body-s" style="color: var(--ink-muted);">Lundi 15 décembre · 3 rendez-vous aujourd'hui · 2 prospects à rappeler</span>
+    </div>
+    <div style="display: flex; gap: var(--space-3); align-items: center;">
+      <x-import component-from-global-scope="CyrSoftLab.Tag" kind="demo">Données de démo</x-import>
+      <x-import component-from-global-scope="CyrSoftLab.Button" variant="ember" size="sm">Ouvrir des créneaux</x-import>
+    </div>
+  </div>
+
+  <div id="stats" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-4);">
+    <sc-for list="{{kpis}}" as="k" hint-placeholder-count="4">
+      <div class="card" style="gap: var(--space-2);">
+        <span class="annotation" style="color: var(--ink-muted);">{{k.label}}</span>
+        <span style="font-family: var(--font-display); font-size: 40px; font-weight: 800; letter-spacing: -0.03em; line-height: 1;">{{k.value}}</span>
+        <span class="body-s" style="color: var(--live);">{{k.trend}}</span>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; gap: var(--space-6);">
+    <section id="rdv" class="card" style="flex: 3 1 520px; min-width: 0;">
+      <div style="display: flex; justify-content: space-between; align-items: center;"><h2 class="heading-3" style="margin: 0;">Cette semaine</h2><span class="annotation" style="color: var(--ink-muted);">Lomé (GMT)</span></div>
+      <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-2);">
+        <sc-for list="{{week}}" as="d" hint-placeholder-count="5">
+          <div style="display: flex; flex-direction: column; gap: var(--space-2); min-height: 220px; padding: var(--space-2); border-radius: var(--radius-md); background: {{d.bg}};">
+            <span class="annotation" style="color: var(--ink-muted);">{{d.day}}</span>
+            <sc-for list="{{d.rdv}}" as="r" hint-placeholder-count="1">
+              <div style="padding: var(--space-2) var(--space-3); border-radius: 12px; background: {{r.bg}}; color: {{r.ink}}; display: flex; flex-direction: column; gap: 2px;">
+                <span style="font-family: var(--font-mono); font-size: 12px;">{{r.time}} · {{r.fmt}}</span>
+                <span style="font-size: 13px; font-weight: 600;">{{r.who}}</span>
+              </div>
+            </sc-for>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <section class="card" style="flex: 2 1 340px; min-width: 0;">
+      <h2 class="heading-3" style="margin: 0;">À traiter</h2>
+      <sc-for list="{{todo}}" as="p" hint-placeholder-count="2">
+        <div style="display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); border-radius: var(--radius-md); background: var(--live-wash);">
+          <div style="display: flex; justify-content: space-between; gap: var(--space-2);"><span style="font-weight: 600;">{{p.who}}</span><span class="annotation" style="color: var(--ink-muted);">{{p.when}}</span></div>
+          <span class="body-s">Résumé de l'assistant : {{p.sum}}</span>
+          <div style="display: flex; flex-wrap: wrap; gap: var(--space-2);">
+            <a href="#" class="cs-btn cs-btn--glass cs-btn--sm" style="text-decoration: none;">E-mail</a>
+            <a href="#" class="cs-btn cs-btn--glass cs-btn--sm" style="text-decoration: none;">WhatsApp</a>
+            <a href="#" class="cs-btn cs-btn--glass cs-btn--sm" style="text-decoration: none;">Appeler</a>
+          </div>
+        </div>
+      </sc-for>
+    </section>
+  </div>
+
+  <section id="prospects" class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center;"><h2 class="heading-3" style="margin: 0;">Prospects récents</h2><a href="#prospects" class="cs-btn cs-btn--ghost cs-btn--sm">Tout voir</a></div>
+    <div style="overflow-x: auto;">
+    <table class="t" style="min-width: 760px;">
+      <thead><tr><th scope="col" style="width: 18%;">Contact</th><th scope="col" style="width: 16%;">Secteur</th><th scope="col" style="width: 26%;">Besoin</th><th scope="col" style="width: 12%;">Source</th><th scope="col" style="width: 12%;">Statut</th><th scope="col" style="width: 16%;">Prochaine action</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><span style="font-weight: 600;">Awa K.</span></th><td>Restaurant</td><td>Commande et paiement, réponses WhatsApp</td><td>Assistant</td><td><span class="chip" style="background: var(--ember); color: var(--on-ember);">RDV fixé</span></td><td>Visio mar. 10:30</td></tr>
+        <tr><th scope="row"><span style="font-weight: 600;">Kofi M.</span></th><td>Événementiel</td><td>Billetterie et contrôle des entrées</td><td>Établi</td><td><span class="chip" style="background: var(--live-wash); color: var(--ink);">À rappeler</span></td><td>Appel aujourd'hui</td></tr>
+        <tr><th scope="row"><span style="font-weight: 600;">Sena A.</span></th><td>Boutique</td><td>Boutique en ligne, paiement mobile</td><td>Formulaire</td><td><span class="chip" style="background: var(--glass); color: var(--ink); border: 1px solid var(--line-strong);">Nouveau</span></td><td>Envoyer des créneaux</td></tr>
+        <tr><th scope="row"><span style="font-weight: 600;">Yao D.</span></th><td>Services</td><td>Prise de rendez-vous en ligne</td><td>Assistant</td><td><span class="chip" style="background: var(--live); color: var(--bg);">Devis envoyé</span></td><td>Relance jeu.</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <div style="display: flex; flex-wrap: wrap; gap: var(--space-6);">
+    <section class="card" style="flex: 1 1 360px; min-width: 0;">
+      <h2 class="heading-3" style="margin: 0;">Parcours de conversion</h2>
+      <sc-for list="{{funnel}}" as="f" hint-placeholder-count="4">
+        <div style="display: flex; flex-direction: column; gap: var(--space-1);">
+          <div style="display: flex; justify-content: space-between;"><span class="body-s" style="font-weight: 600;">{{f.label}}</span><span class="annotation" style="color: var(--ink-muted);">{{f.n}}</span></div>
+          <div style="height: 10px; border-radius: 999px; background: var(--bg-sunken);"><div style="height: 10px; width: {{f.w}}; border-radius: 999px; background: var(--gradient-ember);"></div></div>
+        </div>
+      </sc-for>
+    </section>
+    <section class="card" style="flex: 1 1 360px; min-width: 0;">
+      <h2 class="heading-3" style="margin: 0;">Services les plus consultés</h2>
+      <sc-for list="{{services}}" as="s" hint-placeholder-count="4">
+        <div style="display: flex; justify-content: space-between; padding-bottom: var(--space-2); border-bottom: 1px solid var(--glass-line);"><span class="body-s" style="font-weight: 600;">{{s.label}}</span><span class="annotation" style="color: var(--ember-text);">{{s.n}} vues</span></div>
+      </sc-for>
+    </section>
+  </div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["jour","nuit"],"default":"jour"},"$preview":{"width":1440,"height":1560}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { mode: null }; }
+  renderVals() {
+    const r = (time, fmt, who, hot) => ({ time, fmt, who, bg: hot ? 'var(--ember)' : 'var(--glass)', ink: hot ? 'var(--on-ember)' : 'var(--ink)' });
+    return {
+      mode: this.state.mode ?? this.props.mode ?? 'jour',
+      setMode: (m) => this.setState({ mode: m }),
+      kpis: [
+        { label: 'Visiteurs · 7 j', value: '1 240', trend: '+12 % sur la semaine' },
+        { label: 'Prospects', value: '38', trend: '+6 cette semaine' },
+        { label: 'Rendez-vous', value: '14', trend: '9 confirmés' },
+        { label: 'Conversion', value: '1,1 %', trend: 'Visite → rendez-vous' }
+      ],
+      week: [
+        { day: 'Lun. 15', bg: 'var(--bg-sunken)', rdv: [r('10:30', 'Visio', 'Awa K. · Restaurant', true), r('15:00', 'WhatsApp', 'Kofi M. · Événement', false)] },
+        { day: 'Mar. 16', bg: 'transparent', rdv: [r('09:00', 'Téléphone', 'Yao D. · Services', false)] },
+        { day: 'Mer. 17', bg: 'transparent', rdv: [r('11:00', 'Visio', 'Sena A. · Boutique', false), r('16:00', 'Rencontre', 'À confirmer', false)] },
+        { day: 'Jeu. 18', bg: 'transparent', rdv: [] },
+        { day: 'Ven. 19', bg: 'transparent', rdv: [r('14:30', 'Visio', 'Nouveau prospect', false)] }
+      ],
+      todo: [
+        { who: 'Kofi M. · Événementiel', when: 'il y a 2 h', sum: 'concert en mars, veut vendre ses billets en ligne et contrôler les entrées.' },
+        { who: 'Sena A. · Boutique', when: 'hier', sum: 'vend sur WhatsApp, souhaite un catalogue avec paiement mobile.' }
+      ],
+      funnel: [
+        { label: 'Visites', n: '1 240', w: '100%' }, { label: 'Établi utilisé', n: '312', w: '25%' },
+        { label: 'Conversation avec l’assistant', n: '96', w: '8%' }, { label: 'Rendez-vous réservés', n: '14', w: '1.1%' }
+      ],
+      services: [
+        { label: 'Commande et paiement', n: '184' }, { label: 'Solutions WhatsApp', n: '151' },
+        { label: 'Billetterie', n: '97' }, { label: 'Automatisation IA', n: '88' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
