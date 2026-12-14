@@ -2,8 +2,8 @@
   "v": 3,
   "attachments": {},
   "boards": {
-    "Main.dc.html": { "expand": "fill", "h": 1820, "is_interactive": true, "title": "Desktop — Ouverture et établi", "w": 1440, "x": 0, "y": 0 },
-    "Mobile.dc.html": { "h": 844, "is_interactive": true, "title": "Mobile — Ouverture", "w": 390, "x": 1520, "y": 0 },
+    "Main.dc.html": { "expand": "fill", "h": 1820, "is_interactive": true, "title": "Desktop — Ouverture et établi", "w": 1440, "x": 0, "y": 0, "page": "site" },
+    "Mobile.dc.html": { "h": 844, "is_interactive": true, "title": "Mobile — Ouverture", "w": 390, "x": 1520, "y": 0, "page": "site" },
     "Solutions.dc.html": { "expand": "fill", "h": 1860, "title": "Desktop — Solutions", "w": 1440, "x": 0, "y": 1940, "page": "site" },
     "Methode.dc.html": { "expand": "fill", "h": 1220, "title": "Desktop — Méthode", "w": 1440, "x": 0, "y": 3920, "page": "site" },
     "IA.dc.html": { "expand": "fill", "h": 1260, "title": "Desktop — IA et automatisation", "w": 1440, "x": 0, "y": 5260, "page": "site", "is_interactive": true },
@@ -18,7 +18,7 @@
   ],
   "launch": { "view": "canvas", "page": "site" },
   "notes": {
-    "intro": { "kind": "title1", "maxW": 1910, "text": "CyrSoftLab — phase 2 : maquettes « Forge »", "w": 240, "x": 0, "y": -300 }
+    "intro": { "kind": "title1", "maxW": 1910, "text": "CyrSoftLab — phase 2 : maquettes « Forge »", "w": 240, "x": 0, "y": -300, "page": "site" }
   },
   "order": ["Main.dc.html", "Mobile.dc.html", "Solutions.dc.html", "Methode.dc.html", "IA.dc.html", "Fin.dc.html", "Reservation.dc.html", "Assistant.dc.html", "Admin.dc.html"],
   "pages": [
