@@ -64,6 +64,7 @@ export function SiteFooter() {
         <Link href="/confidentialite" className={link}>
           Confidentialité
         </Link>
+        <span className="body-s text-ink-muted">© CyrSoftLab</span>
         <span className="body-s text-ink-muted">Les exemples marqués [Démo] sont des démonstrations.</span>
       </div>
     </footer>

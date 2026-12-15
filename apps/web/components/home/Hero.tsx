@@ -11,7 +11,7 @@ export function Hero() {
           <ForgedTitle id="ouverture-titre" text="Vous avez l’idée. Nous la forgeons." className="display-xl m-0 max-w-[13ch] text-ink" />
           <p className="lead m-0 max-w-[52ch] text-ink-muted">
             Applications, boutiques, paiements, WhatsApp, IA : dites-nous ce que fait votre entreprise et regardez votre
-            outil prendre forme.
+            outil prendre forme, ici, en quelques secondes.
           </p>
           <div className="flex flex-wrap items-center gap-4">
             <Button href="/#etabli" arrow>

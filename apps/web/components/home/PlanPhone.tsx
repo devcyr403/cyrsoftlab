@@ -36,7 +36,7 @@ export function PlanPhone({ forceOpen = false, label }: { forceOpen?: boolean; l
           <p className="label m-0 text-ink-muted">Votre plan</p>
           <p className="heading-3 m-0">{sector.planTitle}</p>
           {activeTools.length === 0 ? (
-            <p className="body-s m-0 text-ink-muted">Posez un outil sur l’établi pour le voir apparaître ici.</p>
+            <p className="body-s m-0 text-ink-muted">Ajoutez des outils depuis l’établi : ils apparaissent ici.</p>
           ) : (
             activeTools.map((t) => (
               <div key={t.id} className="cs-screen__item">
@@ -44,6 +44,10 @@ export function PlanPhone({ forceOpen = false, label }: { forceOpen?: boolean; l
               </div>
             ))
           )}
+          <div className="mt-auto flex flex-col gap-1">
+            <p className="label m-0 text-ink-muted">Prochaine étape</p>
+            <p className="body-s m-0 font-semibold">Un échange avec l’équipe, à votre rythme</p>
+          </div>
         </div>
       </div>
       <figcaption className="sr-only">

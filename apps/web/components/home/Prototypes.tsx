@@ -14,12 +14,13 @@ export function Prototypes() {
     <section id="prototypes" aria-labelledby="prototypes-titre" className="scroll-mt-8">
       <div className="cs-chapter">
         <div className="cs-chapter__head">
-          <p className="label cs-kicker m-0">Sorti de l’atelier</p>
+          <p className="label cs-kicker m-0">Prototypes de l’atelier — étape 05</p>
           <h2 id="prototypes-titre" className="display-l m-0 text-ink">
-            Des prototypes à manipuler.
+            Ce que nous pouvons construire, à essayer.
           </h2>
           <p className="lead m-0 text-ink-muted">
-            Trois démonstrations construites par l’atelier. Elles seront bientôt testables en ligne.
+            Nos réalisations clients prendront place ici. En attendant, voici des prototypes de démonstration, clairement
+            identifiés comme tels.
           </p>
         </div>
         <ul className="m-0 grid list-none gap-8 p-0 md:grid-cols-3">
@@ -38,6 +39,15 @@ export function Prototypes() {
             </li>
           ))}
         </ul>
+        <div className="cs-glass flex flex-wrap items-center justify-between gap-4 rounded-lg p-6">
+          <p className="body m-0 text-ink">
+            <strong>Votre projet ici ?</strong> Racontez-nous votre idée : nous en faisons le prochain prototype de
+            l’atelier.
+          </p>
+          <Button href="/reserver" arrow>
+            Réserver un échange
+          </Button>
+        </div>
       </div>
     </section>
   );

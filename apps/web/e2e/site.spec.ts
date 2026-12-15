@@ -16,7 +16,9 @@ test("établi : métier, ajout et retrait d'outils, plan retenu", async ({ page 
   await page.goto("/#etabli");
   const dock = page.getByRole("region", { name: "Votre plan" });
   await page.getByRole("group", { name: "Votre métier" }).getByRole("button", { name: "Boutique" }).click();
-  await expect(dock).toContainText("0 outil");
+  // Le dock apparaît quand la zone de travail occupe l'écran.
+  await page.locator(".cs-tools").scrollIntoViewIfNeeded();
+  await expect(dock).toContainText("Ajoutez un outil pour commencer");
 
   const shop = page.locator(".cs-tool", { hasText: "Boutique en ligne" });
   await shop.click();

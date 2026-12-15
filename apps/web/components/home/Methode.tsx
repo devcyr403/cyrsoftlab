@@ -6,7 +6,7 @@ export function Methode() {
     <section id="methode" aria-labelledby="methode-titre" className="scroll-mt-8 bg-bg-sunken">
       <div className="cs-chapter">
         <div className="cs-chapter__head">
-          <p className="label cs-kicker m-0">Méthode</p>
+          <p className="label cs-kicker m-0">Méthode — étape 03</p>
           <h2 id="methode-titre" className="display-l m-0 text-ink">
             De l’idée au lancement, sans zone d’ombre.
           </h2>
@@ -35,6 +35,7 @@ export function Methode() {
             </li>
           ))}
         </ol>
+        <p className="body m-0 text-ink">Vous validez chaque étape avant que nous passions à la suivante.</p>
       </div>
     </section>
   );
