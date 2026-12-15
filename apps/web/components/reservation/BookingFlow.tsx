@@ -377,7 +377,7 @@ export function BookingFlow() {
             <p className="body m-0 max-w-[36em] text-ink-muted">
               {appointment.status === "demande"
                 ? `Rencontre demandée le ${longDay(appointment.start).toLowerCase()} à ${time(appointment.start)} (${offsetLabel(appointment.start)}). L’équipe vous confirme par e-mail selon ses disponibilités et le lieu.`
-                : "Un e-mail de confirmation vient de partir avec tous les détails."}
+                : "Un e-mail de confirmation vient de partir avec tous les détails. Vous recevrez un rappel avant le rendez-vous."}
             </p>
             <AppointmentCard
               appointment={appointment}

@@ -1,3 +1,4 @@
+import { AssistantButton } from "@/components/assistant/AssistantButton";
 import { Button } from "@/components/ds";
 import { CONTACT, whatsappLink } from "@/lib/site";
 
@@ -16,9 +17,7 @@ export function Conclusion() {
           <Button href="/reserver" arrow>
             Réserver un échange
           </Button>
-          <Button variant="glass" href="/reserver">
-            Parler à l’assistant
-          </Button>
+          <AssistantButton variant="glass">Parler à l’assistant</AssistantButton>
           {CONTACT.whatsapp ? (
             <Button variant="glass" href={whatsappLink(CONTACT.whatsapp)}>
               Écrire sur WhatsApp
