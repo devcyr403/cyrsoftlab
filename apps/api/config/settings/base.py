@@ -196,6 +196,8 @@ CELERY_BEAT_SCHEDULE = {
     "rappels-rendez-vous": {"task": "notifications.tasks.send_reminders", "schedule": 5 * 60},
     "resumes-assistant": {"task": "assistant.tasks.summarize_idle", "schedule": 10 * 60},
     "purge-conversations": {"task": "assistant.tasks.purge_conversations", "schedule": 24 * 60 * 60},
+    # Lot 6 : prospects sans suite supprimés après 24 mois.
+    "purge-prospects": {"task": "accounts.tasks.purge_stale_leads", "schedule": 24 * 60 * 60},
 }
 
 # Admin Django avec le thème Unfold aux couleurs Forge (lues dans tokens.json).

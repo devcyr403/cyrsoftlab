@@ -11,10 +11,11 @@ from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
-from django.http import HttpRequest
+from django.http import HttpRequest, JsonResponse
 from django.views.decorators.csrf import ensure_csrf_cookie
 from ninja import Router, Schema
 from ninja.decorators import decorate_view
+from ninja.security import django_auth
 
 router = Router(tags=["Comptes"])
 User = get_user_model()
@@ -69,3 +70,46 @@ class MeOut(Schema):
 def me(request: HttpRequest):
     # Toujours 200 : le site vérifie la session à chaque chargement sans produire d'erreur.
     return request.user if request.user.is_authenticated else None
+
+
+# ---------- Données du visiteur : export et demande de suppression ----------
+
+
+@router.get("/mes-donnees", auth=django_auth, summary="Télécharger mes données (JSON)")
+def my_data(request: HttpRequest):
+    from .privacy import export
+
+    response = JsonResponse(export(request.auth), json_dumps_params={"ensure_ascii": False, "indent": 2})
+    response["Content-Disposition"] = 'attachment; filename="cyrsoftlab-mes-donnees.json"'
+    response["Cache-Control"] = "no-store"
+    return response
+
+
+class DeletionOut(Schema):
+    created_at: str
+    nouvelle: bool
+
+
+@router.post(
+    "/suppression",
+    auth=django_auth,
+    response={202: DeletionOut, 403: dict},
+    summary="Demander la suppression de mon compte",
+)
+def ask_deletion(request: HttpRequest):
+    from .privacy import request_deletion
+
+    if request.auth.is_staff:
+        return 403, {"detail": "Un compte de l'équipe se supprime depuis le tableau de bord."}
+    demande, created = request_deletion(request.auth)
+    return 202, {"created_at": demande.created_at.isoformat(), "nouvelle": created}
+
+
+@router.get("/suppression", auth=django_auth, response=DeletionOut | None, summary="Demande en attente")
+def pending_deletion(request: HttpRequest):
+    from .models import DeletionRequest
+
+    demande = DeletionRequest.objects.filter(
+        user=request.auth, status=DeletionRequest.Status.EN_ATTENTE
+    ).first()
+    return {"created_at": demande.created_at.isoformat(), "nouvelle": False} if demande else None
