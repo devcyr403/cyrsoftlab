@@ -122,3 +122,18 @@ def test_les_actions_de_l_equipe_sont_journalisees(client_admin, visiteur):
     client_admin.post(f"/admin/booking/appointment/{rdv.pk}/annuler/")
     entree = LogEntry.objects.get(object_id=str(rdv.pk))
     assert "annulé" in entree.change_message
+
+
+def test_effacement_des_journaux_limite_a_l_adresse(db):
+    from accounts.privacy import _forget_email
+
+    for recipient in [
+        "ama@exemple.tg",
+        "equipe@exemple.tg, AMA@exemple.tg",
+        "tama@exemple.tg",
+        "ama@exemple.tgx",
+    ]:
+        NotificationLog.objects.create(kind="confirmation", audience="visitor", recipient=recipient)
+    _forget_email("ama@exemple.tg")
+    restants = set(NotificationLog.objects.values_list("recipient", flat=True))
+    assert restants == {"[adresse supprimée]", "tama@exemple.tg", "ama@exemple.tgx"}

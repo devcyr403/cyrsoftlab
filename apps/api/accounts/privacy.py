@@ -10,6 +10,7 @@ prévenue de leur annulation.
 from __future__ import annotations
 
 import logging
+import re
 
 from django.db import transaction
 from django.utils import timezone
@@ -23,7 +24,9 @@ def _forget_email(email: str) -> None:
     """L'adresse disparaît des journaux d'envoi ; la trace de l'envoi reste."""
     from notifications.models import NotificationLog
 
-    NotificationLog.objects.filter(recipient__icontains=email).update(recipient="[adresse supprimée]")
+    # Adresse seule ou dans une liste « a, b » : jamais une autre adresse qui la contiendrait.
+    seule = rf"(^|,\s*){re.escape(email)}(\s*,|$)"
+    NotificationLog.objects.filter(recipient__iregex=seule).update(recipient="[adresse supprimée]")
 
 
 def mask(email: str) -> str:

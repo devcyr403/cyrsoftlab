@@ -2,6 +2,7 @@
 
 from typing import Literal
 
+from django.conf import settings
 from django.http import HttpRequest
 from ninja import NinjaAPI, Schema, Status
 
@@ -12,6 +13,8 @@ api = NinjaAPI(
     version="0.1.0",
     description="API du site : santé, comptes visiteurs et réservation.",
     urls_namespace="api",
+    # Documentation interactive seulement en développement.
+    docs_url="/docs" if settings.DEBUG else None,
 )
 
 
