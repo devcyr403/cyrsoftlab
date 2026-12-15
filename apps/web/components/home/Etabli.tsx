@@ -109,7 +109,7 @@ export function Etabli() {
               {message}
             </AssistantMessage>
           </div>
-          <div className="relative h-[500px] md:h-[620px] lg:sticky lg:top-8">
+          <div className="relative h-[340px] md:h-[620px] lg:sticky lg:top-8">
             <PlanPhone />
           </div>
         </div>
