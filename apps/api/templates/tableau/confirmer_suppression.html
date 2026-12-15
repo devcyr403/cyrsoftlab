@@ -1,0 +1,16 @@
+{% extends 'tableau/_page.html' %}
+
+{% block subtitle %}<p class="cs-dash__sub">Demande du {{ demande.created_at|date:"j F Y à H:i" }} · {{ demande.email }}</p>{% endblock %}
+
+{% block body %}
+  <section class="cs-card">
+    <p>Le compte, ses demandes, ses rendez-vous, ses conversations avec l'assistant et ses notes seront supprimés. Les rendez-vous à venir ({{ actifs }}) sont annulés et retirés de l'agenda ; l'équipe est prévenue. Le visiteur reçoit une confirmation par e-mail. Cette action est définitive.</p>
+    <form class="cs-form" method="post">
+      {% csrf_token %}
+      <div class="cs-btns">
+        <button class="cs-btn cs-btn--ember" type="submit">Supprimer le compte</button>
+        <a class="cs-btn cs-btn--ghost" href="{% url 'admin:accounts_deletionrequest_changelist' %}">Retour aux demandes</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}

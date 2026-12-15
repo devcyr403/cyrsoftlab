@@ -3,6 +3,13 @@
 # Toutes les valeurs viennent du fichier .env racine (modèle : .env.example).
 name: cyrsoftlab
 
+# Journaux des conteneurs : 5 fichiers de 10 Mo au plus par service, les plus anciens sont effacés.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "5"
+
 x-api: &api
   image: ${IMAGE_PREFIX:-ghcr.io/devcyr403/cyrsoftlab}-api:${IMAGE_TAG:-latest}
   build:
@@ -10,9 +17,11 @@ x-api: &api
     dockerfile: infra/docker/api.Dockerfile
     target: prod
   restart: unless-stopped
+  logging: *logging
   env_file: ../.env
   environment:
     DJANGO_SETTINGS_MODULE: config.settings.prod
+    IMAGE_TAG: ${IMAGE_TAG:-latest}
     SITE_URL: https://${DOMAIN:?DOMAIN manquant}
     DATABASE_URL: postgres://${POSTGRES_USER:-cyrsoftlab}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manquant}@postgres:5432/${POSTGRES_DB:-cyrsoftlab}
     REDIS_URL: redis://redis:6379/0
@@ -26,9 +35,14 @@ services:
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
+    logging: *logging
     environment:
       DOMAIN: ${DOMAIN:?DOMAIN manquant}
       ACME_EMAIL: ${ACME_EMAIL:?ACME_EMAIL manquant}
+      PREPROD_USER: ${PREPROD_USER:-preprod}
+      # Empreinte bcrypt : docker run --rm caddy:2-alpine caddy hash-password.
+      # Par défaut, l'empreinte d'un mot de passe aléatoire jeté : la pré-production reste fermée.
+      PREPROD_PASSWORD_HASH: ${PREPROD_PASSWORD_HASH:-$$2a$$14$$mGE1YRGMEkoF7Ok0QHyvT.XyJrzexMqJ23uW0GBe2M8LfUlqMFCue}
     ports:
       - "80:80"
       - "443:443"
@@ -55,6 +69,7 @@ services:
       dockerfile: infra/docker/web.Dockerfile
       target: prod
     restart: unless-stopped
+    logging: *logging
     environment:
       API_INTERNAL_URL: http://api:8000
       NEXT_PUBLIC_SITE_URL: https://${DOMAIN}
@@ -104,11 +119,14 @@ services:
   postgres:
     image: postgres:17-alpine
     restart: unless-stopped
+    logging: *logging
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-cyrsoftlab}
       POSTGRES_USER: ${POSTGRES_USER:-cyrsoftlab}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manquant}
       UMAMI_DB_PASSWORD: ${UMAMI_DB_PASSWORD:?UMAMI_DB_PASSWORD manquant}
+      GLITCHTIP_DB_PASSWORD: ${GLITCHTIP_DB_PASSWORD:?GLITCHTIP_DB_PASSWORD manquant}
+      PREPROD_DB_PASSWORD: ${PREPROD_DB_PASSWORD:-}
     volumes:
       - postgres-data:/var/lib/postgresql/data
       - ./postgres/init:/docker-entrypoint-initdb.d:ro
@@ -121,6 +139,7 @@ services:
   redis:
     image: redis:8-alpine
     restart: unless-stopped
+    logging: *logging
     command: redis-server --appendonly yes
     volumes:
       - redis-data:/data
@@ -133,6 +152,7 @@ services:
   umami:
     image: ghcr.io/umami-software/umami:postgresql-latest
     restart: unless-stopped
+    logging: *logging
     environment:
       DATABASE_URL: postgres://umami:${UMAMI_DB_PASSWORD}@postgres:5432/umami
       APP_SECRET: ${UMAMI_APP_SECRET:?UMAMI_APP_SECRET manquant}
@@ -147,7 +167,87 @@ services:
       start_period: 60s
       retries: 3
 
+  # ---------- Sauvegardes (infra/sauvegarde) : chaque nuit, chiffrées, copiées sur S3 ----------
+  sauvegarde:
+    build: ./sauvegarde
+    image: cyrsoftlab-sauvegarde:local
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      PGHOST: postgres
+      PGUSER: ${POSTGRES_USER:-cyrsoftlab}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      BACKUP_DATABASES: ${POSTGRES_DB:-cyrsoftlab} umami glitchtip
+      BACKUP_AGE_RECIPIENT: ${BACKUP_AGE_RECIPIENT:?BACKUP_AGE_RECIPIENT manquant}
+      BACKUP_S3_BUCKET: ${BACKUP_S3_BUCKET:-}
+      RCLONE_CONFIG_S3_TYPE: s3
+      RCLONE_CONFIG_S3_PROVIDER: ${BACKUP_S3_PROVIDER:-Other}
+      RCLONE_CONFIG_S3_ENDPOINT: ${BACKUP_S3_ENDPOINT:-}
+      RCLONE_CONFIG_S3_REGION: ${BACKUP_S3_REGION:-auto}
+      RCLONE_CONFIG_S3_ACCESS_KEY_ID: ${BACKUP_S3_ACCESS_KEY_ID:-}
+      RCLONE_CONFIG_S3_SECRET_ACCESS_KEY: ${BACKUP_S3_SECRET_ACCESS_KEY:-}
+      RCLONE_CONFIG_S3_NO_CHECK_BUCKET: "true"
+    volumes:
+      - sauvegardes:/sauvegardes
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # ---------- Suivi des erreurs (GlitchTip, sur erreurs.DOMAIN) ----------
+  glitchtip:
+    image: glitchtip/glitchtip:v5
+    restart: unless-stopped
+    logging: *logging
+    environment: &glitchtip-env
+      DATABASE_URL: postgres://glitchtip:${GLITCHTIP_DB_PASSWORD}@postgres:5432/glitchtip
+      REDIS_URL: redis://redis:6379/3
+      SECRET_KEY: ${GLITCHTIP_SECRET_KEY:?GLITCHTIP_SECRET_KEY manquant}
+      GLITCHTIP_DOMAIN: https://erreurs.${DOMAIN}
+      PORT: "8000"
+      DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-}
+      EMAIL_URL: ${GLITCHTIP_EMAIL_URL:-consolemail://}
+      # Inscription fermée : le premier compte est créé en ligne de commande (docs/lancement.md).
+      ENABLE_USER_REGISTRATION: "false"
+      ENABLE_ORGANIZATION_CREATION: "false"
+      GLITCHTIP_MAX_EVENT_LIFE_DAYS: "30"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  glitchtip-worker:
+    image: glitchtip/glitchtip:v5
+    restart: unless-stopped
+    logging: *logging
+    command: ./bin/run-celery-with-beat.sh
+    environment: *glitchtip-env
+    depends_on:
+      - glitchtip
+
+  # Lancé par infra/deployer.sh avant chaque mise à jour (docker compose run), pas par « up ».
+  glitchtip-migrate:
+    image: glitchtip/glitchtip:v5
+    profiles: [outils]
+    logging: *logging
+    command: ./bin/run-migrate.sh
+    environment: *glitchtip-env
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # ---------- Disponibilité (Uptime Kuma, sur etat.DOMAIN) ----------
+  uptime-kuma:
+    image: louislam/uptime-kuma:2
+    restart: unless-stopped
+    logging: *logging
+    volumes:
+      - uptime-kuma:/app/data
+
 volumes:
+  sauvegardes:
+  uptime-kuma:
   caddy-data:
   caddy-config:
   postgres-data:

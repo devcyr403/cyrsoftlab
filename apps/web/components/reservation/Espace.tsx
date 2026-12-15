@@ -5,6 +5,7 @@ import { Button } from "@/components/ds";
 import { type Appointment, booking, currentUser, logout, type Me, sessionEndpoints } from "@/lib/api";
 import { AppointmentCard } from "./AppointmentCard";
 import { CodeLogin } from "./CodeLogin";
+import { MesDonnees } from "./MesDonnees";
 
 /** Espace du visiteur : rendez-vous à venir et passés, modification, annulation, déconnexion. */
 export function Espace() {
@@ -107,6 +108,8 @@ export function Espace() {
           ))}
         </section>
       ) : null}
+
+      <MesDonnees />
     </div>
   );
 }

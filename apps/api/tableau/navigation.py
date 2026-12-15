@@ -143,6 +143,15 @@ def sidebar() -> dict:
                         "admin:notifications_notificationlog_changelist",
                         admin_only=True,
                     ),
+                    _item(
+                        "Demandes de suppression",
+                        "person_remove",
+                        "admin:accounts_deletionrequest_changelist",
+                        admin_only=True,
+                    ),
+                    _item(
+                        "Journal des actions", "history", "admin:admin_logentry_changelist", admin_only=True
+                    ),
                     _item("Équipe et comptes", "badge", "admin:accounts_user_changelist", admin_only=True),
                     _item(
                         "Groupes et rôles", "shield_person", "admin:auth_group_changelist", admin_only=True

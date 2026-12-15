@@ -11,7 +11,11 @@ from .models import Conversation, Message
 
 router = Router(tags=["Assistant"])
 
-CONVERSATIONS_PER_HOUR = 10
+
+def _per_hour() -> int:
+    from django.conf import settings
+
+    return settings.ASSISTANT_CONVERSATIONS_PER_HOUR
 
 
 class StatusOut(Schema):
@@ -63,7 +67,7 @@ def status(request: HttpRequest):
 def open_conversation(request: HttpRequest, data: OpenIn):
     key = f"assistant:ouvertures:{_ip(request)}"
     count = cache.get_or_set(key, 0, timeout=3600)
-    if count >= CONVERSATIONS_PER_HOUR:
+    if count >= _per_hour():
         return 429, {
             "detail": "Trop de conversations ouvertes. Réessayez dans une heure ou réservez un échange."
         }

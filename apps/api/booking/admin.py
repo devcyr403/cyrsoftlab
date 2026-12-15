@@ -201,6 +201,7 @@ class AppointmentAdmin(ModelAdmin):
             except services.SlotUnavailable:
                 form.add_error("start", "Ce créneau vient d'être pris. Choisissez-en un autre.")
             else:
+                self.log_addition(request, appointment, "Rendez-vous créé par l'équipe.")
                 messages.success(request, "Rendez-vous créé ; la confirmation part par e-mail.")
                 return redirect("admin:booking_appointment_change", appointment.pk)
         return TemplateResponse(
@@ -223,6 +224,9 @@ class AppointmentAdmin(ModelAdmin):
             except services.SlotUnavailable:
                 form.add_error("start", "Ce créneau vient d'être pris. Choisissez-en un autre.")
             else:
+                self.log_change(
+                    request, appointment, f"Reporté au {form.cleaned_data['start']:%d/%m/%Y %H:%M} UTC."
+                )
                 messages.success(request, "Rendez-vous déplacé ; le visiteur est prévenu par e-mail.")
                 return redirect("admin:booking_appointment_change", pk)
         local = appointment.start.astimezone(dashboard.team_tz())
@@ -268,6 +272,7 @@ class AppointmentAdmin(ModelAdmin):
         except services.ChangeNotAllowed:
             messages.error(request, "Action impossible pour ce statut.")
         else:
+            self.log_change(request, appointment, done)
             messages.success(request, done)
         return redirect("admin:booking_appointment_change", object_id)
 

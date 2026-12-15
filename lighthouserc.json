@@ -4,7 +4,11 @@
       "url": [
         "http://localhost:3100/",
         "http://localhost:3100/solutions/restauration",
+        "http://localhost:3100/solutions/commerce",
+        "http://localhost:3100/solutions/services",
+        "http://localhost:3100/solutions/evenementiel",
         "http://localhost:3100/reserver",
+        "http://localhost:3100/mentions-legales",
         "http://localhost:3100/confidentialite"
       ],
       "numberOfRuns": 3,

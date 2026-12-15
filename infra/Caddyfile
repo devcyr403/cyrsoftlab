@@ -33,7 +33,8 @@
 
 	# Tout le reste : le site Next.js.
 	handle {
-		# CSP de base. Next.js injecte des scripts en ligne : 'unsafe-inline' en attendant des nonces (lot 6).
+		# Next.js injecte des scripts en ligne (données RSC). Des nonces imposeraient un rendu dynamique de
+		# chaque page (fin du préchargement partiel) : 'unsafe-inline' gardé, voir docs/journal.md (lot 6).
 		header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests"
 		reverse_proxy web:3000
 	}
@@ -46,4 +47,33 @@ stats.{$DOMAIN} {
 	reverse_proxy umami:3000
 }
 
-# Pré-production (preprod.{$DOMAIN}) : ajoutée avec le déploiement réel.
+# Suivi des erreurs (GlitchTip) : reçoit les erreurs du site et de l'API ; accès par compte.
+erreurs.{$DOMAIN} {
+	import securite
+	encode zstd gzip
+	reverse_proxy glitchtip:8000
+}
+
+# Disponibilité (Uptime Kuma) : tableau de bord protégé par son propre compte.
+etat.{$DOMAIN} {
+	import securite
+	encode zstd gzip
+	reverse_proxy uptime-kuma:3001
+}
+
+# Pré-production : pile séparée (infra/docker-compose.preprod.yml), protégée par mot de passe, non indexée.
+preprod.{$DOMAIN} {
+	import securite
+	encode zstd gzip
+	header X-Robots-Tag "noindex, nofollow"
+	basic_auth {
+		{$PREPROD_USER:preprod} {$PREPROD_PASSWORD_HASH}
+	}
+	@django path /api/* /admin/* /comptes/* /agenda/* /static/*
+	handle @django {
+		reverse_proxy preprod-api:8000
+	}
+	handle {
+		reverse_proxy preprod-web:3000
+	}
+}

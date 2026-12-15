@@ -19,33 +19,89 @@ export default function ConfidentialitePage() {
         </PageIntro>
       </div>
       <LegalDoc>
-        <h2>Ce que le site enregistre aujourd’hui</h2>
+        <h2>Dans votre navigateur</h2>
         <ul>
           <li>
-            Votre choix de mode Jour ou Nuit et le plan préparé dans l’atelier. Ils restent dans votre navigateur
-            (stockage local) et ne nous sont pas envoyés.
+            Votre choix de mode Jour ou Nuit et le plan préparé dans l’atelier restent dans votre navigateur (stockage
+            local). Ils ne nous sont pas envoyés tant que vous ne réservez pas.
           </li>
           <li>
-            Des statistiques de visite anonymes (pages vues, type d’appareil), mesurées par un outil hébergé sur nos
-            propres serveurs, sans cookie publicitaire.
+            Une conversation avec l’assistant est rattachée à un identifiant gardé dans l’onglet : il disparaît à sa
+            fermeture.
+          </li>
+          <li>
+            Quand vous êtes connecté, un cookie de session et un cookie de protection des formulaires sont posés. Le
+            site n’utilise aucun cookie publicitaire ni de mesure d’audience.
           </li>
         </ul>
-        <h2>Ce qui viendra avec la réservation en ligne</h2>
+
+        <h2>Ce que nous enregistrons</h2>
+        <ul>
+          <li>
+            <strong>Votre compte</strong> : adresse e-mail, et si vous les donnez, prénom, nom, entreprise et
+            téléphone.
+          </li>
+          <li>
+            <strong>Vos rendez-vous et vos demandes</strong> : format, date, description du projet, plan de l’atelier,
+            et le suivi de l’équipe (statut, notes internes).
+          </li>
+          <li>
+            <strong>Vos conversations avec l’assistant</strong> : les messages échangés et le résumé transmis à
+            l’équipe. N’y écrivez pas d’informations sensibles (santé, coordonnées bancaires, mots de passe).
+          </li>
+          <li>
+            <strong>Des statistiques de visite</strong> : pages vues et étapes du parcours (atelier utilisé,
+            réservation commencée), sans cookie, sans identifiant et sans adresse IP enregistrée.
+          </li>
+        </ul>
         <p>
-          Lorsque vous réserverez un échange, nous enregistrerons votre nom, votre adresse e-mail, votre numéro de
-          téléphone si vous le donnez, et la description de votre projet. Ces informations servent uniquement à
-          préparer et à suivre votre rendez-vous. Cette section sera complétée avant l’ouverture du service.
+          Ces données servent à préparer et suivre vos rendez-vous, à vous répondre et à améliorer le site. Elles ne
+          sont ni vendues ni utilisées pour de la publicité.
         </p>
+
+        <h2>Prestataires</h2>
+        <ul>
+          <li>Hostinger : hébergement du site, de la base de données et de la messagerie qui envoie nos e-mails.</li>
+          <li>
+            Google : l’agenda de l’équipe et les liens de visioconférence Meet. L’invitation contient votre nom, votre
+            adresse e-mail et le format du rendez-vous.
+          </li>
+          <li>
+            Anthropic : le modèle de langage qui rédige les réponses de l’assistant et le résumé de la conversation.
+            Les messages lui sont transmis pour produire la réponse ; nous ne lui confions pas vos données pour
+            entraîner un modèle.
+          </li>
+          <li>Un service de stockage chiffré, situé hors de notre serveur, pour les sauvegardes.</li>
+        </ul>
+        <p>Google et Anthropic traitent ces données hors du Togo.</p>
+
+        <h2>Durées de conservation</h2>
+        <ul>
+          <li>Compte créé sans que le code de connexion soit saisi : supprimé au bout de 24 heures.</li>
+          <li>Conversations avec l’assistant : 12 mois.</li>
+          <li>
+            Demandes restées sans suite : 24 mois après la dernière modification, puis suppression de la demande et
+            du compte s’il ne sert plus.
+          </li>
+          <li>Sauvegardes : 30 jours. Une donnée supprimée disparaît des sauvegardes dans ce délai.</li>
+        </ul>
+
         <h2>Vos droits</h2>
         <p>
-          Vous pouvez demander l’accès à vos données, leur correction ou leur suppression
+          Depuis <a href="/mon-espace" className="cs-focusable text-ember-text underline">votre espace</a>, vous pouvez
+          télécharger vos données et demander la suppression de votre compte. L’équipe traite la demande et vous la
+          confirme par e-mail.
           {CONTACT.email ? (
             <>
               {" "}
-              en écrivant à <a href={`mailto:${CONTACT.email}`} className="cs-focusable text-ember-text">{CONTACT.email}</a>
+              Pour corriger une information ou poser une question, écrivez à{" "}
+              <a href={`mailto:${CONTACT.email}`} className="cs-focusable text-ember-text underline">
+                {CONTACT.email}
+              </a>
+              .
             </>
-          ) : null}
-          . Pour effacer les données gardées par votre navigateur, videz le stockage du site dans ses réglages.
+          ) : null}{" "}
+          Pour effacer ce que garde votre navigateur, videz les données du site dans ses réglages.
         </p>
       </LegalDoc>
     </PageShell>

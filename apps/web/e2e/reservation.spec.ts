@@ -109,6 +109,18 @@ for (const theme of ["nuit", "jour"] as const) {
     await expect(page.getByRole("heading", { name: "Passés et annulés" })).toBeVisible();
     await expect(page.getByText("Aucun rendez-vous prévu.")).toBeVisible();
     await waitForMail(page, email, /rendez-vous est annulé/);
+
+    // 7. Vos données : téléchargement, puis demande de suppression (l'équipe est prévenue).
+    const download = page.waitForEvent("download");
+    await page.getByRole("link", { name: "Télécharger mes données" }).click();
+    const fichier = await download;
+    expect(fichier.suggestedFilename()).toBe("cyrsoftlab-mes-donnees.json");
+    await page.getByRole("button", { name: "Demander la suppression de mon compte" }).click();
+    await axe(page);
+    await page.getByRole("button", { name: "Confirmer la demande" }).click();
+    await expect(page.getByText(/Demande de suppression envoyée le/)).toBeVisible();
+    await page.reload();
+    await expect(page.getByText(/Demande de suppression envoyée le/)).toBeVisible();
   });
 }
 

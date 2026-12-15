@@ -124,6 +124,9 @@ jobs:
       DEFAULT_FROM_EMAIL: CyrSoftLab <ne-pas-repondre@localhost>
       SITE_URL: http://localhost:3200
       API_INTERNAL_URL: http://localhost:8000
+      # Six navigateurs depuis la même adresse : limites par adresse relevées pour les tests.
+      ASSISTANT_CONVERSATIONS_PER_HOUR: "500"
+      ACCOUNT_PREPARATIONS_PER_HOUR: "500"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
@@ -146,8 +149,8 @@ jobs:
           cache: pnpm
       - name: Installation
         run: pnpm install --frozen-lockfile
-      - name: Navigateur Chromium
-        run: pnpm --filter @cyrsoftlab/web exec playwright install --with-deps chromium
+      - name: Navigateurs (Chromium, Firefox, WebKit)
+        run: pnpm --filter @cyrsoftlab/web exec playwright install --with-deps chromium firefox webkit
       - name: Build du site
         run: pnpm tokens && pnpm --filter @cyrsoftlab/web build
       # Jour/Nuit, établi, version légère, mouvement réduit, clavier ; axe sur chaque page dans les deux modes ;
@@ -180,7 +183,7 @@ jobs:
       - name: Build du site
         run: pnpm tokens && pnpm --filter @cyrsoftlab/web build
       # Cibles de docs/phase-3-architecture.md : LCP < 2,5 s, CLS < 0,1, JS initial < 170 Ko, accessibilité.
-      # Accueil et pages annexes (une page solution représente les quatre, même gabarit).
+      # Toutes les pages publiques (mon-espace est privée, hors indexation).
       - name: Lighthouse CI
         run: pnpm dlx @lhci/cli@0.17.0 autorun
       - name: Rapports
@@ -215,3 +218,83 @@ jobs:
           push: false
           cache-from: type=gha,scope=api
           cache-to: type=gha,mode=max,scope=api
+
+  audit:
+    name: Dépendances (audit de sécurité)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+      # Failles connues dans les dépendances de production (base OSV / PyPI).
+      - name: Python (pip-audit)
+        working-directory: apps/api
+        run: |
+          uv export --frozen --no-dev --no-hashes --no-emit-project -o "$RUNNER_TEMP/requirements.txt"
+          uvx pip-audit -r "$RUNNER_TEMP/requirements.txt" --disable-pip --no-deps
+      - name: JavaScript (pnpm audit, niveau élevé et critique)
+        run: pnpm audit --prod --audit-level high
+
+  sauvegarde:
+    name: Sauvegarde et restauration
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: cyrsoftlab
+          POSTGRES_USER: cyrsoftlab
+          POSTGRES_PASSWORD: cyrsoftlab
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U cyrsoftlab -d cyrsoftlab"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+      redis:
+        image: redis:8-alpine
+        ports:
+          - 6379:6379
+    env:
+      DJANGO_SETTINGS_MODULE: config.settings.dev
+      DJANGO_SECRET_KEY: cle-de-test-non-secrete
+      DATABASE_URL: postgres://cyrsoftlab:cyrsoftlab@localhost:5432/cyrsoftlab
+      REDIS_URL: redis://localhost:6379/0
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+      - name: Base remplie (migrations et données de démo)
+        working-directory: apps/api
+        run: |
+          uv sync --frozen
+          uv run python manage.py migrate --noinput
+          uv run python manage.py shell -c "from accounts.models import User; User.objects.create_user(email='equipe-demo@exemple.tg', is_staff=True)"
+          uv run python manage.py horaires_par_defaut equipe-demo@exemple.tg
+          uv run python manage.py donnees_demo --membre equipe-demo@exemple.tg
+      - name: Image de sauvegarde
+        run: docker build -t sauvegarde infra/sauvegarde
+      # Même image et mêmes scripts qu'en production ; la clé est créée pour le test puis jetée.
+      - name: Sauvegarde chiffrée puis restauration dans une base vide
+        run: |
+          docker run --rm --network host -e PGHOST=localhost -e PGUSER=cyrsoftlab -e PGPASSWORD=cyrsoftlab \
+            -e BACKUP_DATABASES=cyrsoftlab sauvegarde sh -c '
+              age-keygen -o /tmp/cle.txt 2>/dev/null
+              BACKUP_AGE_RECIPIENT=$(age-keygen -y /tmp/cle.txt) sauvegarde.sh
+              restauration.sh "$(ls /sauvegardes/cyrsoftlab-*.dump.age)" restauree /tmp/cle.txt'
+      - name: Contenu identique et API démarrée sur la base restaurée
+        working-directory: apps/api
+        run: |
+          for t in accounts_user booking_appointment leads_lead analytics_event django_migrations; do
+            a=$(psql "postgres://cyrsoftlab:cyrsoftlab@localhost:5432/cyrsoftlab" -tAc "select count(*) from $t")
+            b=$(psql "postgres://cyrsoftlab:cyrsoftlab@localhost:5432/restauree" -tAc "select count(*) from $t")
+            echo "$t : $a / $b"; [ "$a" = "$b" ] && [ "$a" != "0" ]
+          done
+          export DATABASE_URL=postgres://cyrsoftlab:cyrsoftlab@localhost:5432/restauree
+          uv run python manage.py migrate --check
+          nohup uv run python manage.py runserver 8000 > api.log 2>&1 &
+          for _ in $(seq 1 30); do curl -sf http://localhost:8000/api/health && exit 0; sleep 1; done
+          cat api.log; exit 1

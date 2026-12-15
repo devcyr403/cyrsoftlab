@@ -304,3 +304,66 @@ Sans `LLM_API_KEY`, l'assistant tourne en mode guidé. Pour le mode IA en local,
 ### Prochaine étape
 
 Clé et plafond fournis, puis scénarios lancés et relus avec Dev. Validation du lot 5 ensuite.
+
+## 15 décembre 2026 (nuit) : lot 6, tests, sécurité et lancement
+
+Branche `lot-6/lancement`, partie de `lot-5/assistant`. Spécification : `docs/lot-6-lancement.md`. Liste de contrôle de mise en ligne : `docs/lancement.md`. Rien n'est fusionné dans `main`.
+
+### Ce qui est fait
+
+- **Données du visiteur** : dans `/mon-espace`, section « Vos données » avec le téléchargement d'un fichier JSON (compte, rendez-vous, demandes, conversations avec l'assistant) et la demande de suppression du compte. Une seule demande en attente par compte ; l'équipe ne peut pas se supprimer par le site.
+- **Traitement des suppressions** par l'administrateur (Réglages, « Demandes de suppression ») : page de confirmation, puis suppression en tâche de fond. Les rendez-vous à venir sont annulés dans Google Agenda et l'équipe est prévenue ; compte, prospects, rendez-vous, notes et conversations liées disparaissent ; l'adresse est remplacée par « [adresse supprimée] » dans les journaux d'envoi. Le visiteur reçoit un dernier e-mail « Votre compte est supprimé ». La demande reste, avec une adresse masquée.
+- **Purge** chaque nuit des prospects sans suite depuis 24 mois (hors clients et prospects avec un rendez-vous récent).
+- **Journal des actions** de l'équipe dans l'admin (Réglages, administrateur seulement), en lecture seule : modifications, actions sur les rendez-vous, créations par l'équipe, suppressions de comptes.
+- **Politique de confidentialité** réécrite : données gardées, finalités, prestataires (Hostinger, Google, Anthropic, stockage des sauvegardes), durées et droits. Toujours à faire relire par un juriste.
+- **Suivi des erreurs** : SDK Sentry côté API, envoyé à GlitchTip quand `SENTRY_DSN` est renseigné, sans compte, corps de requête, cookies ni messages à l'assistant. Les erreurs du navigateur et du serveur Next.js passent par `POST /api/erreurs` (5 par page, 30 par heure et par adresse).
+- **Sauvegardes** : image `infra/sauvegarde` (pg_dump, chiffrement age, copie rclone vers S3), chaque nuit à 2 h 30 UTC et avant chaque déploiement ; 30 jours sur S3, 3 jours sur le VPS. `restauration.sh` relit une sauvegarde locale ou S3 dans une base vide.
+- **Production** : GlitchTip sur `erreurs.<domaine>` (inscription fermée), Uptime Kuma sur `etat.<domaine>`, journaux des conteneurs limités à 5 fichiers de 10 Mo par service.
+- **Pré-production** sur `preprod.<domaine>` : mot de passe, non indexée, base et Redis séparés, e-mails non envoyés. Fermée tant que `PREPROD_PASSWORD_HASH` n'est pas renseigné.
+- **Déploiement** : workflow avec cible `prod` (depuis `main` seulement, environnement `production`) ou `preprod`. `infra/deployer.sh` sauvegarde, met à jour, attend les contrôles de santé et remet la version précédente en cas d'échec. `infra/preparer-vps.sh` prépare un VPS neuf (utilisateur `deploy`, SSH par clé sur un port déplacé, pare-feu, Fail2ban, mises à jour de sécurité).
+- **Sécurité** : `check --deploy` propre avec les réglages de production ; documentation interactive de l'API fermée hors développement ; audits `pip-audit` et `pnpm audit` en CI ; Dependabot mensuel groupé ; limites par adresse réglables (`ASSISTANT_CONVERSATIONS_PER_HOUR`, `ACCOUNT_PREPARATIONS_PER_HOUR`). Revue de sécurité de la branche : aucune faille exploitable trouvée ; deux corrections (documentation de l'API, effacement d'adresse trop large dans les journaux d'envoi).
+- **Tests** : 13 nouveaux tests pytest (168 en tout). Playwright sur six projets : Chrome, Pixel 7, Firefox, Safari, iPhone 15, iPad. Lighthouse sur les huit pages publiques. Job CI qui sauvegarde la base de démo, la restaure dans une base vide, compare les comptes de cinq tables et démarre l'API dessus.
+
+### Comment lancer
+
+```
+make dev
+make test
+cd apps/web && pnpm build && pnpm exec playwright test                 # six projets
+pnpm exec playwright install firefox webkit                             # une fois
+```
+
+Les limites par adresse valent 500 dans la pile de dev pour que les tests de bout en bout passent. Mise en ligne : suivre `docs/lancement.md`.
+
+### Vérifications faites le 15 décembre
+
+| Contrôle | Résultat |
+| --- | --- |
+| pytest, ruff, migrations | 168 tests passent ; lint propre ; aucune migration manquante. |
+| `check --deploy` (production) | Aucun avertissement (W021, préchargement HSTS, mis de côté : voir plus bas). |
+| Audits de dépendances | Aucune vulnérabilité connue (Python et JavaScript). |
+| Playwright en local | 132 tests passent, 3 ignorés, sur Chrome, Pixel 7, Safari, iPhone et iPad. Firefox ne démarre pas sur le Mac de développement (« Could not find profile folder ») ; il passe en CI. |
+| Parcours données personnelles | Téléchargement et demande testés par Playwright ; traitement par l'administrateur et e-mails testés par pytest. Pas refait à la main dans l'admin. |
+| Sauvegarde et restauration | Base de dev (85 comptes, 77 rendez-vous) restaurée à l'identique ; même essai en CI. |
+| Caddyfile, Compose prod et preprod, workflows | `caddy validate`, `docker compose config` et `actionlint` passent. |
+| CI | Verte sur `lot-6/lancement` (run 49665183855, sept jobs). |
+
+### Choix et écarts
+
+Écarts validés par Dev le 15 décembre (CSP gardée avec `'unsafe-inline'`).
+
+- **CSP du site avec `'unsafe-inline'`** pour les scripts. Next.js 16 n'accepte des nonces que si chaque page est rendue à la demande, ce qui supprime le rendu partiel et le préchargement qui tiennent le LCP mobile sous 2,5 s. L'option SRI expérimentale ne couvre pas les scripts en ligne : un essai avec `script-src 'self'` bloquait 25 scripts et le site ne s'animait plus. Le site n'affiche aucun contenu HTML fourni par un visiteur, ce qui limite le risque. Proposition : garder ce réglage et y revenir si Next.js change.
+- **Préchargement HSTS** non demandé : HSTS est actif, mais l'inscription sur la liste des navigateurs est difficile à défaire. À faire un mois après la mise en ligne.
+- **Notes internes** de l'équipe exclues de l'export du visiteur (supprimées avec le compte). À confirmer avec le juriste.
+- **Retour en arrière** : il remet les images précédentes mais ne défait pas une migration. Chaque migration doit rester compatible avec la version d'avant.
+- **Journaux** limités en taille (5 × 10 Mo par service) et non en durée : Docker ne sait pas les limiter à 14 jours.
+- **Uptime Kuma** : la page de création du compte administrateur reste ouverte à tous jusqu'à sa création. À faire juste après le premier déploiement (étape 10 de `docs/lancement.md`).
+- **Prospect de l'assistant** : un visiteur anonyme qui tape l'adresse d'une autre personne peut rattacher sa conversation à cette adresse (sans rien lire de son compte). Point relevé par la revue, laissé tel quel.
+
+### Ce qui reste à fournir
+
+Domaine et zone DNS ; accès root au VPS et secrets SSH pour GitHub ; SMTP Hostinger et adresse d'expéditeur ; identifiants OAuth Google ; `LLM_API_KEY` et budget mensuel ; `CONTACT_WHATSAPP` ; stockage S3 et ses clés ; clé age (générée par Dev, gardée hors ligne) ; informations légales ; accord pour les dix scénarios de l'assistant. Le détail est dans `docs/lancement.md`.
+
+### Prochaine étape
+
+Mise en ligne avec Dev selon `docs/lancement.md`, dernier critère du lot.

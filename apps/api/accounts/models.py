@@ -44,3 +44,31 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     def get_short_name(self) -> str:
         return self.first_name or self.email
+
+
+class DeletionRequest(models.Model):
+    """Demande de suppression d'un compte, faite depuis l'espace du visiteur, traitée par l'administrateur."""
+
+    class Status(models.TextChoices):
+        EN_ATTENTE = "en_attente", "En attente"
+        TRAITEE = "traitee", "Compte supprimé"
+
+    user = models.ForeignKey(
+        User, verbose_name="compte", on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    # Après suppression, l'adresse n'est gardée que masquée (preuve du traitement, sans donnée personnelle).
+    email = models.CharField("adresse", max_length=254)
+    status = models.CharField("statut", max_length=20, choices=Status.choices, default=Status.EN_ATTENTE)
+    created_at = models.DateTimeField("demandée le", auto_now_add=True)
+    processed_at = models.DateTimeField("traitée le", null=True, blank=True)
+    processed_by = models.ForeignKey(
+        User, verbose_name="par", on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+
+    class Meta:
+        verbose_name = "demande de suppression"
+        verbose_name_plural = "demandes de suppression"
+        ordering = ["-created_at"]
+
+    def __str__(self) -> str:
+        return f"Suppression · {self.email}"

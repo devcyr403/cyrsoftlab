@@ -2,13 +2,24 @@ import { expect, test, type Page } from "@playwright/test";
 
 type Sent = { name: string; path: string; detail: string };
 
-/** Intercepte les étapes du parcours (sendBeacon) sans dépendre de l'API. */
+/**
+ * Relève les étapes du parcours envoyées par sendBeacon, sans dépendre de l'API.
+ * WebKit ne transmet pas le corps des beacons à page.route : on lit donc le Blob
+ * dans la page, avant l'envoi, et l'API est simulée par une réponse 204.
+ */
 async function collect(page: Page): Promise<Sent[]> {
   const sent: Sent[] = [];
-  await page.route("**/api/statistiques/evenements", async (route) => {
-    sent.push(JSON.parse(route.request().postData() ?? "{}") as Sent);
-    await route.fulfill({ status: 204 });
+  await page.exposeFunction("__releverEtape", (body: string) => sent.push(JSON.parse(body) as Sent));
+  await page.addInitScript(() => {
+    const original = navigator.sendBeacon.bind(navigator);
+    navigator.sendBeacon = (url, data) => {
+      if (String(url).includes("/api/statistiques/evenements") && data instanceof Blob) {
+        void data.text().then((t) => (window as unknown as { __releverEtape: (b: string) => void }).__releverEtape(t));
+      }
+      return original(url, data);
+    };
   });
+  await page.route("**/api/statistiques/evenements", (route) => route.fulfill({ status: 204 }));
   return sent;
 }
 
@@ -47,7 +58,10 @@ test("réservation commencée à la demande du code", async ({ page }) => {
     route.fulfill({ status: 401, contentType: "application/json", body: JSON.stringify({ status: 401, data: { flows: [] } }) }),
   );
   await page.goto("/reserver");
-  await page.getByLabel(/adresse e-mail/i).fill("visiteur@exemple.tg");
-  await page.getByRole("button", { name: /recevoir mon code/i }).click();
-  await expect.poll(() => sent.some((e) => e.name === "reservation_debut")).toBe(true);
+  // Sur un mobile lent, le clic peut précéder l'hydratation de React : on recommence alors la saisie.
+  await expect(async () => {
+    await page.getByLabel(/adresse e-mail/i).fill("visiteur@exemple.tg");
+    await page.getByRole("button", { name: /recevoir mon code/i }).click();
+    await expect.poll(() => sent.some((e) => e.name === "reservation_debut"), { timeout: 2000 }).toBe(true);
+  }).toPass({ timeout: 15000 });
 });

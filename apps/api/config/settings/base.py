@@ -196,6 +196,8 @@ CELERY_BEAT_SCHEDULE = {
     "rappels-rendez-vous": {"task": "notifications.tasks.send_reminders", "schedule": 5 * 60},
     "resumes-assistant": {"task": "assistant.tasks.summarize_idle", "schedule": 10 * 60},
     "purge-conversations": {"task": "assistant.tasks.purge_conversations", "schedule": 24 * 60 * 60},
+    # Lot 6 : prospects sans suite supprimés après 24 mois.
+    "purge-prospects": {"task": "accounts.tasks.purge_stale_leads", "schedule": 24 * 60 * 60},
 }
 
 # Admin Django avec le thème Unfold aux couleurs Forge (lues dans tokens.json).
@@ -227,8 +229,34 @@ LLM_MODEL = env("LLM_MODEL", default="") or "claude-opus-5-5"
 LLM_EFFORT = env("LLM_EFFORT", default="") or "low"
 # Plafond de dépense par mois civil, en dollars. Vide : pas de plafond.
 LLM_BUDGET_MENSUEL = env("LLM_BUDGET_MENSUEL", default="")
+# Demandes de code de connexion par heure et par adresse IP (relevé seulement pour les tests de bout en bout).
+ACCOUNT_PREPARATIONS_PER_HOUR = env.int("ACCOUNT_PREPARATIONS_PER_HOUR", default=20)
+# Conversations ouvertes par heure et par adresse IP (relevé seulement pour les tests de bout en bout).
+ASSISTANT_CONVERSATIONS_PER_HOUR = env.int("ASSISTANT_CONVERSATIONS_PER_HOUR", default=10)
 # Numéro WhatsApp de l'équipe (format international) pour « Parler à l'équipe ».
 CONTACT_WHATSAPP = env("CONTACT_WHATSAPP", default="")
+
+# Suivi des erreurs (GlitchTip, compatible Sentry). Vide : désactivé.
+SENTRY_DSN = env("SENTRY_DSN", default="")
+if SENTRY_DSN:
+    import sentry_sdk
+
+    sentry_sdk.init(
+        dsn=SENTRY_DSN,
+        environment=env("SENTRY_ENVIRONMENT", default="production"),
+        release=env("IMAGE_TAG", default="") or None,
+        traces_sample_rate=0,
+        # Aucune donnée de visiteur : ni compte, ni corps de requête, ni cookies, ni messages à l'assistant.
+        data_collection={
+            "user_info": False,
+            "http_bodies": [],
+            "cookies": {"mode": "off"},
+            "url_query_params": {"mode": "off"},
+            "gen_ai": {"inputs": False, "outputs": False},
+            "database_query_data": False,
+            "stack_frame_variables": False,
+        },
+    )
 
 LOGGING = {
     "version": 1,

@@ -26,6 +26,9 @@ x-api-env: &api-env
   GOOGLE_TOKEN_KEY: ${GOOGLE_TOKEN_KEY:-}
   # Assistant : sans clé, mode guidé. Pour essayer le modèle, exporter LLM_API_KEY avant `make dev`.
   LLM_API_KEY: ${LLM_API_KEY:-}
+  # Limites par adresse relevées en local : les tests de bout en bout passent tous par 127.0.0.1.
+  ASSISTANT_CONVERSATIONS_PER_HOUR: ${ASSISTANT_CONVERSATIONS_PER_HOUR:-500}
+  ACCOUNT_PREPARATIONS_PER_HOUR: ${ACCOUNT_PREPARATIONS_PER_HOUR:-500}
   LLM_BUDGET_MENSUEL: ${LLM_BUDGET_MENSUEL:-}
   CONTACT_WHATSAPP: ${CONTACT_WHATSAPP:-}
   # oauthlib refuse le HTTP sans HTTPS ; autorisé ici seulement, pour localhost.

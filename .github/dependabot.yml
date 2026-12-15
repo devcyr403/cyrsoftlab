@@ -1,14 +1,20 @@
+# Mises à jour mensuelles (docs/phase-3-architecture.md), une PR groupée par écosystème.
+# Les alertes de sécurité de GitHub restent immédiates, indépendamment de ce calendrier.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule: { interval: monthly }
+    groups:
+      javascript: { patterns: ["*"] }
   - package-ecosystem: uv
     directory: /apps/api
     schedule: { interval: monthly }
+    groups:
+      python: { patterns: ["*"] }
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }
   - package-ecosystem: docker
-    directories: [/infra/docker]
+    directories: [/infra/docker, /infra/sauvegarde]
     schedule: { interval: monthly }

@@ -1,0 +1,2 @@
+# Chaque nuit à 2 h 30 (heure du conteneur, UTC par défaut).
+30 2 * * * /usr/local/bin/sauvegarde.sh > /proc/1/fd/1 2>&1

@@ -47,3 +47,7 @@ def test_admin_accessible_a_l_equipe(client, django_user_model):
 def test_admin_refuse_aux_visiteurs(client, django_user_model):
     client.force_login(django_user_model.objects.create_user(email="visiteur@exemple.tg"))
     assert client.get("/admin/login/").status_code == 403
+
+
+def test_documentation_de_l_api_fermee_hors_developpement(client):
+    assert client.get("/api/docs").status_code == 404
