@@ -31,7 +31,9 @@ def get_health(request: HttpRequest):
 
 # Routeurs des applications (importés ici pour éviter les imports circulaires au chargement).
 from accounts.api import router as accounts_router  # noqa: E402
+from analytics.api import router as analytics_router  # noqa: E402
 from booking.api import router as booking_router  # noqa: E402
 
 api.add_router("/comptes", accounts_router)
 api.add_router("/reservation", booking_router)
+api.add_router("/statistiques", analytics_router)

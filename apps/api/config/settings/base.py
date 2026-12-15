@@ -45,6 +45,8 @@ INSTALLED_APPS = [
     "booking",
     "agenda",
     "notifications",
+    "analytics",
+    "tableau",
 ]
 
 MIDDLEWARE = [

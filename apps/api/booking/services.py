@@ -8,7 +8,8 @@ from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
-from leads.models import Lead, Plan
+from analytics.models import Event
+from leads.models import Activity, Lead, Plan
 
 from . import slots
 from .models import Appointment, BookingPolicy, MeetingFormat, SlotHold
@@ -81,6 +82,7 @@ def book(
     phone: str = "",
     plan: dict | None = None,
     now: datetime | None = None,
+    booked_by=None,
 ) -> Appointment:
     now = now or timezone.now()
     held = SlotHold.objects.filter(visitor=visitor, start=start, expires_at__gt=now).values_list(
@@ -99,7 +101,11 @@ def book(
                 else None
             )
             lead = Lead.objects.create(
-                user=visitor, need=project, plan=plan_obj, source=Lead.Source.RESERVATION
+                user=visitor,
+                need=project,
+                plan=plan_obj,
+                source=Lead.Source.RESERVATION,
+                status=Lead.Status.RDV_FIXE,
             )
             appointment = Appointment.objects.create(
                 visitor=visitor,
@@ -115,6 +121,10 @@ def book(
                 lead=lead,
             )
             SlotHold.objects.filter(visitor=visitor).delete()
+            Activity.objects.create(
+                lead=lead, kind=Activity.Kind.RENDEZ_VOUS, summary=f"{fmt.name} réservé", author=booked_by
+            )
+            Event.objects.create(name=Event.Name.RESERVATION, detail=fmt.code)
             if phone and not visitor.phone:
                 visitor.phone = phone
                 visitor.save(update_fields=["phone"])
@@ -131,9 +141,13 @@ def can_change(appointment: Appointment, now: datetime | None = None) -> bool:
     return appointment.is_active and appointment.start - now >= limit
 
 
-def reschedule(appointment: Appointment, start: datetime, *, now: datetime | None = None) -> Appointment:
+def reschedule(
+    appointment: Appointment, start: datetime, *, now: datetime | None = None, by_team: bool = False
+) -> Appointment:
+    """Déplace un rendez-vous. L'équipe n'est pas tenue par la limite de modification du visiteur."""
     now = now or timezone.now()
-    if not can_change(appointment, now):
+    allowed = appointment.is_active if by_team else can_change(appointment, now)
+    if not allowed:
         raise ChangeNotAllowed
     fmt = appointment.format
     host_id = _pick_host(
