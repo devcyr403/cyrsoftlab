@@ -18,6 +18,11 @@ dependencies = [
     "uvicorn[standard]>=0.57",
     "uvicorn-worker>=0.4",
     "whitenoise>=6.9",
+    "google-api-python-client>=2.204.1",
+    "google-auth>=2.63.6",
+    "google-auth-oauthlib>=1.5.0",
+    "cryptography>=51.0.1",
+    "icalendar>=7.3.3",
 ]
 
 [dependency-groups]
