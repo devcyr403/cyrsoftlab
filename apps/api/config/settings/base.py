@@ -120,6 +120,8 @@ ACCOUNT_RATE_LIMITS = {
     # 3 envois par adresse et par heure, et une limite par adresse IP.
     "request_login_code": "20/h/ip,3/h/key",
 }
+# Objet des e-mails : « [CyrSoftLab] … » quel que soit le nom d'hôte.
+ACCOUNT_EMAIL_SUBJECT_PREFIX = "[CyrSoftLab] "
 ALLAUTH_USER_CODE_FORMAT = {"numeric": True, "length": 6, "dashed": False}
 LOGIN_URL = "account_login"
 LOGIN_REDIRECT_URL = "/"

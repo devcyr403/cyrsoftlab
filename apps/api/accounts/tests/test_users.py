@@ -42,6 +42,7 @@ def test_demande_de_code_de_connexion_envoie_un_code_a_6_chiffres(client):
     import re
 
     assert re.search(r"\b\d{6}\b", mail.outbox[0].body)
+    assert mail.outbox[0].subject.startswith("[CyrSoftLab] ")
 
 
 @pytest.mark.django_db
