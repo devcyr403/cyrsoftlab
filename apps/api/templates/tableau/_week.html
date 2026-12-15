@@ -1,0 +1,15 @@
+<div class="cs-week" style="--cs-days: {{ days|length }};">
+  {% for day in days %}
+    <div class="cs-week__day{% if day.today %} cs-week__day--today{% endif %}" role="group" aria-label="{{ day.long_label }}{% if day.today %}, aujourd'hui{% endif %}">
+      <span class="cs-annot">{{ day.label }}</span>
+      {% for r in day.items %}
+        <a class="cs-week__item cs-week__item--{{ r.status }}{% if r.hot %} cs-week__item--hot{% endif %}" href="{{ r.url }}" aria-label="{{ r.time }}, {{ r.fmt }}, {{ r.who }}, {{ r.status_label }}">
+          <span class="cs-week__time">{{ r.time }} · {{ r.fmt }}</span>
+          <span class="cs-week__who">{{ r.who }}</span>
+        </a>
+      {% empty %}
+        <span class="cs-week__empty">Libre</span>
+      {% endfor %}
+    </div>
+  {% endfor %}
+</div>

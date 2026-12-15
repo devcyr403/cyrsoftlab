@@ -12,6 +12,8 @@ from typing import Any
 
 from django.urls import reverse_lazy
 
+from tableau.navigation import sidebar, styles
+
 SHADES = ["50", "100", "200", "300", "400", "500", "600", "700", "800", "900", "950"]
 RGB = tuple[float, float, float]
 
@@ -81,4 +83,8 @@ def unfold_settings(tokens_path: Path) -> dict[str, Any]:
         "BORDER_RADIUS": next(t["value"] for t in tokens["radius"]["tokens"] if t["name"] == "radius-sm"),
         "COLORS": _colors(tokens),
         "LOGIN": {"redirect_after": lambda request: reverse_lazy("admin:index")},
+        # Lot 4 : vue d'ensemble, menu par rôle et styles du tableau de bord (application `tableau`).
+        "DASHBOARD_CALLBACK": "tableau.navigation.dashboard_callback",
+        "STYLES": styles(),
+        "SIDEBAR": sidebar(),
     }

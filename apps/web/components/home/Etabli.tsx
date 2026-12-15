@@ -5,6 +5,7 @@ import { AssistantMessage, Button, Tag, ToolCard, type AssistantChoice } from "@
 import { SECTORS } from "@/lib/content/etabli";
 import { useFinePointer, useReducedMotion } from "@/lib/motion";
 import { usePlan } from "@/lib/plan";
+import { trackOnce } from "@/lib/track";
 import { PlanPhone } from "./PlanPhone";
 
 /** Chapitre 2, l'établi : le visiteur choisit son métier, pose des outils et voit son prototype se remplir. */
@@ -57,6 +58,7 @@ export function Etabli() {
 
   function onTool(id: string, adds: string, title: string, e?: MouseEvent<HTMLButtonElement>) {
     const on = toggleTool(id);
+    trackOnce("etabli");
     setAnnounce(on ? `${title} ajouté à votre plan.` : `${title} retiré de votre plan.`);
     if (on && e) fly(e.currentTarget, adds);
   }

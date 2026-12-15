@@ -1,0 +1,5 @@
+{% for s in rows %}
+  <div class="cs-line"><span class="cs-strong">{{ s.label }}</span><span class="cs-annot cs-ember-text">{{ s.n }} vue{{ s.count|pluralize }}</span></div>
+{% empty %}
+  <p class="cs-muted">Aucune page solution consultée sur la période.</p>
+{% endfor %}

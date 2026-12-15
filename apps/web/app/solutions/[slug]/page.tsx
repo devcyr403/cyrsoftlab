@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Button, Tag } from "@/components/ds";
 import { JsonLd } from "@/components/JsonLd";
 import { PageIntro, PageShell } from "@/components/PageShell";
+import { Track } from "@/components/stats/Track";
 import { sectorById } from "@/lib/content/etabli";
 import { METHOD_STEPS } from "@/lib/content/methode";
 import { SOLUTIONS, solutionBySlug } from "@/lib/content/solutions";
@@ -43,6 +44,7 @@ async function SolutionContent({ params }: { params: Promise<{ slug: string }> }
   return (
     <>
       <JsonLd data={serviceLd(s.title, s.benefit, `/solutions/${s.slug}`)} />
+      <Track name="solution" detail={s.slug} />
       <div className="cs-stage">
         <PageIntro kicker={`Solutions · ${s.sector}`} title={s.title}>
           <p className="lead m-0 text-ink-muted">{s.benefit}</p>

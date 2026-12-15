@@ -1,0 +1,21 @@
+{% extends 'admin/base.html' %}
+{% comment %}Cadre commun des écrans de l'équipe (semaine, nouveau rendez-vous, report, statistiques).{% endcomment %}
+
+{% block title %}{{ title }} | {{ site_title }}{% endblock %}
+
+{% block branding %}
+    {% include "unfold/helpers/site_branding.html" %}
+{% endblock %}
+
+{% block content %}
+<div class="cs-dash">
+  <div class="cs-dash__head">
+    <div>
+      <h1 class="cs-dash__title">{{ title }}</h1>
+      {% block subtitle %}{% endblock %}
+    </div>
+    <div class="cs-dash__actions">{% block actions %}{% endblock %}</div>
+  </div>
+  {% block body %}{% endblock %}
+</div>
+{% endblock %}
