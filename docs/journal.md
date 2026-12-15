@@ -233,9 +233,11 @@ Puis `http://localhost:8000/admin/` avec un compte de l'équipe (mot de passe et
 
 ### Choix et écarts à connaître
 
+Écarts validés par Dev le 15 décembre.
+
 - Les rendez-vous annulés ne figurent pas dans la vue Semaine ; ils restent dans la liste des rendez-vous.
 - Contraste du thème Unfold relevé en Jour pour tout l'admin (texte discret, lien actif du menu). Sur les listes standard d'Unfold (prospects, rendez-vous), axe signale encore des cibles de moins de 24 px (tri, recherche, filtres par date) : composants d'Unfold, laissés en l'état.
-- Le lien de contact d'un prospect (E-mail, WhatsApp, Appeler) est un simple lien qui inscrit l'historique puis redirige. Un site tiers pourrait faire ajouter une ligne d'historique à un membre connecté ; rien d'autre ne change. Acceptable à mon sens, à confirmer.
+- Le lien de contact d'un prospect (E-mail, WhatsApp, Appeler) est un simple lien qui inscrit l'historique puis redirige. Un site tiers pourrait faire ajouter une ligne d'historique à un membre connecté ; rien d'autre ne change.
 - Une visite est comptée par onglet : un visiteur qui revient le lendemain compte deux fois.
 - Les demandes d'accès et de suppression des données sont reportées au lot 6, comme décidé.
 
