@@ -1,6 +1,6 @@
 import { Button } from "@/components/ds";
 import { ForgedTitle } from "./ForgedTitle";
-import { PlanPhone } from "./PlanPhone";
+import { HeroStage } from "./HeroStage";
 
 /** Chapitre 1, l'ouverture : la promesse, deux actions et le téléphone qui se déplie. */
 export function Hero() {
@@ -23,9 +23,7 @@ export function Hero() {
           </div>
         </div>
         {/* Espace réservé : l'ouverture 3D (chargée à la demande) prendra exactement cette place. */}
-        <div id="ouverture-scene" className="relative h-[480px] md:h-[620px]">
-          <PlanPhone forceOpen label="Aperçu d’une application de démonstration sur un téléphone pliable" />
-        </div>
+        <HeroStage />
       </div>
     </section>
   );

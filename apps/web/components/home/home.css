@@ -11,7 +11,8 @@
   .cs-forge-word { animation: cs-forge 1.1s var(--ease-settle) both; animation-delay: calc(var(--i, 0) * 80ms); }
 }
 @keyframes cs-forge {
-  0% { opacity: 0; filter: blur(14px); transform: translateY(0.25em) scaleY(1.3); color: var(--ember); }
+  /* Le mot est visible dès la première image (jamais d'opacité nulle) : il sort de la forge, flou et incandescent. */
+  0% { opacity: 0.4; filter: blur(10px); transform: translateY(0.2em) scaleY(1.2); color: var(--ember); }
   55% { color: var(--amber); }
   100% { opacity: 1; filter: none; transform: none; }
 }
