@@ -37,7 +37,7 @@ Branche : `lot-6/lancement`, partie de `lot-5/assistant`.
 
 - `pg_dump` chaque nuit, chiffré, copié vers le stockage S3 et gardé 30 jours ; script de restauration testé en CI sur une base vide.
 - Uptime Kuma (site, API, certificat) et GlitchTip (erreurs du site et de l'API).
-- Journaux des conteneurs limités en taille et en durée (14 jours).
+- Journaux des conteneurs limités en taille : 5 fichiers de 10 Mo par service.
 
 ## 5. Tests
 
