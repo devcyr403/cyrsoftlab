@@ -284,10 +284,11 @@ Sans `LLM_API_KEY`, l'assistant tourne en mode guidé. Pour le mode IA en local,
 | Rappels dans Mailpit | Pile de dev, heure simulée : rappel « une heure avant » reçu, pas de doublon au passage suivant, pas de rappel veille pour un rendez-vous pris le jour même ; rappel veille reçu pour un rendez-vous pris trois jours avant. |
 | Mode guidé à la main | Parcours complet dans le navigateur, résumé reçu dans Mailpit, conversation lue dans l'admin en commercial. |
 | Scénarios avec le vrai modèle | Non lancés : ils demandent une clé et coûtent des jetons. |
+| CI | Verte sur `lot-5/assistant` (run 49654208443, cinq jobs). |
 
 ### Choix et écarts à connaître
 
-- Un test du lot 3 (report puis annulation par lien signé) échouait le soir après 21 h : le créneau de report choisi tombait trop près pour permettre l'annulation. Le test prend désormais le créneau le plus lointain.
+- Un test du lot 3 (report puis annulation par lien signé) échouait le soir après 21 h : le créneau de report choisi tombait trop près pour permettre l'annulation. Le test prend désormais le créneau le plus lointain. Même cause en CI pour le parcours de réservation Playwright (pas de bouton « Modifier » à moins de 12 h) : le test n'utilise plus le premier jour proposé.
 - Le rappel veille est décidé à partir de la date de création du rendez-vous. Un rendez-vous reporté à moins de 24 h reçoit donc aussi le rappel veille, juste après l'e-mail de report.
 - En mode IA, les choix proposés par l'assistant partent comme un message écrit du visiteur ; en mode guidé, il n'y a pas de champ de saisie.
 - La limite de 10 conversations par heure vaut par adresse IP : plusieurs personnes derrière la même connexion la partagent.
