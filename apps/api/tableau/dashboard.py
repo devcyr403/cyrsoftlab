@@ -83,6 +83,9 @@ def zone_label(tz: ZoneInfo, at: datetime) -> str:
 def short_name(user) -> str:
     """« Awa Koffi » -> « Awa K. » ; sans nom, la partie avant @ de l'adresse."""
     first, last = (user.first_name or "").strip(), (user.last_name or "").strip()
+    if first and last.startswith("["):
+        # Étiquette comme [DÉMO] : gardée entière, jamais réduite à une initiale.
+        return f"{first} {last}"
     if first and last:
         return f"{first} {last[0]}."
     return first or user.email.split("@")[0]
@@ -279,7 +282,7 @@ def kpis(now: datetime) -> list[dict]:
     week_from = datetime.combine(monday, datetime.min.time(), tz)
     week_to = week_from + timedelta(days=7)
     leads_open = Lead.objects.filter(status__in=Lead.OPEN).count()
-    leads_new = Lead.objects.filter(created_at__gte=week_from).count()
+    leads_new = Lead.objects.filter(status__in=Lead.OPEN, created_at__gte=week_from).count()
 
     rdv = Appointment.objects.filter(start__gte=week_from, start__lt=week_to, status__in=SHOWN)
     confirmed = rdv.filter(status__in=[Appointment.Status.CONFIRME, Appointment.Status.REPORTE]).count()

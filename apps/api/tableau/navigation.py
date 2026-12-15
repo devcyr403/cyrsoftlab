@@ -32,8 +32,21 @@ def is_admin(request) -> bool:
     return user.is_superuser or user.groups.filter(name=ADMINISTRATEUR).exists()
 
 
-def _item(title: str, icon: str, url: str, perm: str | None = None, *, admin_only: bool = False) -> dict:
+def _exact(url: str):
+    """Actif seulement sur cette adresse (la liste ne s'allume pas sur la semaine, et inversement)."""
+
+    def active(request) -> bool:
+        return request.path == str(reverse_lazy(url))
+
+    return active
+
+
+def _item(
+    title: str, icon: str, url: str, perm: str | None = None, *, admin_only: bool = False, exact: bool = False
+) -> dict:
     item = {"title": title, "icon": icon, "link": reverse_lazy(url)}
+    if exact:
+        item["active"] = _exact(url)
     if admin_only:
         item["permission"] = is_admin
     elif perm:
@@ -61,6 +74,7 @@ def sidebar() -> dict:
                         "event_list",
                         "admin:booking_appointment_changelist",
                         "booking.view_appointment",
+                        exact=True,
                     ),
                     _item("Prospects", "group", "admin:leads_lead_changelist", "leads.view_lead"),
                     _item(

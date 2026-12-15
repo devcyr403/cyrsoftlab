@@ -114,3 +114,9 @@ def test_a_traiter_prend_les_nouveaux_et_les_actions_echues():
     found = dashboard.todo(MARDI)
     assert set(found) == {nouveau, echu}
     assert plus_tard not in found
+
+
+def test_nom_court_garde_l_etiquette_demo():
+    assert dashboard.short_name(User(first_name="Awa", last_name="Koffi")) == "Awa K."
+    assert dashboard.short_name(User(first_name="Prospect A", last_name="[DÉMO]")) == "Prospect A [DÉMO]"
+    assert dashboard.short_name(User(email="kofi@exemple.tg")) == "kofi"

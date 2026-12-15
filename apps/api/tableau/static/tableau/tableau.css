@@ -32,7 +32,7 @@
   background: var(--glass); border: 1px solid var(--glass-line); color: var(--ink); text-decoration: none;
 }
 .cs-week__item:hover { border-color: var(--line-strong); }
-.cs-week__item--hot { background: var(--ember); border-color: var(--ember); color: var(--on-ember); }
+.cs-week__item--hot, .cs-dash a.cs-week__item--hot { background: var(--ember); border-color: var(--ember); color: var(--on-ember); }
 .cs-week__item--demande { border-style: dashed; border-color: var(--line-strong); }
 .cs-week__item--annule, .cs-week__item--absent { opacity: 0.6; text-decoration: line-through; }
 .cs-week__time { font-family: var(--font-mono); font-size: 12px; }
@@ -91,3 +91,7 @@
   .cs-week { grid-template-columns: 1fr; }
   .cs-week__day { min-height: 0; }
 }
+
+/* Thème Unfold en Jour : texte discret et lien actif du menu relevés au contraste AA (4,5:1). */
+html:not(.dark) .text-subtle { color: var(--ink-muted); }
+html:not(.dark) a.active.text-primary-600 { color: var(--ink); }
