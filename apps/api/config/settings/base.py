@@ -105,6 +105,8 @@ AUTH_PASSWORD_VALIDATORS = [
 # django-allauth : connexion par code envoyé par e-mail, sans mot de passe pour les visiteurs.
 ACCOUNT_LOGIN_METHODS = {"email"}
 ACCOUNT_SIGNUP_FIELDS = ["email*"]
+# Formulaire de connexion avec mot de passe pour l'équipe (voir accounts/forms.py).
+ACCOUNT_FORMS = {"login": "accounts.forms.LoginForm"}
 ACCOUNT_USER_MODEL_USERNAME_FIELD = None
 ACCOUNT_UNIQUE_EMAIL = True
 ACCOUNT_PREVENT_ENUMERATION = True  # ne jamais dire si l'adresse existe déjà

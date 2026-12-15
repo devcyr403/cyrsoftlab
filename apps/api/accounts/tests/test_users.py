@@ -42,3 +42,37 @@ def test_demande_de_code_de_connexion_envoie_un_code_a_6_chiffres(client):
     import re
 
     assert re.search(r"\b\d{6}\b", mail.outbox[0].body)
+
+
+@pytest.mark.django_db
+def test_equipe_se_connecte_avec_mot_de_passe(client):
+    from allauth.account.models import EmailAddress
+
+    equipe = User.objects.create_superuser(email="equipe@exemple.tg", password="un-mot-de-passe-long")
+    EmailAddress.objects.create(user=equipe, email=equipe.email, verified=True, primary=True)
+    response = client.post(
+        "/comptes/login/", {"login": "equipe@exemple.tg", "password": "un-mot-de-passe-long"}
+    )
+    assert response.status_code == 302
+    assert client.get("/admin/").status_code == 200
+
+
+@pytest.mark.django_db
+def test_equipe_non_verifiee_doit_confirmer_son_email(client):
+    User.objects.create_superuser(email="equipe@exemple.tg", password="un-mot-de-passe-long")
+    response = client.post(
+        "/comptes/login/", {"login": "equipe@exemple.tg", "password": "un-mot-de-passe-long"}
+    )
+    assert response.status_code == 302
+    assert "confirm-email" in response["Location"]
+    assert len(mail.outbox) == 1
+
+
+@pytest.mark.django_db
+def test_visiteur_sans_mot_de_passe_ne_peut_pas_se_connecter_par_mot_de_passe(client):
+    User.objects.create_user(email="visiteur@exemple.tg")
+    response = client.post(
+        "/comptes/login/", {"login": "visiteur@exemple.tg", "password": "nimportequoi-123"}
+    )
+    assert response.status_code == 200
+    assert "_auth_user_id" not in client.session
