@@ -14,6 +14,8 @@ COMMERCIAL_PERMISSIONS = {
     ("leads", "activity"): ["view", "add"],
     ("accounts", "user"): ["view"],
     ("analytics", "event"): ["view"],
+    ("assistant", "conversation"): ["view"],
+    ("assistant", "message"): ["view"],
 }
 
 # L'administrateur a tout sur les applications du projet et sur l'équipe.
@@ -25,6 +27,7 @@ ADMIN_APPS = [
     "agenda",
     "notifications",
     "analytics",
+    "assistant",
     "mfa",
     "account",
 ]

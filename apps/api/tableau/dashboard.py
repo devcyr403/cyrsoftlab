@@ -243,6 +243,7 @@ def funnel(since: datetime) -> list[dict]:
     steps = [
         ("Visites", counts.get(Event.Name.VISITE, 0)),
         ("Établi utilisé", counts.get(Event.Name.ETABLI, 0)),
+        ("Assistant ouvert", counts.get(Event.Name.ASSISTANT, 0)),
         ("Réservation commencée", counts.get(Event.Name.RESERVATION_DEBUT, 0)),
         ("Rendez-vous réservés", counts.get(Event.Name.RESERVATION, 0)),
     ]

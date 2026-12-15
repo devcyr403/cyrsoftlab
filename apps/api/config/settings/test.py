@@ -16,3 +16,8 @@ STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.InMemoryStorage"},
     "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
 }
+
+# Jamais d'appel réel au modèle pendant les tests : ils simulent le client.
+LLM_API_KEY = ""
+LLM_BUDGET_MENSUEL = ""
+CONTACT_WHATSAPP = ""

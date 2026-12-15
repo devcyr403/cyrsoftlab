@@ -30,6 +30,19 @@ def test_reservation_confirmee_avec_prospect_et_plan(hote, visiteur, visio):
     assert visiteur.phone == "+22890000000"
 
 
+def test_la_reservation_reprend_le_prospect_de_l_assistant(hote, visiteur, visio):
+    ouvert = Lead.objects.create(user=visiteur, need="[DÉMO] Réservations", source=Lead.Source.ASSISTANT)
+    a = services.book(visiteur, visio, at(10), project="Caisse", now=MAINTENANT)
+    assert Lead.objects.count() == 1
+    ouvert.refresh_from_db()
+    assert a.lead == ouvert and ouvert.status == Lead.Status.RDV_FIXE
+    assert ouvert.need == "[DÉMO] Réservations\n\nCaisse"
+
+    # Un second rendez-vous crée un prospect « réservation » : celui de l'assistant a déjà le sien.
+    services.book(visiteur, visio, at(11), now=MAINTENANT)
+    assert Lead.objects.filter(source=Lead.Source.RESERVATION).count() == 1
+
+
 def test_rencontre_reste_demandee(hote, visiteur, rencontre):
     a = services.book(visiteur, rencontre, at(14), now=MAINTENANT)
     assert a.status == Appointment.Status.DEMANDE

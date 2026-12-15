@@ -69,10 +69,11 @@ for (const theme of ["nuit", "jour"] as const) {
     await page.getByRole("button", { name: /Visioconférence/ }).click();
     await page.getByRole("button", { name: "Choisir un créneau" }).click();
 
-    // 3. Créneau : un jour différent par test lancé en parallèle.
+    // 3. Créneau : un jour différent par test lancé en parallèle. Jamais le premier jour proposé :
+    // le soir, demain matin tombe à moins de 12 h et ne se modifie plus (limite des règles de réservation).
     const days = page.getByRole("group", { name: "Jour" }).getByRole("button");
     await expect(days.first()).toBeVisible();
-    const offset = (info.parallelIndex * 2 + (theme === "jour" ? 1 : 0)) % (await days.count());
+    const offset = 1 + ((info.parallelIndex * 2 + (theme === "jour" ? 1 : 0)) % ((await days.count()) - 1));
     await days.nth(offset).click();
     const slots = page.getByRole("group", { name: "Créneaux disponibles" }).getByRole("button");
     await slots.first().click();

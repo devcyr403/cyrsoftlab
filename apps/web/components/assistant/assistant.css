@@ -1,0 +1,73 @@
+/* Assistant du site : bouton d'ouverture et panneau (maquettes/project/Assistant.dc.html). Tokens uniquement. */
+
+.cs-assist-launch {
+  position: fixed; right: var(--space-4); bottom: var(--space-4); z-index: 40;
+  display: inline-flex; align-items: center; gap: var(--space-2); min-height: 48px; padding: var(--space-1) var(--space-4) var(--space-1) var(--space-1);
+  border-radius: var(--radius-pill); border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink);
+  font: inherit; font-weight: 600; font-size: 15px; cursor: pointer; box-shadow: var(--shadow-float);
+}
+.cs-assist-launch[hidden] { display: none; }
+.cs-assist-launch__avatar {
+  width: 40px; height: 40px; border-radius: var(--radius-pill); background: var(--gradient-ember); color: var(--on-ember);
+  display: grid; place-items: center; font-family: var(--font-display); font-weight: 800; font-size: 18px;
+}
+/* Sur mobile, au-dessus de la barre « Réserver un échange » de l'accueil. */
+@media (max-width: 767px) {
+  body:has(.cs-mobilebar) .cs-assist-launch { bottom: calc(var(--space-4) * 2 + 60px); }
+}
+
+.cs-assist {
+  position: fixed; z-index: 60; right: var(--space-4); bottom: var(--space-4);
+  width: min(440px, calc(100vw - 2 * var(--space-4))); height: min(760px, calc(100dvh - 2 * var(--space-4)));
+  display: flex; flex-direction: column; overflow: hidden; color: var(--ink);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-float);
+  /* Verre posé sur le fond de page : le texte reste lisible au-dessus de n'importe quel contenu. */
+  background: var(--gradient-glass), linear-gradient(var(--glass), var(--glass)), var(--bg);
+}
+.cs-assist[hidden] { display: none; }
+@media (max-width: 767px) {
+  .cs-assist { inset: 0; width: auto; height: 100dvh; border-radius: 0; border: 0; }
+}
+
+.cs-assist__head {
+  display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4);
+  border-bottom: 1px solid var(--glass-line);
+}
+.cs-assist__avatar {
+  flex: none; width: 40px; height: 40px; border-radius: var(--radius-pill); background: var(--gradient-ember);
+  display: grid; place-items: center; color: var(--on-ember); font-family: var(--font-display); font-weight: 800; font-size: 18px;
+}
+.cs-assist__id { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; flex: 1; min-width: 0; }
+.cs-assist__title { margin: 0; font-family: var(--font-sans); font-weight: 600; font-size: 15px; }
+.cs-assist__title:focus { outline: none; }
+.cs-assist__close {
+  flex: none; width: 44px; height: 44px; border-radius: var(--radius-pill); border: 1px solid var(--line-strong);
+  background: transparent; color: var(--ink); cursor: pointer; font-size: 20px; line-height: 1;
+}
+
+.cs-assist__log { flex: 1; overflow-y: auto; padding: var(--space-6) var(--space-4); display: flex; flex-direction: column; gap: var(--space-4); }
+.cs-assist__notice { margin: 0; color: var(--ink-muted); text-align: center; }
+.cs-assist__item { display: flex; flex-direction: column; gap: var(--space-3); }
+.cs-assist__item .cs-msg__bubble { white-space: pre-line; }
+.cs-assist__typing { margin: 0 0 0 48px; color: var(--ink-muted); }
+
+.cs-assist__card {
+  margin-left: 48px; border-radius: var(--radius-md); padding: var(--space-4);
+  border: 1px solid var(--line-strong); display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2);
+}
+.cs-assist__card--sol { border: 0; background: var(--gradient-ember); color: var(--on-ember); padding: var(--space-4) var(--space-6); }
+.cs-assist__sol-title { font-family: var(--font-display); font-size: 22px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
+.cs-assist__sol-link { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.cs-assist__card--team { border-style: dashed; }
+.cs-assist__live { color: var(--live); }
+.cs-assist__slots { margin: 0; padding-left: var(--space-4); display: flex; flex-direction: column; gap: var(--space-1); font-size: 15px; }
+
+.cs-assist__error { margin: 0; padding: var(--space-2) var(--space-4); color: var(--danger); }
+.cs-assist__foot { margin: 0; padding: var(--space-4); border-top: 1px solid var(--glass-line); color: var(--ink-muted); }
+.cs-assist__form { display: flex; gap: var(--space-2); padding: var(--space-4); border-top: 1px solid var(--glass-line); }
+.cs-assist__input { flex: 1; min-width: 0; border-radius: var(--radius-pill); padding: var(--space-3) var(--space-6); }
+.cs-assist__send {
+  flex: none; width: 48px; height: 48px; border-radius: var(--radius-pill); border: 0;
+  background: var(--ember); color: var(--on-ember); font-size: 18px; cursor: pointer;
+}
+.cs-assist__send:disabled { opacity: 0.55; cursor: not-allowed; }

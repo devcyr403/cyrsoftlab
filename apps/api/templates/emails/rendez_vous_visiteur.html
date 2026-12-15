@@ -2,7 +2,7 @@
 {% block content %}
 {% with a=appointment %}
 <h1 style="margin:0 0 16px;font-size:26px;line-height:1.15;">
-{% if kind == "confirmation" %}C’est réservé.{% elif kind == "demande" %}Demande reçue.{% elif kind == "modification" %}Votre rendez-vous a changé.{% else %}Rendez-vous annulé.{% endif %}
+{% if kind == "confirmation" %}C’est réservé.{% elif kind == "rappel_veille" %}Votre rendez-vous approche.{% elif kind == "rappel_heure" %}C’est bientôt l’heure.{% elif kind == "demande" %}Demande reçue.{% elif kind == "modification" %}Votre rendez-vous a changé.{% else %}Rendez-vous annulé.{% endif %}
 </h1>
 {% if kind == "demande" %}<p style="margin:0 0 16px;">Merci. Une rencontre dépend de nos disponibilités et du lieu : l’équipe vous confirme le rendez-vous très vite, par e-mail.</p>{% endif %}
 {% if kind == "annulation" %}<p style="margin:0 0 16px;">Le rendez-vous ci-dessous est annulé. Vous pouvez en réserver un autre quand vous voulez.</p>{% endif %}

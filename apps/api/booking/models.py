@@ -35,6 +35,12 @@ class BookingPolicy(models.Model):
     hold_minutes = models.PositiveSmallIntegerField(
         "blocage d'un créneau pendant la confirmation (minutes)", default=5
     )
+    reminder_long_hours = models.PositiveSmallIntegerField(
+        "premier rappel (heures avant)", default=24, help_text="0 : pas de premier rappel."
+    )
+    reminder_short_minutes = models.PositiveSmallIntegerField(
+        "second rappel (minutes avant)", default=60, help_text="0 : pas de second rappel."
+    )
 
     class Meta:
         verbose_name = "règles de réservation"

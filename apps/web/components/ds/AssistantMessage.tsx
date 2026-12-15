@@ -12,8 +12,8 @@ export interface AssistantMessageProps {
   from?: "assistant" | "visitor";
   name?: string;
   /**
-   * Point « en ligne » sur l'avatar. À n'activer que si l'assistant répond réellement :
-   * tant que l'assistant IA n'est pas en service (lot 5), les messages sont des textes fixes.
+   * Point « en ligne » sur l'avatar. À n'activer que si le modèle répond réellement :
+   * jamais sur les textes fixes du site, ni en mode guidé.
    */
   online?: boolean;
   /** Réponses rapides proposées sous le message (2 à 4). */

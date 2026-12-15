@@ -10,6 +10,9 @@ class NotificationLog(models.Model):
         MODIFICATION = "modification", "Rendez-vous modifié"
         ANNULATION = "annulation", "Rendez-vous annulé"
         EQUIPE = "equipe", "Alerte à l'équipe"
+        RAPPEL_VEILLE = "rappel_veille", "Rappel la veille"
+        RAPPEL_HEURE = "rappel_heure", "Rappel une heure avant"
+        ASSISTANT = "assistant", "Assistant : résumé ou alerte"
 
     class Status(models.TextChoices):
         EN_ATTENTE = "en_attente", "En attente"
@@ -28,6 +31,14 @@ class NotificationLog(models.Model):
     appointment = models.ForeignKey(
         "booking.Appointment",
         verbose_name="rendez-vous",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="notifications",
+    )
+    conversation = models.ForeignKey(
+        "assistant.Conversation",
+        verbose_name="conversation",
         on_delete=models.SET_NULL,
         null=True,
         blank=True,

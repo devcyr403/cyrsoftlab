@@ -6,6 +6,7 @@ from django.utils import timezone
 from icalendar import Calendar
 
 from booking.models import Appointment, MeetingFormat
+from leads.models import Lead
 from notifications import emails
 from notifications.models import NotificationLog
 from notifications.tasks import appointment_changed, purge_unverified_accounts
@@ -101,7 +102,12 @@ def test_purge_des_comptes_non_verifies():
     EmailAddress.objects.create(user=verifie, email=verifie.email, verified=True, primary=True)
     recent = User.objects.create_user(email="recent@exemple.tg")
     equipe = User.objects.create_user(email="equipe2@exemple.tg", is_staff=True)
-    User.objects.filter(pk__in=[oublie.pk, verifie.pk, equipe.pk]).update(date_joined=vieux)
+    # Prospect laissé par l'assistant : l'adresse n'est pas vérifiée, mais l'équipe doit le recontacter.
+    prospect = User.objects.create_user(email="prospect@exemple.tg")
+    Lead.objects.create(user=prospect, source=Lead.Source.ASSISTANT)
+    User.objects.filter(pk__in=[oublie.pk, verifie.pk, equipe.pk, prospect.pk]).update(date_joined=vieux)
 
     assert purge_unverified_accounts() == 1
-    assert set(User.objects.values_list("email", flat=True)) == {verifie.email, recent.email, equipe.email}
+    assert set(User.objects.values_list("email", flat=True)) == {
+        verifie.email, recent.email, equipe.email, prospect.email
+    }  # fmt: skip

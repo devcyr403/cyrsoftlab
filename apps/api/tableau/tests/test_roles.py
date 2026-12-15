@@ -9,6 +9,8 @@ REGLAGES = [
     "/admin/agenda/googleaccount/",
     "/admin/notifications/notificationlog/",
     "/admin/auth/group/",
+    "/admin/assistant/knowledge/",
+    "/admin/assistant/usage/",
 ]
 QUOTIDIEN = [
     "/admin/",
@@ -19,6 +21,7 @@ QUOTIDIEN = [
     "/admin/booking/availabilityexception/",
     "/admin/leads/lead/",
     "/admin/analytics/event/",
+    "/admin/assistant/conversation/",
 ]
 
 
@@ -27,8 +30,15 @@ def test_les_deux_groupes_existent_apres_migration():
     assert Group.objects.filter(name=ADMINISTRATEUR).exists()
     commercial = Group.objects.get(name=COMMERCIAL)
     codes = set(commercial.permissions.values_list("codename", flat=True))
-    assert {"add_appointment", "change_lead", "add_note", "view_event"} <= codes
-    assert not codes & {"view_meetingformat", "view_bookingpolicy", "change_group", "view_googleaccount"}
+    assert {"add_appointment", "change_lead", "add_note", "view_event", "view_conversation"} <= codes
+    assert not codes & {
+        "view_meetingformat",
+        "view_bookingpolicy",
+        "change_group",
+        "view_googleaccount",
+        "view_knowledge",
+        "view_usage",
+    }
 
 
 @pytest.mark.parametrize("url", QUOTIDIEN)
@@ -50,7 +60,8 @@ def test_le_menu_du_commercial_n_a_pas_de_reglages(client_commercial):
     html = client_commercial.get("/admin/").content.decode()
     assert "Prospects" in html
     assert "Formats de rendez-vous" not in html
-    assert "Conversations" not in html
+    assert "Conversations" in html
+    assert "Connaissances de l&#x27;assistant" not in html
 
 
 def test_le_menu_de_l_administrateur_a_les_reglages(client_admin):
