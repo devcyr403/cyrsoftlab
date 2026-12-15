@@ -88,14 +88,14 @@ export default function ConfidentialitePage() {
 
         <h2>Vos droits</h2>
         <p>
-          Depuis <a href="/mon-espace" className="cs-focusable text-ember-text">votre espace</a>, vous pouvez
+          Depuis <a href="/mon-espace" className="cs-focusable text-ember-text underline">votre espace</a>, vous pouvez
           télécharger vos données et demander la suppression de votre compte. L’équipe traite la demande et vous la
           confirme par e-mail.
           {CONTACT.email ? (
             <>
               {" "}
               Pour corriger une information ou poser une question, écrivez à{" "}
-              <a href={`mailto:${CONTACT.email}`} className="cs-focusable text-ember-text">
+              <a href={`mailto:${CONTACT.email}`} className="cs-focusable text-ember-text underline">
                 {CONTACT.email}
               </a>
               .

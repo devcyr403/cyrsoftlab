@@ -229,6 +229,10 @@ LLM_MODEL = env("LLM_MODEL", default="") or "claude-opus-5-5"
 LLM_EFFORT = env("LLM_EFFORT", default="") or "low"
 # Plafond de dépense par mois civil, en dollars. Vide : pas de plafond.
 LLM_BUDGET_MENSUEL = env("LLM_BUDGET_MENSUEL", default="")
+# Demandes de code de connexion par heure et par adresse IP (relevé seulement pour les tests de bout en bout).
+ACCOUNT_PREPARATIONS_PER_HOUR = env.int("ACCOUNT_PREPARATIONS_PER_HOUR", default=20)
+# Conversations ouvertes par heure et par adresse IP (relevé seulement pour les tests de bout en bout).
+ASSISTANT_CONVERSATIONS_PER_HOUR = env.int("ASSISTANT_CONVERSATIONS_PER_HOUR", default=10)
 # Numéro WhatsApp de l'équipe (format international) pour « Parler à l'équipe ».
 CONTACT_WHATSAPP = env("CONTACT_WHATSAPP", default="")
 

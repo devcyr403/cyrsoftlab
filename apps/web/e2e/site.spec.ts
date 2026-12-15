@@ -48,10 +48,12 @@ test("#version-legere force la version légère", async ({ page }) => {
   await expect(page.locator("#ouverture-scene figure")).toBeVisible();
 });
 
-test("mouvement réduit : aucune 3D, aucune animation, pas de défilement doux", async ({ page }) => {
+test("mouvement réduit : aucune 3D, aucune animation, pas de défilement doux", async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await page.mouse.wheel(0, 600);
+  // WebKit mobile ne simule pas la molette : défilement direct sur tactile.
+  if (isMobile) await page.evaluate(() => window.scrollBy(0, 600));
+  else await page.mouse.wheel(0, 600);
   await page.waitForTimeout(1500);
   await expect(page.locator("#ouverture-scene canvas")).toHaveCount(0);
   await expect(page.locator("html")).not.toHaveClass(/lenis/);
@@ -59,10 +61,11 @@ test("mouvement réduit : aucune 3D, aucune animation, pas de défilement doux",
   expect(anim).toBe("none");
 });
 
-test("navigation clavier : lien d'évitement puis outil activé au clavier", async ({ page, isMobile }) => {
+test("navigation clavier : lien d'évitement puis outil activé au clavier", async ({ page, isMobile, browserName }) => {
   test.skip(isMobile, "navigation au clavier testée sur ordinateur");
   await page.goto("/");
-  await page.keyboard.press("Tab");
+  // Safari ne place le focus sur les liens qu'avec Option+Tab (réglage par défaut de macOS).
+  await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
   const skip = page.getByRole("link", { name: "Aller au contenu" });
   await expect(skip).toBeFocused();
   await page.keyboard.press("Enter");

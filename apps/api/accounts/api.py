@@ -20,8 +20,12 @@ from ninja.security import django_auth
 router = Router(tags=["Comptes"])
 User = get_user_model()
 
-# 20 préparations par heure et par adresse IP.
-LIMIT_PER_HOUR = 20
+
+# Préparations par heure et par adresse IP (20 par défaut, réglage ACCOUNT_PREPARATIONS_PER_HOUR).
+def _limit() -> int:
+    from django.conf import settings
+
+    return settings.ACCOUNT_PREPARATIONS_PER_HOUR
 
 
 class PrepareIn(Schema):
@@ -48,7 +52,7 @@ def prepare(request: HttpRequest, data: PrepareIn):
         return 400, {"detail": "Adresse e-mail invalide."}
     key = f"comptes:preparer:{_client_ip(request)}"
     count = cache.get_or_set(key, 0, timeout=3600)
-    if count >= LIMIT_PER_HOUR:
+    if count >= _limit():
         return 429, {"detail": "Trop de demandes. Réessayez dans une heure."}
     cache.incr(key)
     email = User.objects.normalize_email(email).lower()
