@@ -1,39 +1,41 @@
-import { Suspense } from "react";
-import { ApiStatus, ApiStatusFallback } from "@/components/ApiStatus";
-import { Button, Tag } from "@/components/ds";
+import "@/components/home/home.css";
+import { Conclusion } from "@/components/home/Conclusion";
+import { Etabli } from "@/components/home/Etabli";
+import { Hero } from "@/components/home/Hero";
+import { IaChapter } from "@/components/home/IaChapter";
+import { Methode } from "@/components/home/Methode";
+import { MobileBar } from "@/components/home/MobileBar";
+import { Motion } from "@/components/home/Motion";
+import { Prototypes } from "@/components/home/Prototypes";
+import { Solutions } from "@/components/home/Solutions";
+import { JsonLd } from "@/components/JsonLd";
+import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import { PlanProvider } from "@/lib/plan";
+import { organizationLd } from "@/lib/structured";
 
-/** Page d'accueil provisoire du lot 1 : en-tête, foyer, boutons du design system, état de l'API. */
+/** Accueil : sept chapitres, de l'ouverture à la conclusion (docs/lot-2-site-vitrine.md). */
 export default function HomePage() {
   return (
-    <div className="cs-stage flex min-h-dvh flex-col">
-      <SiteHeader />
-      <main id="top" className="flex flex-1 flex-col justify-center gap-12 px-8 pb-24 pt-12 lg:px-16">
-        <div className="flex flex-col gap-6">
-          <Tag kind="step">Page provisoire — fondations</Tag>
-          <h1 className="display-xl max-w-[12ch] text-ink">Vous avez l&apos;idée. Nous la forgeons.</h1>
-          <p className="lead max-w-[56ch] text-ink-muted">
-            Applications, boutiques, paiements, WhatsApp, IA : dites-nous ce que fait votre entreprise et regardez votre
-            outil prendre forme.
-          </p>
+    <PlanProvider>
+      <JsonLd data={organizationLd()} />
+      <div className="relative">
+        <div className="absolute inset-x-0 top-0 z-20">
+          <SiteHeader />
         </div>
-
-        <div className="flex flex-wrap items-center gap-4">
-          <Button href="/#reserver" arrow>
-            Réserver un échange
-          </Button>
-          <Button variant="glass" href="/#solutions">
-            Voir les solutions
-          </Button>
-          <Button variant="ghost" href="/#methode">
-            Comment on travaille
-          </Button>
-        </div>
-
-        <Suspense fallback={<ApiStatusFallback />}>
-          <ApiStatus />
-        </Suspense>
-      </main>
-    </div>
+        <main id="contenu">
+          <Hero />
+          <Etabli />
+          <Solutions />
+          <Methode />
+          <IaChapter />
+          <Prototypes />
+          <Conclusion />
+        </main>
+        <SiteFooter />
+        <MobileBar />
+        <Motion />
+      </div>
+    </PlanProvider>
   );
 }

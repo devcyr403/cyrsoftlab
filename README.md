@@ -33,7 +33,7 @@ make dev       # toute la pile dans Docker
 
 PostgreSQL et Redis de la pile sont exposés sur les ports 5433 et 6380 de la machine, pour ne pas gêner une installation locale sur 5432 et 6379.
 
-Autres commandes : `make test`, `make lint`, `make tokens`, `make superuser`, `make logs`, `make down`. `make help` les liste toutes.
+Autres commandes : `make test`, `make e2e` (Playwright et axe sur le build de production), `make lint`, `make tokens`, `make superuser`, `make logs`, `make down`. `make help` les liste toutes.
 
 Aucun fichier `.env` n'est nécessaire en développement. Les modèles `.env.example` (racine, `apps/api/`, `apps/web/`) décrivent toutes les variables ; celles marquées `# À fournir` restent à renseigner pour la production.
 
@@ -42,5 +42,5 @@ Aucun fichier `.env` n'est nécessaire en développement. Les modèles `.env.exa
 - [x] Phase 1 : direction créative
 - [x] Phase 2 : design system, maquettes, prototype 3D
 - [x] Phase 3 : architecture technique (`docs/phase-3-architecture.md`)
-- [ ] Développement en 6 lots. Lot 1 (fondations) sur la branche `lot-1/fondations`, en attente de validation.
+- [ ] Développement en 6 lots. Lot 1 (fondations) : PR #1, en attente de validation. Lot 2 (site vitrine) : branche `lot-2/site-vitrine`, en attente de validation.
 - [ ] Tests, sécurité et mise en ligne (lot 6)

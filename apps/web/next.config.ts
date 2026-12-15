@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  // La liste des solutions vit sur l'accueil.
+  redirects: async () => [{ source: "/solutions", destination: "/#solutions", permanent: false }],
   turbopack: {
     rules: {
       "*.css": {

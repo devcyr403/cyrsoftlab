@@ -5,7 +5,7 @@ SHELL := /bin/bash
 COMPOSE_DEV := docker compose -f infra/docker-compose.dev.yml
 API := cd apps/api && env -u VIRTUAL_ENV uv run
 
-.PHONY: help install tokens dev down logs ps migrate superuser test test-web test-api lint lint-web lint-api format
+.PHONY: help install tokens dev down logs ps migrate superuser test test-web test-api e2e lint lint-web lint-api format
 
 help: ## Affiche cette aide
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}'
@@ -46,6 +46,9 @@ test: test-web test-api ## Lance tous les tests
 
 test-web: ## Tests du générateur de tokens
 	pnpm --filter @cyrsoftlab/tokens test
+
+e2e: ## Tests de bout en bout du site (Playwright et axe, sur le build de production)
+	pnpm tokens && pnpm --filter @cyrsoftlab/web build && pnpm --filter @cyrsoftlab/web test:e2e
 
 test-api: ## Tests Django (démarre PostgreSQL et Redis de dev si besoin)
 	$(COMPOSE_DEV) up --detach --wait postgres redis
