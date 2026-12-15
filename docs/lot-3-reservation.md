@@ -34,7 +34,7 @@ Sans compte Meta vérifié, l'option « code par WhatsApp » de la maquette rest
 ## 2. Créneaux et réservation
 
 - Créneaux libres = règles du jour, moins les exceptions, les rendez-vous actifs, les plages occupées dans Google Agenda et un blocage temporaire, en respectant le délai minimal et la période réservable. Pas de 30 minutes.
-- Le créneau choisi est bloqué 5 minutes (Redis) pendant la confirmation. La contrainte d'exclusion tranche en dernier recours.
+- Le créneau choisi est bloqué 5 minutes pendant la confirmation (table des blocages, écrite sous verrou du membre de l'équipe). La contrainte d'exclusion tranche en dernier recours.
 - Statuts : demandé, confirmé, reporté, annulé, honoré, absent. Visio et appels sont confirmés tout de suite ; la rencontre reste « demandée ».
 
 ## 3. Google Agenda et Meet
