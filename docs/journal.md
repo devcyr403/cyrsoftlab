@@ -194,3 +194,50 @@ Puis `http://localhost:3000/reserver`. Les e-mails arrivent dans Mailpit (`http:
 ### Prochaine étape
 
 Validation du lot 3 par Dev, avec un essai réel de Google Agenda et de l'envoi SMTP dès que les accès sont fournis. La branche sera rebasée sur `main` après la fusion des lots 1 et 2.
+
+## 15 décembre 2026 (soir) : lot 4, tableau de bord
+
+Branche `lot-4/tableau-de-bord`, partie de `lot-3/reservation`. Spécification : `docs/lot-4-tableau-de-bord.md`. Rien n'est fusionné dans `main`.
+
+### Ce qui est fait
+
+- **Vue d'ensemble** (`/admin/`) d'après la maquette : quatre indicateurs (Visites · 7 j, prospects ouverts, rendez-vous de la semaine, conversion visite → rendez-vous), semaine en cours avec le prochain rendez-vous en évidence, prospects à traiter, prospects récents, parcours de conversion et solutions les plus consultées. Les styles viennent des tokens (`/admin/forge.css`, généré depuis `tokens.json`, et `tableau.css`) ; Jour et Nuit suivent le mode d'Unfold.
+- **Rendez-vous** : vue Semaine (navigation d'une semaine à l'autre, filtre par membre quand l'équipe en compte plusieurs), liste complète, fiche avec Confirmer, Reporter, Annuler, Honoré, Absent. Chaque action passe par une page de confirmation et un formulaire POST. Le report par l'équipe ignore la limite de 12 heures du visiteur mais garde les créneaux libres et prévient le visiteur par e-mail.
+- **Nouveau rendez-vous par l'équipe** : choix du format, puis adresse du prospect et créneau libre. Le compte est créé s'il manque ; la réservation passe par le même service que le site (mêmes règles, même e-mail, même `.ics`).
+- **Prospects** : statuts Nouveau, À rappeler, RDV fixé, Devis envoyé, Client, Perdu (les anciens statuts du lot 3 sont convertis par migration) ; prochaine action datée ; notes internes ; historique des contacts. Les boutons E-mail, WhatsApp (`wa.me`) et Appeler inscrivent le contact dans l'historique avant d'ouvrir l'application. Un changement de statut et une réservation y sont aussi inscrits.
+- **Statistiques** (`/admin/analytics/event/`) sur 7, 30 ou 90 jours : parcours, solutions consultées, pages d'arrivée, rendez-vous par format. Le site envoie quatre étapes par `navigator.sendBeacon` vers `/api/statistiques/evenements` : visite (une par onglet), premier usage de l'établi, solution consultée, demande du code de réservation. La réservation elle-même est inscrite par l'API. Ni cookie, ni adresse IP gardée, ni identifiant ; limite de 300 envois par heure et par adresse.
+- **Rôles** : groupes Administrateur (tout) et Commercial (rendez-vous, horaires, congés, prospects, notes, statistiques), créés par migration et remis à jour par `python manage.py roles_equipe`. Le menu Réglages (formats, règles de réservation, Google Agenda, journal des envois, équipe, groupes) n'apparaît qu'à l'administrateur ; les adresses directes répondent 403 au commercial. Pas de section Conversations avant le lot 5.
+- **Démo** : `python manage.py donnees_demo [--membre <email>]` crée six prospects, cinq rendez-vous de la semaine et une semaine d'événements, tous marqués [DÉMO], sans envoyer d'e-mail. `--supprimer` retire les comptes `demo-…@exemple.tg` et ce qui leur est lié. La vue d'ensemble affiche « [Données de démo] » tant qu'il en reste.
+- **Tests** : 54 nouveaux tests pytest (124 en tout) : rôles et accès, menu, vue d'ensemble, réservation et report par l'équipe, confirmation obligatoire et CSRF des actions, statistiques, historique des contacts, commande de démo, migration des statuts, calculs du tableau, API des événements. Playwright : envoi des quatre étapes, sur ordinateur et mobile.
+
+### Comment lancer
+
+```
+make dev
+docker compose -f infra/docker-compose.dev.yml exec api python manage.py donnees_demo --membre equipe@exemple.tg
+```
+
+Puis `http://localhost:8000/admin/` avec un compte de l'équipe (mot de passe et 2FA). Pour donner un rôle : admin, Équipe et comptes, champ Groupes. Retirer la démo : `… python manage.py donnees_demo --supprimer`.
+
+### Vérifications faites le 15 décembre
+
+| Contrôle | Résultat |
+| --- | --- |
+| pytest, ruff | 124 tests passent ; lint propre ; aucune migration manquante. |
+| Lint, typecheck, build du site | Passent. |
+| Playwright | 59 tests passent, 1 ignoré (clavier, ordinateur seulement). |
+| Lighthouse, 4 pages, sans API | Toutes les assertions passent : les envois d'étapes sans réponse ne laissent pas d'erreur. |
+| axe (WCAG 2.2 AA), Jour et Nuit | Aucune violation sur la vue d'ensemble, la semaine, le nouveau rendez-vous (choix du format et formulaire), les statistiques et la fiche prospect. |
+| Essai à la main | Données de démo chargées dans la pile de dev ; écrans vus en administrateur et en commercial. |
+
+### Choix et écarts à connaître
+
+- Les rendez-vous annulés ne figurent pas dans la vue Semaine ; ils restent dans la liste des rendez-vous.
+- Contraste du thème Unfold relevé en Jour pour tout l'admin (texte discret, lien actif du menu). Sur les listes standard d'Unfold (prospects, rendez-vous), axe signale encore des cibles de moins de 24 px (tri, recherche, filtres par date) : composants d'Unfold, laissés en l'état.
+- Le lien de contact d'un prospect (E-mail, WhatsApp, Appeler) est un simple lien qui inscrit l'historique puis redirige. Un site tiers pourrait faire ajouter une ligne d'historique à un membre connecté ; rien d'autre ne change. Acceptable à mon sens, à confirmer.
+- Une visite est comptée par onglet : un visiteur qui revient le lendemain compte deux fois.
+- Les demandes d'accès et de suppression des données sont reportées au lot 6, comme décidé.
+
+### Prochaine étape
+
+Validation du lot 4 par Dev. La branche sera rebasée après la fusion des lots précédents.

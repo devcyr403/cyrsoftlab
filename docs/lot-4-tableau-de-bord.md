@@ -68,7 +68,7 @@ Le bandeau « Données de démo » de la maquette s'affiche seulement si des don
 
 ## Critères de validation
 
-- [ ] L'équipe gère une semaine de rendez-vous de test (données [DÉMO]) : confirmer, reporter, annuler, marquer honoré ou absent, créer un rendez-vous.
-- [ ] Un commercial n'accède ni aux réglages ni à la gestion de l'équipe.
-- [ ] Le parcours de conversion reflète les visites et réservations faites sur le site.
+- [x] L'équipe gère une semaine de rendez-vous de test (données [DÉMO]) : confirmer, reporter, annuler, marquer honoré ou absent, créer un rendez-vous.
+- [x] Un commercial n'accède ni aux réglages ni à la gestion de l'équipe.
+- [x] Le parcours de conversion reflète les visites et réservations faites sur le site.
 - [ ] axe sans violation sur les écrans sur mesure ; `make test`, `make lint`, `make e2e` et la CI passent.
