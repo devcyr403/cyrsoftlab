@@ -42,7 +42,8 @@ ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL \
     NEXT_PUBLIC_PUBLISHER=$NEXT_PUBLIC_PUBLISHER \
     NEXT_PUBLIC_HOST_NAME=$NEXT_PUBLIC_HOST_NAME
 COPY apps/web/ apps/web/
-RUN pnpm tokens && pnpm --filter @cyrsoftlab/web build
+# public/ peut être vide (robots.txt et sitemap.xml sont générés) : l'étape prod le copie quand même.
+RUN mkdir -p apps/web/public && pnpm tokens && pnpm --filter @cyrsoftlab/web build
 
 FROM node:24-alpine AS prod
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000
