@@ -118,6 +118,7 @@ ACCOUNT_RATE_LIMITS = {
     "request_login_code": "20/h/ip,3/h/key",
 }
 ALLAUTH_USER_CODE_FORMAT = {"numeric": True, "length": 6, "dashed": False}
+LOGIN_URL = "account_login"
 LOGIN_REDIRECT_URL = "/"
 ACCOUNT_LOGOUT_REDIRECT_URL = "/"
 
