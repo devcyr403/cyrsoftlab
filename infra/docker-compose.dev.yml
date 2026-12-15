@@ -8,7 +8,8 @@ x-api-env: &api-env
   DJANGO_SECRET_KEY: dev-uniquement-cle-non-secrete
   DJANGO_DEBUG: "true"
   DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,api
-  DJANGO_CSRF_TRUSTED_ORIGINS: http://localhost:8000,http://localhost:3000
+  # 3200 : serveur Next.js des tests Playwright (make e2e).
+  DJANGO_CSRF_TRUSTED_ORIGINS: http://localhost:8000,http://localhost:3000,http://localhost:3200
   DATABASE_URL: postgres://cyrsoftlab:cyrsoftlab@postgres:5432/cyrsoftlab
   REDIS_URL: redis://redis:6379/0
   SMTP_HOST: mailpit
