@@ -183,7 +183,7 @@ jobs:
       - name: Build du site
         run: pnpm tokens && pnpm --filter @cyrsoftlab/web build
       # Cibles de docs/phase-3-architecture.md : LCP < 2,5 s, CLS < 0,1, JS initial < 170 Ko, accessibilité.
-      # Accueil et pages annexes (une page solution représente les quatre, même gabarit).
+      # Toutes les pages publiques (mon-espace est privée, hors indexation).
       - name: Lighthouse CI
         run: pnpm dlx @lhci/cli@0.17.0 autorun
       - name: Rapports
