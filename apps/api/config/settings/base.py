@@ -31,14 +31,20 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.contrib.postgres",
     "anymail",
     "allauth",
     "allauth.account",
     "allauth.mfa",
+    "allauth.headless",
     "ninja",
     # Applications du projet
     "accounts",
     "core",
+    "leads",
+    "booking",
+    "agenda",
+    "notifications",
 ]
 
 MIDDLEWARE = [
@@ -108,6 +114,7 @@ ACCOUNT_LOGIN_METHODS = {"email"}
 ACCOUNT_SIGNUP_FIELDS = ["email*"]
 # Formulaire de connexion avec mot de passe pour l'équipe (voir accounts/forms.py).
 ACCOUNT_FORMS = {"login": "accounts.forms.LoginForm"}
+ACCOUNT_ADAPTER = "accounts.adapter.AccountAdapter"
 ACCOUNT_USER_MODEL_USERNAME_FIELD = None
 ACCOUNT_UNIQUE_EMAIL = True
 ACCOUNT_PREVENT_ENUMERATION = True  # ne jamais dire si l'adresse existe déjà
@@ -177,6 +184,11 @@ CELERY_TASK_TIME_LIMIT = 5 * 60
 CELERY_BEAT_SCHEDULE = {
     # Tâche témoin : prouve que Beat et le worker tournent.
     "ping-toutes-les-5-minutes": {"task": "core.tasks.ping", "schedule": 5 * 60},
+    # Comptes créés pour un code jamais saisi : supprimés après 24 h.
+    "purge-comptes-non-verifies": {
+        "task": "notifications.tasks.purge_unverified_accounts",
+        "schedule": 60 * 60,
+    },
 }
 
 # Admin Django avec le thème Unfold aux couleurs Forge (lues dans tokens.json).
@@ -188,7 +200,19 @@ UNFOLD = unfold_settings(DESIGN_TOKENS_PATH)
 # Services externes (lots suivants) : lus ici pour être documentés en un seul endroit.
 GOOGLE_CLIENT_ID = env("GOOGLE_CLIENT_ID", default="")
 GOOGLE_CLIENT_SECRET = env("GOOGLE_CLIENT_SECRET", default="")
-GOOGLE_CALENDAR_ID = env("GOOGLE_CALENDAR_ID", default="")
+GOOGLE_CALENDAR_ID = env("GOOGLE_CALENDAR_ID", default="") or "primary"
+# Clé Fernet qui chiffre le jeton Google en base. Pour la générer :
+# python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+GOOGLE_TOKEN_KEY = env("GOOGLE_TOKEN_KEY", default="")
+
+# Adresse publique du site : liens des e-mails (rendez-vous, modification, annulation).
+SITE_URL = (env("SITE_URL", default="") or "http://localhost:3000").rstrip("/")
+# Adresse des alertes de l'équipe (réservation, annulation). Vide : le membre de l'équipe concerné.
+TEAM_ALERT_EMAIL = env("TEAM_ALERT_EMAIL", default="")
+
+# Mode API d'allauth pour le site (Next.js) : client navigateur, session par cookie et CSRF.
+HEADLESS_CLIENTS = ("browser",)
+HEADLESS_ONLY = False
 LLM_PROVIDER = env("LLM_PROVIDER", default="")
 LLM_API_KEY = env("LLM_API_KEY", default="")
 LLM_MODEL = env("LLM_MODEL", default="")
