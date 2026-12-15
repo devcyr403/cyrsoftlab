@@ -229,6 +229,7 @@ Puis `http://localhost:8000/admin/` avec un compte de l'équipe (mot de passe et
 | Lighthouse, 4 pages, sans API | Toutes les assertions passent : les envois d'étapes sans réponse ne laissent pas d'erreur. |
 | axe (WCAG 2.2 AA), Jour et Nuit | Aucune violation sur la vue d'ensemble, la semaine, le nouveau rendez-vous (choix du format et formulaire), les statistiques et la fiche prospect. |
 | Essai à la main | Données de démo chargées dans la pile de dev ; écrans vus en administrateur et en commercial. |
+| CI | Verte sur `lot-4/tableau-de-bord` (run 49643744846, cinq jobs). |
 
 ### Choix et écarts à connaître
 
