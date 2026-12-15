@@ -116,7 +116,7 @@ Pour voir la version légère sur ordinateur : `http://localhost:3000/#version-l
 
 ### Choix et écarts à connaître
 
-- **3D automatique sur ordinateur seulement.** Mesurée sur mobile, la 3D bloquait le fil principal 8 secondes (compilation des shaders sur processeur ralenti). Sur mobile, la version légère s'affiche et la 3D reste disponible par le bouton. À rediscuter si Dev préfère l'inverse.
+- **3D automatique sur ordinateur seulement.** Mesurée sur mobile, la 3D bloquait le fil principal 8 secondes (compilation des shaders sur processeur ralenti). Sur mobile, la version légère s'affiche et la 3D reste disponible par le bouton. Choix validé par Dev le 15 décembre.
 - **Titre forgé** : l'animation part d'un mot déjà visible (flou, couleur braise) et non d'une opacité nulle. Avec une opacité nulle, le LCP mobile passait à 3 s.
 - **Écrans du téléphone sur mobile** : affichés côte à côte à échelle réduite. Le défilement horizontal prévu au départ créait une zone défilante inaccessible au clavier (violation axe).
 - **Dock « Votre plan »** : il n'apparaît que lorsque la zone de travail de l'établi occupe l'écran, sinon il recouvrait le titre du chapitre.

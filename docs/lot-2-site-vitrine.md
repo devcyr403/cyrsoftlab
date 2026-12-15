@@ -13,6 +13,7 @@ Références : `maquettes/project/Main.dc.html`, `Mobile.dc.html`, `Solutions.dc
 - Coordonnées et identité légale lues dans des variables d'environnement du site ; un champ vide n'est pas affiché. La politique de confidentialité porte la mention « à faire valider par un juriste ».
 - Français seulement, URL en français.
 - Trois métiers dans l'établi : restaurant, boutique, événements.
+- 3D chargée automatiquement sur ordinateur seulement ; sur mobile, version légère avec le bouton « Version 3D » (validé le 15 décembre, après mesure).
 
 ## 1. Composants du design system
 
