@@ -21,6 +21,8 @@ SUBJECTS = {
     ("demande", "visitor"): "Votre demande de rencontre est bien reçue",
     ("modification", "visitor"): "Votre rendez-vous a changé",
     ("annulation", "visitor"): "Votre rendez-vous est annulé",
+    ("rappel_veille", "visitor"): "Rappel : votre rendez-vous approche",
+    ("rappel_heure", "visitor"): "Votre rendez-vous commence bientôt",
     ("equipe", "created"): "Nouvelle réservation",
     ("equipe", "rescheduled"): "Rendez-vous déplacé",
     ("equipe", "cancelled"): "Rendez-vous annulé",
@@ -114,4 +116,44 @@ def build(appointment: Appointment, kind: str, audience: str, event: str = "") -
     message.attach_alternative(html, "text/html")
     if audience == "visitor" and kind in {"confirmation", "modification", "annulation"}:
         message.attach("rendez-vous.ics", ics(appointment, cancel=kind == "annulation"), "text/calendar")
+    return message
+
+
+def staff_recipients() -> list[str]:
+    """Alertes de l'assistant : TEAM_ALERT_EMAIL, sinon les membres actifs de l'équipe."""
+    from django.contrib.auth import get_user_model
+
+    if settings.TEAM_ALERT_EMAIL:
+        return [settings.TEAM_ALERT_EMAIL]
+    return list(
+        get_user_model().objects.filter(is_staff=True, is_active=True).values_list("email", flat=True)
+    )
+
+
+def build_assistant(conversation, event: str) -> EmailMultiAlternatives:
+    """Résumé d'une conversation pour l'équipe, ou alerte de plafond mensuel (event = « plafond »)."""
+    if event == "plafond":
+        subject = "[CyrSoftLab] Assistant : plafond mensuel atteint"
+    elif event == "equipe":
+        subject = "[CyrSoftLab] Un visiteur demande à parler à l'équipe"
+    elif event == "prospect":
+        subject = "[CyrSoftLab] Nouveau prospect venu de l'assistant"
+    else:
+        subject = "[CyrSoftLab] Résumé d'une conversation de l'assistant"
+    context = {
+        "conversation": conversation,
+        "event": event,
+        "lead": conversation.lead if conversation else None,
+        "c": colors(),
+        "budget": settings.LLM_BUDGET_MENSUEL,
+        "admin_url": (
+            f"{settings.SITE_URL}/admin/assistant/conversation/{conversation.pk}/change/"
+            if conversation
+            else ""
+        ),
+    }
+    text = render_to_string("emails/assistant_equipe.txt", context)
+    html = render_to_string("emails/assistant_equipe.html", context)
+    message = EmailMultiAlternatives(subject, text, settings.DEFAULT_FROM_EMAIL or None, staff_recipients())
+    message.attach_alternative(html, "text/html")
     return message

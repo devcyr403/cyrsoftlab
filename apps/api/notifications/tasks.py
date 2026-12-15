@@ -73,22 +73,26 @@ def send_notification(self, log_id: int) -> None:
     from . import emails
 
     log = NotificationLog.objects.select_related(
-        "appointment__visitor", "appointment__host", "appointment__format"
+        "appointment__visitor", "appointment__host", "appointment__format", "conversation__lead__user"
     ).get(pk=log_id)
     try:
-        message = emails.build(log.appointment, log.kind, log.audience, log.event)
+        if log.kind == NotificationLog.Kind.ASSISTANT:
+            message = emails.build_assistant(log.conversation, log.event)
+            log.recipient = ", ".join(message.to)[:254]
+        else:
+            message = emails.build(log.appointment, log.kind, log.audience, log.event)
         log.subject = message.subject
         message.send()
     except Exception as exc:
         log.status = NotificationLog.Status.ECHEC
         log.error = repr(exc)[:2000]
-        log.save(update_fields=["status", "error", "subject"])
+        log.save(update_fields=["status", "error", "subject", "recipient"])
         # Nouvel essai : 1, 2, 4, 8 puis 16 minutes.
         raise self.retry(exc=exc, countdown=60 * 2**self.request.retries) from exc
     log.status = NotificationLog.Status.ENVOYE
     log.error = ""
     log.sent_at = timezone.now()
-    log.save(update_fields=["status", "error", "subject", "sent_at"])
+    log.save(update_fields=["status", "error", "subject", "recipient", "sent_at"])
 
 
 @shared_task
@@ -102,8 +106,54 @@ def purge_unverified_accounts() -> int:
     User = get_user_model()
     limit = timezone.now() - timedelta(hours=24)
     verified = EmailAddress.objects.filter(verified=True).values("user_id")
-    stale = User.objects.filter(is_staff=False, date_joined__lt=limit, appointments__isnull=True).exclude(
-        pk__in=verified
-    )
+    # Un compte lié à un prospect (laissé à l'assistant par exemple) est gardé : l'équipe doit le recontacter.
+    stale = User.objects.filter(
+        is_staff=False, date_joined__lt=limit, appointments__isnull=True, leads__isnull=True
+    ).exclude(pk__in=verified)
     count, _ = stale.delete()
     return count
+
+
+@shared_task
+def send_reminders(now=None) -> int:
+    """
+    Rappels par e-mail des rendez-vous actifs : la veille (24 h avant) et une heure avant, délais réglables.
+    Tourne toutes les 5 minutes. Un rappel par délai et par version du rendez-vous (un report en relance un).
+    Pas de rappel pour un rendez-vous pris après l'heure du rappel, ni pour un rendez-vous non confirmé.
+    """
+    from datetime import timedelta
+
+    from booking.models import Appointment, BookingPolicy
+
+    now = now or timezone.now()
+    policy = BookingPolicy.current()
+    delays = [
+        (NotificationLog.Kind.RAPPEL_VEILLE, timedelta(hours=policy.reminder_long_hours)),
+        (NotificationLog.Kind.RAPPEL_HEURE, timedelta(minutes=policy.reminder_short_minutes)),
+    ]
+    shortest = min((d for _, d in delays if d), default=None)
+    sent = 0
+    for kind, delay in delays:
+        if not delay:
+            continue
+        due = Appointment.objects.filter(
+            status__in=[Appointment.Status.CONFIRME, Appointment.Status.REPORTE],
+            start__gt=now,
+            start__lte=now + delay,
+        ).select_related("visitor")
+        if delay != shortest:
+            # Le rappel le plus proche est déjà dû (report tardif, tâche en retard) : un seul e-mail.
+            due = due.exclude(start__lte=now + shortest)
+        for appointment in due:
+            if appointment.created_at > appointment.start - delay:
+                continue  # réservé après l'heure du rappel : la confirmation suffit
+            version = f"v{appointment.sequence}"
+            if NotificationLog.objects.filter(appointment=appointment, kind=kind, event=version).exists():
+                continue
+            log = NotificationLog.objects.create(
+                kind=kind, event=version, audience="visitor", recipient=appointment.visitor.email,
+                appointment=appointment,
+            )  # fmt: skip
+            send_notification.delay(log.pk)
+            sent += 1
+    return sent

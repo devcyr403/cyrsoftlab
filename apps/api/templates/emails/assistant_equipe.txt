@@ -1,0 +1,14 @@
+{% autoescape off %}{% if event == "plafond" %}L’assistant du site a atteint le plafond de dépense du mois{% if budget %} ({{ budget }} $){% endif %}.
+
+Jusqu’au 1er du mois prochain, il répond en mode guidé (réponses à choix, sans modèle). Pour le rétablir avant, relevez LLM_BUDGET_MENSUEL.
+{% else %}{% if event == "equipe" %}Un visiteur demande à parler à l’équipe.{% elif event == "prospect" %}L’assistant a enregistré un prospect.{% else %}Résumé d’une conversation de l’assistant.{% endif %}
+{% if lead %}
+Contact : {{ lead.user.get_full_name|default:"–" }} ({{ lead.user.email }}){% if lead.user.company %}, {{ lead.user.company }}{% endif %}{% if lead.user.phone %}
+Téléphone : {{ lead.user.phone }}{% endif %}{% else %}
+Le visiteur n’a pas laissé d’adresse : il vous contactera par WhatsApp ou par le site.{% endif %}
+
+Résumé :
+{{ conversation.summary }}
+
+Conversation complète : {{ admin_url }}
+{% endif %}{% endautoescape %}

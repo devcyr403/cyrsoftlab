@@ -10,6 +10,7 @@ class Event(models.Model):
     class Name(models.TextChoices):
         VISITE = "visite", "Visite"
         ETABLI = "etabli", "Établi utilisé"
+        ASSISTANT = "assistant", "Assistant ouvert"
         SOLUTION = "solution", "Solution consultée"
         RESERVATION_DEBUT = "reservation_debut", "Réservation commencée"
         RESERVATION = "reservation", "Rendez-vous réservé"

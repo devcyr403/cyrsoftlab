@@ -100,13 +100,23 @@ def book(
                 if plan
                 else None
             )
-            lead = Lead.objects.create(
-                user=visitor,
-                need=project,
-                plan=plan_obj,
-                source=Lead.Source.RESERVATION,
-                status=Lead.Status.RDV_FIXE,
-            )
+            # Prospect déjà ouvert par l'assistant : le rendez-vous s'y rattache, avec son résumé.
+            lead = Lead.objects.filter(
+                user=visitor, source=Lead.Source.ASSISTANT, status__in=Lead.OPEN, appointments__isnull=True
+            ).first()
+            if lead is not None:
+                lead.status = Lead.Status.RDV_FIXE
+                lead.need = f"{lead.need}\n\n{project}".strip() if project else lead.need
+                lead.plan = lead.plan or plan_obj
+                lead.save(update_fields=["status", "need", "plan", "updated_at"])
+            else:
+                lead = Lead.objects.create(
+                    user=visitor,
+                    need=project,
+                    plan=plan_obj,
+                    source=Lead.Source.RESERVATION,
+                    status=Lead.Status.RDV_FIXE,
+                )
             appointment = Appointment.objects.create(
                 visitor=visitor,
                 host_id=host_id,

@@ -24,6 +24,10 @@ x-api-env: &api-env
   GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
   GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
   GOOGLE_TOKEN_KEY: ${GOOGLE_TOKEN_KEY:-}
+  # Assistant : sans clé, mode guidé. Pour essayer le modèle, exporter LLM_API_KEY avant `make dev`.
+  LLM_API_KEY: ${LLM_API_KEY:-}
+  LLM_BUDGET_MENSUEL: ${LLM_BUDGET_MENSUEL:-}
+  CONTACT_WHATSAPP: ${CONTACT_WHATSAPP:-}
   # oauthlib refuse le HTTP sans HTTPS ; autorisé ici seulement, pour localhost.
   OAUTHLIB_INSECURE_TRANSPORT: "1"
 

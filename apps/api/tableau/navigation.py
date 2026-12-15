@@ -78,6 +78,12 @@ def sidebar() -> dict:
                     ),
                     _item("Prospects", "group", "admin:leads_lead_changelist", "leads.view_lead"),
                     _item(
+                        "Conversations",
+                        "forum",
+                        "admin:assistant_conversation_changelist",
+                        "assistant.view_conversation",
+                    ),
+                    _item(
                         "Horaires",
                         "schedule",
                         "admin:booking_availabilityrule_changelist",
@@ -117,6 +123,18 @@ def sidebar() -> dict:
                         "Google Agenda",
                         "calendar_month",
                         "admin:agenda_googleaccount_changelist",
+                        admin_only=True,
+                    ),
+                    _item(
+                        "Connaissances de l'assistant",
+                        "menu_book",
+                        "admin:assistant_knowledge_changelist",
+                        admin_only=True,
+                    ),
+                    _item(
+                        "Dépense de l'assistant",
+                        "payments",
+                        "admin:assistant_usage_changelist",
                         admin_only=True,
                     ),
                     _item(

@@ -1,0 +1,22 @@
+{% extends "emails/base.html" %}
+{% block content %}
+{% if event == "plafond" %}
+<h1 style="margin:0 0 16px;font-size:24px;line-height:1.2;">Plafond de l’assistant atteint</h1>
+<p style="margin:0 0 16px;">L’assistant du site a atteint le plafond de dépense du mois{% if budget %} ({{ budget }} $){% endif %}. Jusqu’au 1er du mois prochain, il répond en mode guidé (réponses à choix, sans modèle).</p>
+<p style="margin:0;">Pour le rétablir avant, relevez <code>LLM_BUDGET_MENSUEL</code>.</p>
+{% else %}
+<h1 style="margin:0 0 16px;font-size:24px;line-height:1.2;">{% if event == "equipe" %}Un visiteur demande l’équipe{% elif event == "prospect" %}Nouveau prospect de l’assistant{% else %}Conversation de l’assistant{% endif %}</h1>
+{% if lead %}
+<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;margin:0 0 16px;border-collapse:collapse;">
+  <tr><td style="padding:6px 0;color:{{ c.ink_muted }};width:96px;">Contact</td><td style="padding:6px 0;font-weight:600;">{{ lead.user.get_full_name|default:"–" }} · {{ lead.user.email }}</td></tr>
+  {% if lead.user.company %}<tr><td style="padding:6px 0;color:{{ c.ink_muted }};">Entreprise</td><td style="padding:6px 0;">{{ lead.user.company }}</td></tr>{% endif %}
+  {% if lead.user.phone %}<tr><td style="padding:6px 0;color:{{ c.ink_muted }};">Téléphone</td><td style="padding:6px 0;">{{ lead.user.phone }}</td></tr>{% endif %}
+</table>
+{% else %}
+<p style="margin:0 0 16px;">Le visiteur n’a pas laissé d’adresse : il vous contactera par WhatsApp ou par le site.</p>
+{% endif %}
+<p style="margin:0 0 8px;color:{{ c.ink_muted }};">Résumé</p>
+<p style="margin:0 0 16px;white-space:pre-line;">{{ conversation.summary }}</p>
+{% include "emails/_button.html" with href=admin_url label="Lire la conversation" %}
+{% endif %}
+{% endblock %}

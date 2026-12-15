@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     "notifications",
     "analytics",
     "tableau",
+    "assistant",
 ]
 
 MIDDLEWARE = [
@@ -191,6 +192,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "notifications.tasks.purge_unverified_accounts",
         "schedule": 60 * 60,
     },
+    # Lot 5 : rappels des rendez-vous, résumés des conversations inactives, purge après 12 mois.
+    "rappels-rendez-vous": {"task": "notifications.tasks.send_reminders", "schedule": 5 * 60},
+    "resumes-assistant": {"task": "assistant.tasks.summarize_idle", "schedule": 10 * 60},
+    "purge-conversations": {"task": "assistant.tasks.purge_conversations", "schedule": 24 * 60 * 60},
 }
 
 # Admin Django avec le thème Unfold aux couleurs Forge (lues dans tokens.json).
@@ -215,9 +220,15 @@ TEAM_ALERT_EMAIL = env("TEAM_ALERT_EMAIL", default="")
 # Mode API d'allauth pour le site (Next.js) : client navigateur, session par cookie et CSRF.
 HEADLESS_CLIENTS = ("browser",)
 HEADLESS_ONLY = False
-LLM_PROVIDER = env("LLM_PROVIDER", default="")
+LLM_PROVIDER = env("LLM_PROVIDER", default="") or "anthropic"
 LLM_API_KEY = env("LLM_API_KEY", default="")
-LLM_MODEL = env("LLM_MODEL", default="")
+LLM_MODEL = env("LLM_MODEL", default="") or "claude-opus-5-5"
+# Effort du modèle pour la conversation (low, medium, high) : « low » suffit à un échange court.
+LLM_EFFORT = env("LLM_EFFORT", default="") or "low"
+# Plafond de dépense par mois civil, en dollars. Vide : pas de plafond.
+LLM_BUDGET_MENSUEL = env("LLM_BUDGET_MENSUEL", default="")
+# Numéro WhatsApp de l'équipe (format international) pour « Parler à l'équipe ».
+CONTACT_WHATSAPP = env("CONTACT_WHATSAPP", default="")
 
 LOGGING = {
     "version": 1,

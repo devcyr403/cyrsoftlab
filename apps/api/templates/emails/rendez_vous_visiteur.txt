@@ -1,4 +1,4 @@
-{% autoescape off %}{% with a=appointment %}{% if kind == "confirmation" %}C’est réservé.{% elif kind == "demande" %}Demande reçue.{% elif kind == "modification" %}Votre rendez-vous a changé.{% else %}Rendez-vous annulé.{% endif %}
+{% autoescape off %}{% with a=appointment %}{% if kind == "confirmation" %}C’est réservé.{% elif kind == "rappel_veille" %}Votre rendez-vous approche.{% elif kind == "rappel_heure" %}C’est bientôt l’heure.{% elif kind == "demande" %}Demande reçue.{% elif kind == "modification" %}Votre rendez-vous a changé.{% else %}Rendez-vous annulé.{% endif %}
 {% if kind == "demande" %}
 Merci. Une rencontre dépend de nos disponibilités et du lieu : l’équipe vous confirme le rendez-vous très vite, par e-mail.
 {% endif %}{% if kind == "annulation" %}
