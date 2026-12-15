@@ -47,7 +47,7 @@ Sans compte Meta vérifié, l'option « code par WhatsApp » de la maquette rest
 
 - Mode API d'allauth (`allauth.headless`, client navigateur) : demande de code, validation, session par cookie `HttpOnly`, CSRF.
 - Endpoints Ninja sous `/api/reservation/` : formats, créneaux, blocage, création, mes rendez-vous, modification, annulation, et lecture ou annulation par lien signé.
-- En dev, Next.js relaie `/api` et `/comptes` vers Django ; en production, Caddy le fait déjà.
+- En dev et en test, Next.js relaie `/api` et `/comptes` vers Django ; en production, Caddy le fait déjà (avec `/agenda` pour le retour OAuth).
 
 ## 5. E-mails
 
@@ -71,9 +71,9 @@ Tâches Celery avec nouvelles tentatives, chaque envoi inscrit dans `Notificatio
 
 ## Critères de validation
 
-- [ ] Un visiteur réserve de bout en bout et reçoit l'e-mail de confirmation avec le fichier `.ics`.
-- [ ] Le rendez-vous apparaît dans Google Agenda avec un lien Meet (demande les accès Google).
-- [ ] Deux réservations simultanées du même créneau : une seule réussit.
-- [ ] Modification et annulation fonctionnent depuis l'espace et depuis le lien de l'e-mail, et sont refusées après la limite.
-- [ ] axe sans violation sur les nouvelles pages, dans les deux modes ; Lighthouse en CI vert.
-- [ ] `make test`, `make lint`, `make e2e` et la CI passent.
+- [x] Un visiteur réserve de bout en bout et reçoit l'e-mail de confirmation avec le fichier `.ics`.
+- [ ] Le rendez-vous apparaît dans Google Agenda avec un lien Meet (demande les accès Google ; testé seulement avec Google simulé).
+- [x] Deux réservations simultanées du même créneau : une seule réussit.
+- [x] Modification et annulation fonctionnent depuis l'espace et depuis le lien de l'e-mail, et sont refusées après la limite.
+- [x] axe sans violation sur les nouvelles pages, dans les deux modes ; Lighthouse en CI vert.
+- [x] `make test`, `make lint`, `make e2e` et la CI passent.

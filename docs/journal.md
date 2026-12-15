@@ -134,3 +134,61 @@ Pour voir la version légère sur ordinateur : `http://localhost:3000/#version-l
 ### Prochaine étape
 
 Validation du lot 2 par Dev. La branche sera rebasée sur `main` après la fusion du lot 1 (PR #1). Lot 3 ensuite : réservation, comptes visiteurs, Google Agenda.
+
+## 15 décembre 2026 (nuit) : lot 3, comptes et réservation
+
+Branche `lot-3/reservation`, partie de `lot-2/site-vitrine`. Spécification : `docs/lot-3-reservation.md`. Rien n'est fusionné dans `main`.
+
+### Ce qui est fait
+
+- **Données** : applications Django `booking` (formats, horaires, exceptions, rendez-vous, blocages, règles de réservation), `leads` (plan de l'établi, prospect), `agenda` (compte Google Agenda) et `notifications` (journal des envois). Les quatre formats et les règles validées par Dev sont créés par migration et modifiables dans l'admin.
+- **Chevauchement impossible** : contrainte d'exclusion PostgreSQL (`btree_gist`) sur les rendez-vous actifs d'un même membre de l'équipe. Les écritures passent sous verrou de ce membre ; le blocage de 5 minutes pendant la confirmation est une ligne en base.
+- **Connexion par code** : mode API d'allauth (`/api/comptes/browser/v1/…`). `/api/comptes/preparer` crée le compte s'il manque et donne toujours la même réponse ; limite de 20 demandes par heure et par adresse IP. Les comptes jamais validés sont supprimés après 24 heures (tâche Celery Beat horaire).
+- **API de réservation** (`/api/reservation/`) : formats, créneaux, blocage, réservation, mes rendez-vous, report, annulation, fichier `.ics`, et les mêmes actions par lien signé (sans connexion).
+- **Google Agenda et Meet** : connexion du compte depuis l'admin (« Connecter Google Agenda », OAuth hors connexion, jeton chiffré avec `GOOGLE_TOKEN_KEY`). Lecture des plages occupées, création, déplacement et suppression des événements, lien Meet pour la visioconférence. Sans identifiants, la réservation fonctionne sans agenda ni Meet, et l'alerte à l'équipe le signale.
+- **E-mails** (Celery, cinq nouvelles tentatives, chaque envoi dans le journal des envois) : confirmation ou demande de rencontre, modification, annulation, avec invitation `.ics` et lien « Modifier ou annuler » ; alerte à l'équipe ; code de connexion aux couleurs du site.
+- **Admin** : formats, horaires, exceptions, règles ; rendez-vous avec actions « Confirmer » (rencontres), « Annuler », « Honoré », « Absent » ; journal des envois avec « Renvoyer ». Commande `horaires_par_defaut <email>` pour créer les horaires d'un membre de l'équipe.
+- **Site** : `/reserver` reprend la maquette en six étapes (e-mail, code, projet prérempli avec le plan de l'établi, format, créneau, confirmation), heures dans le fuseau du visiteur. `/mon-espace` (rendez-vous à venir et passés, modifier, annuler, se déconnecter) et `/rendez-vous/[jeton]` (lien des e-mails). Nouveaux composants Field, OtpInput et SlotPicker repris du design system.
+- **Tests** : 51 nouveaux tests pytest (70 en tout) : créneaux, délais, Google simulé et en panne, chevauchement refusé par la base, deux réservations simultanées, blocage, limite de 12 heures, liens signés, e-mails et `.ics`, purge, API. Playwright : parcours complet en Jour et Nuit sur ordinateur et mobile (code lu dans Mailpit, report par le lien de l'e-mail, annulation dans l'espace), axe à chaque étape.
+
+### Comment lancer
+
+```
+make dev                                                          # site, API, worker, Mailpit
+docker compose -f infra/docker-compose.dev.yml exec api python manage.py horaires_par_defaut equipe@exemple.tg
+```
+
+Puis `http://localhost:3000/reserver`. Les e-mails arrivent dans Mailpit (`http://localhost:8025`). L'adresse passée à `horaires_par_defaut` doit être celle d'un membre de l'équipe (`is_staff`).
+
+`make e2e` lance les tests Playwright ; le test de réservation demande la pile de dev. Après plusieurs lancements dans l'heure, la limite de 20 codes par adresse IP bloque : vider Redis avec `docker compose -f infra/docker-compose.dev.yml exec redis redis-cli FLUSHDB`.
+
+### Vérifications faites le 15 décembre
+
+| Contrôle | Résultat |
+| --- | --- |
+| `make test`, `make lint` | Passent (70 tests Django). |
+| `make e2e` | 53 tests passent, 1 ignoré (clavier, sur ordinateur seulement), sur quatre passages successifs. |
+| Lighthouse mobile, 4 pages | `/reserver` : LCP 0,9 s, CLS 0, performance 100, accessibilité 100. Mesuré sans API, comme en CI. |
+| Parcours à la main | Réservation complète dans la pile de dev ; e-mail de confirmation avec `.ics` et alerte à l'équipe reçus dans Mailpit. |
+| CI | Verte sur `61f4a3d` (cinq jobs, dont Playwright contre l'API, PostgreSQL, Redis et Mailpit). |
+
+### Choix et écarts à connaître
+
+- **Champ « Pour quand ? »** de la maquette : ajouté à la fin du texte du projet (« Pour quand : … »), sans colonne dédiée.
+- **Confirmation** : la phrase « Vous recevrez un rappel avant le rendez-vous » est retirée tant que les rappels n'existent pas (lot 5). Pour une rencontre, l'écran dit « Demande envoyée. ».
+- **« Recevoir le code par WhatsApp »** masqué (pas de compte Meta vérifié).
+- **Modifier, annuler** : sur l'écran de confirmation, ces boutons ouvrent le choix d'un créneau ou le motif directement dans la carte du rendez-vous.
+- **Site et API sur la même origine** : Caddy envoie `/api`, `/comptes` et `/agenda` à Django en production ; Next.js relaie `/api` et `/comptes` en développement et en test. Session par cookie `HttpOnly`, CSRF.
+- `/api/comptes/preparer` n'exige pas de jeton CSRF (appel anonyme, limité par adresse IP) ; toutes les actions sur un rendez-vous l'exigent.
+- `/mon-espace` n'est pas mesurée par Lighthouse : page privée, non indexée, dont le contenu dépend de la session. Elle est contrôlée par axe dans les tests Playwright.
+- Les e-mails donnent l'heure dans le fuseau de l'équipe (Lomé), le site dans celui du visiteur.
+
+### Ce qui reste à fournir
+
+- **Google** : identifiants OAuth « Application Web » (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`), application publiée en production dans la console Google Cloud, adresse de retour `https://<domaine>/agenda/google/retour`, et le compte Gmail à connecter. Générer `GOOGLE_TOKEN_KEY` (commande dans `.env.example`).
+- **SMTP Hostinger** : `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`, `DEFAULT_FROM_EMAIL`.
+- `TEAM_ALERT_EMAIL` si les alertes doivent partir ailleurs que chez la personne qui reçoit le rendez-vous.
+
+### Prochaine étape
+
+Validation du lot 3 par Dev, avec un essai réel de Google Agenda et de l'envoi SMTP dès que les accès sont fournis. La branche sera rebasée sur `main` après la fusion des lots 1 et 2.
