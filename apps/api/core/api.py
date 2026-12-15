@@ -3,7 +3,7 @@
 from typing import Literal
 
 from django.http import HttpRequest
-from ninja import NinjaAPI, Schema
+from ninja import NinjaAPI, Schema, Status
 
 from . import health
 
@@ -26,4 +26,4 @@ def get_health(request: HttpRequest):
     db = health.database_ok()
     cache = health.redis_ok()
     ok = db and cache
-    return (200 if ok else 503), {"status": "ok" if ok else "degraded", "db": db, "redis": cache}
+    return Status(200 if ok else 503, HealthOut(status="ok" if ok else "degraded", db=db, redis=cache))
