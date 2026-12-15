@@ -348,7 +348,9 @@ Les limites par adresse valent 500 dans la pile de dev pour que les tests de bou
 | Caddyfile, Compose prod et preprod, workflows | `caddy validate`, `docker compose config` et `actionlint` passent. |
 | CI | Verte sur `lot-6/lancement` (run 49665183855, sept jobs). |
 
-### Choix et écarts à arbitrer par Dev
+### Choix et écarts
+
+Écarts validés par Dev le 15 décembre (CSP gardée avec `'unsafe-inline'`).
 
 - **CSP du site avec `'unsafe-inline'`** pour les scripts. Next.js 16 n'accepte des nonces que si chaque page est rendue à la demande, ce qui supprime le rendu partiel et le préchargement qui tiennent le LCP mobile sous 2,5 s. L'option SRI expérimentale ne couvre pas les scripts en ligne : un essai avec `script-src 'self'` bloquait 25 scripts et le site ne s'animait plus. Le site n'affiche aucun contenu HTML fourni par un visiteur, ce qui limite le risque. Proposition : garder ce réglage et y revenir si Next.js change.
 - **Préchargement HSTS** non demandé : HSTS est actif, mais l'inscription sur la liste des navigateurs est difficile à défaire. À faire un mois après la mise en ligne.
@@ -364,4 +366,4 @@ Domaine et zone DNS ; accès root au VPS et secrets SSH pour GitHub ; SMTP Hosti
 
 ### Prochaine étape
 
-Relecture de la PR #6 par Dev et arbitrage des écarts. Puis mise en ligne avec Dev selon `docs/lancement.md`, dernier critère du lot.
+Mise en ligne avec Dev selon `docs/lancement.md`, dernier critère du lot.
