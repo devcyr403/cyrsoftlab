@@ -70,13 +70,13 @@ Le contenu reste lisible sans JavaScript. Tout exemple porte `Tag kind="demo"`.
 
 ## Critères de validation
 
-- [ ] Les six chapitres et le pied de page reprennent les maquettes, dans les deux modes, sur bureau et mobile (390 px).
-- [ ] L'établi remplit le téléphone et le dock ; le plan est retenu après rechargement.
-- [ ] La 3D se charge après le premier affichage ; la version légère s'affiche dans chacun des cas prévus et sur demande.
-- [ ] Réduction des animations : aucun déplacement.
-- [ ] Mobile (Lighthouse en CI) : LCP < 2,5 s, CLS < 0,1, JavaScript initial < 170 Ko compressés, accessibilité ≥ 95.
-- [ ] axe : aucune violation sur les pages, dans les deux modes.
-- [ ] Aucun contenu inventé : exemples marqués [DÉMO], coordonnées absentes tant qu'elles ne sont pas fournies.
-- [ ] `make test`, `make lint` et la CI passent.
+- [ ] Les six chapitres et le pied de page reprennent les maquettes, dans les deux modes, sur bureau et mobile (390 px). Textes repris ; rendu à comparer par Dev dans Claude Design, les maquettes ne s'affichant pas hors de l'outil.
+- [x] L'établi remplit le téléphone et le dock ; le plan est retenu après rechargement.
+- [x] La 3D se charge après le premier affichage ; la version légère s'affiche dans chacun des cas prévus et sur demande.
+- [x] Réduction des animations : aucun déplacement.
+- [x] Mobile (Lighthouse en CI) : LCP < 2,5 s, CLS < 0,1, JavaScript initial < 170 Ko compressés, accessibilité ≥ 95.
+- [x] axe : aucune violation sur les pages, dans les deux modes.
+- [x] Aucun contenu inventé : exemples marqués [DÉMO], coordonnées absentes tant qu'elles ne sont pas fournies.
+- [x] `make test`, `make lint` et la CI passent.
 
 Hors périmètre : réservation et comptes (lot 3), tableau de bord (lot 4), assistant IA (lot 5), mesure d'audience Umami (branchée avec le domaine).

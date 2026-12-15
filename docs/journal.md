@@ -77,3 +77,60 @@ Trois points de la liste ci-dessus réglés sur la même branche, à la demande 
 - **Objet des e-mails** préfixé par « [CyrSoftLab] » au lieu du nom d'hôte.
 
 Restent pour plus tard : nonces CSP (lot 6), `MAILERS` (quand django-anymail le prendra en charge), retour automatique et pré-production (premier déploiement réel).
+
+## 15 décembre 2026 (soir) : lot 2, site vitrine
+
+Branche `lot-2/site-vitrine`, partie de `lot-1/fondations`. Spécification : `docs/lot-2-site-vitrine.md`. Rien n'est fusionné dans `main`.
+
+### Ce qui est fait
+
+- **Accueil en sept chapitres** (`apps/web/components/home/`) : ouverture, établi, solutions, méthode, IA et automatisation, prototypes de l'atelier, conclusion, puis le pied de page. Textes repris des maquettes. Tous les exemples portent l'étiquette [Démo].
+- **Établi interactif** : choix du métier (restaurant, boutique, événements), trois outils par métier, téléphone qui se déplie avec le nombre d'outils, dock « Votre plan ». Le plan est gardé dans le navigateur (`localStorage`, clé `cs-plan`) pour être repris par la réservation au lot 3. Sur ordinateur : curseur braise avec « Ajouter » ou « Retirer », inclinaison des cartes, puce qui vole jusqu'au dock.
+- **Ouverture 3D** (`Scene3D.tsx`, React Three Fiber sans drei) : téléphone pliable dont les deux écrans sont dessinés depuis l'état de l'établi, formes liquides. Couleurs lues dans les tokens au moment du rendu, mise à jour au passage Jour/Nuit. Fichier de 238 Ko compressés, chargé à la demande.
+- **Version légère** en CSS, rendue par le serveur dans l'emplacement réservé : elle reste affichée sans WebGL, sur appareil modeste (2 cœurs ou 2 Go de mémoire au plus), en mode économie de données, en mouvement réduit, avec `#version-legere` dans l'adresse, et sur demande (bouton « Version légère » / « Version 3D »).
+- **Mouvement** : GSAP, ScrollTrigger et Lenis chargés à la première interaction. Rien de tout cela en mouvement réduit ; le titre forgé et les formes CSS s'arrêtent aussi.
+- **Pages annexes** : `/solutions/restauration`, `/solutions/evenementiel`, `/solutions/commerce`, `/solutions/services`, `/reserver`, `/mentions-legales`, `/confidentialite`. Métadonnées et Open Graph par page, données structurées `Organization` et `Service`, `sitemap.xml` et `robots.txt` générés. Une solution inconnue répond 404 (contrôle dans `apps/web/proxy.ts`, voir plus bas). `/solutions` renvoie vers la section de l'accueil.
+- **Coordonnées et mentions légales** lues dans les variables `NEXT_PUBLIC_*` (`apps/web/.env.example`). Un champ vide n'est pas affiché. Ces valeurs sont figées au build : `deploy.yml` les passe à l'image depuis les variables du dépôt GitHub.
+- **Tests** : 43 tests Playwright (`apps/web/e2e/`, projets ordinateur et mobile) : bascule Jour/Nuit, établi et plan retenu, version légère forcée, mouvement réduit, navigation au clavier, 404, et axe (WCAG 2.2 AA) sur les huit pages dans les deux modes. Nouveau job CI « Site (Playwright et axe) ». Lighthouse mesure maintenant l'accueil, une page solution, `/reserver` et `/confidentialite`.
+- Lien d'évitement « Aller au contenu ». Composant d'état de l'API de la page provisoire retiré.
+
+### Comment lancer
+
+```
+make dev     # site sur http://localhost:3000
+make e2e     # build de production puis tests Playwright et axe
+```
+
+Pour voir la version légère sur ordinateur : `http://localhost:3000/#version-legere`.
+
+### Vérifications faites le 15 décembre
+
+| Contrôle | Résultat |
+| --- | --- |
+| `make e2e` | 43 tests passent (ordinateur et mobile). |
+| Lighthouse mobile, 4 pages | Performance 100, accessibilité 100, bonnes pratiques 96, SEO 100. LCP 0,9 s, CLS 0, JavaScript 152 Ko compressés sur l'accueil (plafond 170 Ko). |
+| `make test`, `make lint` | Passent (4 tests des tokens, 19 tests Django). |
+| Image Docker du site | Construite et lancée : pages en 200, solution inconnue en 404, `robots.txt` et `sitemap.xml` servis. |
+| CI | Verte sur `a302be6` (cinq jobs). |
+| Navigateur | Accueil vérifié en Jour et Nuit, à 1280 px et 390 px, sans défilement horizontal ; 3D, bascule et version légère vérifiées à la main. |
+
+### Choix et écarts à connaître
+
+- **3D automatique sur ordinateur seulement.** Mesurée sur mobile, la 3D bloquait le fil principal 8 secondes (compilation des shaders sur processeur ralenti). Sur mobile, la version légère s'affiche et la 3D reste disponible par le bouton. À rediscuter si Dev préfère l'inverse.
+- **Titre forgé** : l'animation part d'un mot déjà visible (flou, couleur braise) et non d'une opacité nulle. Avec une opacité nulle, le LCP mobile passait à 3 s.
+- **Écrans du téléphone sur mobile** : affichés côte à côte à échelle réduite. Le défilement horizontal prévu au départ créait une zone défilante inaccessible au clavier (violation axe).
+- **Dock « Votre plan »** : il n'apparaît que lorsque la zone de travail de l'établi occupe l'écran, sinon il recouvrait le titre du chapitre.
+- **404 des solutions** : avec Cache Components, Next.js envoie la page (statut 200) avant que `notFound()` ne s'exécute. Le contrôle des adresses se fait donc dans `proxy.ts`, avant le rendu.
+- Le texte « Le téléphone au-dessus se construit avec vous » de la maquette devient « Le téléphone se construit avec vous », le téléphone de l'établi étant à côté des outils.
+- Pas d'année dans le pied de page (« © CyrSoftLab ») : une année calculée au rendu empêcherait le prérendu statique.
+- « Parler à l'assistant » et « Réserver un échange » mènent à `/reserver`, qui annonce la réservation sans la simuler (décision du 15 décembre).
+- La politique de confidentialité est un projet, marqué « à faire valider par un juriste ». Elle ne cite aucun texte de loi.
+- Les maquettes `.dc.html` ne s'affichent pas hors de Claude Design. La fidélité visuelle a été contrôlée sur captures du site, pas par comparaison côte à côte : à valider par Dev.
+
+### Ce qui reste à fournir
+
+À renseigner comme variables du dépôt GitHub (Settings, Secrets and variables, Actions, Variables) : `SITE_URL`, `CONTACT_EMAIL`, `CONTACT_WHATSAPP`, `CONTACT_PHONE`, `CONTACT_CITY`, `LEGAL_NAME`, `LEGAL_ADDRESS`, `LEGAL_ID`, `PUBLISHER`, `HOST_NAME`. Tant qu'elles sont vides, le site n'affiche ni coordonnées ni mentions légales détaillées.
+
+### Prochaine étape
+
+Validation du lot 2 par Dev. La branche sera rebasée sur `main` après la fusion du lot 1 (PR #1). Lot 3 ensuite : réservation, comptes visiteurs, Google Agenda.
