@@ -105,15 +105,31 @@ def test_l_equipe_reporte_sous_la_limite_de_12_h(client_commercial, rdv_proche):
     assert rdv_proche.status == Appointment.Status.REPORTE
 
 
-def test_annuler_depuis_la_fiche(client_commercial, rdv_proche):
-    response = client_commercial.get(f"/admin/booking/appointment/{rdv_proche.pk}/annuler/")
+def test_annuler_depuis_la_fiche_demande_confirmation(client_commercial, rdv_proche):
+    url = f"/admin/booking/appointment/{rdv_proche.pk}/annuler/"
+    # Un simple lien (GET) ne change rien : il affiche la confirmation.
+    assert "Annuler ce rendez-vous ?" in client_commercial.get(url).content.decode()
+    rdv_proche.refresh_from_db()
+    assert rdv_proche.status == Appointment.Status.CONFIRME
+    response = client_commercial.post(url)
     assert response.status_code == 302
     rdv_proche.refresh_from_db()
     assert rdv_proche.status == Appointment.Status.ANNULE
 
 
 def test_honore_refuse_avant_l_heure(client_commercial, rdv_proche):
-    client_commercial.get(f"/admin/booking/appointment/{rdv_proche.pk}/honore/")
+    client_commercial.post(f"/admin/booking/appointment/{rdv_proche.pk}/honore/")
+    rdv_proche.refresh_from_db()
+    assert rdv_proche.status == Appointment.Status.CONFIRME
+
+
+def test_action_de_la_fiche_refuse_sans_jeton_csrf(commercial, rdv_proche):
+    from django.test import Client
+
+    csrf_client = Client(enforce_csrf_checks=True)
+    csrf_client.force_login(commercial)
+    response = csrf_client.post(f"/admin/booking/appointment/{rdv_proche.pk}/annuler/")
+    assert response.status_code == 403
     rdv_proche.refresh_from_db()
     assert rdv_proche.status == Appointment.Status.CONFIRME
 

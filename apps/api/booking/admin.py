@@ -248,10 +248,17 @@ class AppointmentAdmin(ModelAdmin):
     def open_new(self, request):
         return redirect("admin:booking_appointment_nouveau")
 
-    def _one(self, request, object_id, run, done: str):
-        appointment = get_object_or_404(Appointment, pk=object_id)
+    def _one(self, request, object_id, run, done: str, question: str):
+        """Action de la fiche : page de confirmation en GET, changement seulement en POST (jeton CSRF)."""
+        appointment = get_object_or_404(Appointment.objects.select_related("format", "visitor"), pk=object_id)
         if not self.has_change_permission(request, appointment):
             raise PermissionDenied
+        if request.method != "POST":
+            return TemplateResponse(
+                request,
+                "tableau/confirmer.html",
+                self._context(request, question, appointment=appointment),
+            )
         try:
             run(appointment)
         except services.ChangeNotAllowed:
@@ -262,7 +269,9 @@ class AppointmentAdmin(ModelAdmin):
 
     @action(description="Confirmer", url_path="confirmer")
     def confirm_one(self, request, object_id):
-        return self._one(request, object_id, services.confirm, "Rendez-vous confirmé.")
+        return self._one(
+            request, object_id, services.confirm, "Rendez-vous confirmé.", "Confirmer ce rendez-vous ?"
+        )
 
     @action(description="Reporter", url_path="ouvrir-report")
     def reschedule_one(self, request, object_id):
@@ -275,18 +284,27 @@ class AppointmentAdmin(ModelAdmin):
             object_id,
             lambda a: services.cancel(a, by_team=True),
             "Rendez-vous annulé ; le visiteur est prévenu.",
+            "Annuler ce rendez-vous ?",
         )
 
     @action(description="Honoré", url_path="honore")
     def done_one(self, request, object_id):
         return self._one(
-            request, object_id, lambda a: _set_final(a, Appointment.Status.HONORE), "Marqué honoré."
+            request,
+            object_id,
+            lambda a: _set_final(a, Appointment.Status.HONORE),
+            "Marqué honoré.",
+            "Marquer ce rendez-vous comme honoré ?",
         )
 
     @action(description="Absent", url_path="absent")
     def absent_one(self, request, object_id):
         return self._one(
-            request, object_id, lambda a: _set_final(a, Appointment.Status.ABSENT), "Marqué absent."
+            request,
+            object_id,
+            lambda a: _set_final(a, Appointment.Status.ABSENT),
+            "Marqué absent.",
+            "Marquer le visiteur comme absent ?",
         )
 
     @action(description="Confirmer (rencontres demandées)")

@@ -1,0 +1,15 @@
+{% extends 'tableau/_page.html' %}
+
+{% block subtitle %}<p class="cs-dash__sub">{{ appointment.format.name }} avec {{ appointment.visitor.get_full_name|default:appointment.visitor.email }}</p>{% endblock %}
+
+{% block body %}
+  <section class="cs-card">
+    <form class="cs-form" method="post">
+      {% csrf_token %}
+      <div class="cs-btns">
+        <button class="cs-btn cs-btn--ember" type="submit">Oui, continuer</button>
+        <a class="cs-btn cs-btn--ghost" href="{% url 'admin:booking_appointment_change' appointment.pk %}">Retour à la fiche</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}
