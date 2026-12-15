@@ -48,11 +48,9 @@ Site sur http://localhost:3000, API sur http://localhost:8000/api/health, admin 
 - En dev, Postgres et Redis sont exposés sur les ports 5433 et 6380, car 5432 et 6379 sont déjà pris sur la machine de développement.
 - « Sans préférence d'affichage, le site s'ouvre en Nuit » : les navigateurs actuels annoncent toujours clair ou sombre, donc ce cas ne se présente presque jamais. Le script suit l'annonce du navigateur.
 - La CSP du site autorise `'unsafe-inline'` pour les scripts, parce que Next.js injecte des scripts en ligne. Passage à des nonces prévu au lot 6. Sous `/admin/`, la CSP autorise aussi `'unsafe-eval'`, exigé par Alpine.js dans Unfold.
-- La 2FA est installée mais pas encore obligatoire pour l'équipe. À rendre obligatoire au lot 4, avec les rôles.
 - Django 6.1 signale que les réglages `EMAIL_*` sont dépréciés au profit de `MAILERS` (suppression prévue en 2028). Migration à faire quand django-anymail prendra `MAILERS` en charge.
-- Les e-mails d'allauth portent le préfixe « [localhost:8000] » : le nom du site et les gabarits d'e-mail seront réglés au lot 3.
+- Les gabarits d'e-mail d'allauth (texte et mise en forme) seront repris au lot 3.
 - Le workflow de déploiement ne gère pas encore le retour automatique à la version précédente ni la pré-production `preprod.` : à ajouter lors du premier déploiement réel.
-- Lighthouse en CI, prévu par l'architecture, n'est pas mis en place : il aura un sens quand les vraies sections existeront (lot 2).
 - `PROMPT.md`, fichier local non versionné, est ajouté au `.gitignore`.
 
 ### Ce qui reste à fournir
@@ -68,4 +66,14 @@ Toutes ces variables sont vides dans `.env.example` avec la mention `# À fourni
 
 ### Prochaine étape
 
-Validation du lot 1 par Dev, puis fusion dans `main`. Le lot 2 (site vitrine) n'est pas commencé.
+Validation du lot 1 par Dev, puis fusion dans `main` (PR #1).
+
+## 15 décembre 2026 (suite) : compléments du lot 1
+
+Trois points de la liste ci-dessus réglés sur la même branche, à la demande de Dev :
+
+- **2FA obligatoire pour l'équipe.** `accounts/middleware.py` renvoie tout membre de l'équipe sans authentificateur TOTP vers `/comptes/2fa/totp/activate/` avant `/admin/`. Avec la 2FA active, la connexion par mot de passe s'arrête à l'étape du code TOTP (testé avec un vrai code). La règle peut être coupée en local (`STAFF_MFA_REQUIRED=false`), jamais en production. Pour le compte de dev créé par `make superuser`, il faut donc activer le TOTP avec une application d'authentification à la première connexion.
+- **Lighthouse en CI** (`lighthouserc.json`, job « Lighthouse (mobile) »). Mesure mobile par défaut de Lighthouse (connexion 4G lente simulée), 3 passages. Bloquants : LCP > 2,5 s, CLS > 0,1, JavaScript > 170 Ko compressés, accessibilité < 95. Simples avertissements : performance, bonnes pratiques et SEO sous 90. Mesure locale sur la page provisoire : performance 100, accessibilité 100, bonnes pratiques 96, SEO 100, LCP 0,76 s, CLS 0, JavaScript 141 Ko.
+- **Objet des e-mails** préfixé par « [CyrSoftLab] » au lieu du nom d'hôte.
+
+Restent pour plus tard : nonces CSP (lot 6), `MAILERS` (quand django-anymail le prendra en charge), retour automatique et pré-production (premier déploiement réel).
