@@ -174,6 +174,8 @@ Puis `http://localhost:3000/reserver`. Les e-mails arrivent dans Mailpit (`http:
 
 ### Choix et écarts à connaître
 
+Écarts validés par Dev le 15 décembre.
+
 - **Champ « Pour quand ? »** de la maquette : ajouté à la fin du texte du projet (« Pour quand : … »), sans colonne dédiée.
 - **Confirmation** : la phrase « Vous recevrez un rappel avant le rendez-vous » est retirée tant que les rappels n'existent pas (lot 5). Pour une rencontre, l'écran dit « Demande envoyée. ».
 - **« Recevoir le code par WhatsApp »** masqué (pas de compte Meta vérifié).
