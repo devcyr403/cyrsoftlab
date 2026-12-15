@@ -1,0 +1,6 @@
+{% for f in steps %}
+  <div class="cs-step">
+    <div class="cs-step__top"><span class="cs-strong">{{ f.label }}</span><span class="cs-annot">{{ f.n }}</span></div>
+    <div class="cs-bar" aria-hidden="true"><span style="width: {{ f.width }};"></span></div>
+  </div>
+{% endfor %}

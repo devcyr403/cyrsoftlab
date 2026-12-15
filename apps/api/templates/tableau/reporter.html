@@ -1,0 +1,17 @@
+{% extends 'tableau/_page.html' %}
+
+{% block subtitle %}<p class="cs-dash__sub">{{ appointment.format.name }} avec {{ appointment.visitor.get_full_name|default:appointment.visitor.email }} · actuellement {{ current }}</p>{% endblock %}
+
+{% block body %}
+  <section class="cs-card">
+    <form class="cs-form" method="post" novalidate>
+      {% csrf_token %}
+      {% for field in form %}{% include "tableau/_field.html" %}{% endfor %}
+      <p class="cs-muted">Le visiteur reçoit un e-mail avec le nouvel horaire et l'invitation mise à jour.</p>
+      <div class="cs-btns">
+        <button class="cs-btn cs-btn--ember" type="submit">Déplacer le rendez-vous</button>
+        <a class="cs-btn cs-btn--ghost" href="{% url 'admin:booking_appointment_change' appointment.pk %}">Retour</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends 'tableau/_page.html' %}
+
+{% block subtitle %}<p class="cs-dash__sub">{{ period }} · {{ zone }}</p>{% endblock %}
+
+{% block actions %}
+  <a class="cs-btn cs-btn--ghost" href="?semaine={{ previous }}{% if host %}&amp;membre={{ host }}{% endif %}">Semaine précédente</a>
+  <a class="cs-btn cs-btn--ghost" href="?{% if host %}membre={{ host }}{% endif %}">Aujourd'hui</a>
+  <a class="cs-btn cs-btn--ghost" href="?semaine={{ next }}{% if host %}&amp;membre={{ host }}{% endif %}">Semaine suivante</a>
+  {% if perms.booking.add_appointment %}<a class="cs-btn cs-btn--ember" href="{% url 'admin:booking_appointment_nouveau' %}">Nouveau rendez-vous</a>{% endif %}
+{% endblock %}
+
+{% block body %}
+  {% if hosts %}
+    <form class="cs-form" method="get" style="max-width: 320px;">
+      <input type="hidden" name="semaine" value="{{ request.GET.semaine|default:'' }}">
+      <label for="membre">Membre de l'équipe
+        <select id="membre" name="membre">
+          <option value="">Toute l'équipe</option>
+          {% for h in hosts %}<option value="{{ h.pk }}"{% if host == h.pk|stringformat:'s' %} selected{% endif %}>{{ h.get_full_name|default:h.email }}</option>{% endfor %}
+        </select>
+      </label>
+      <div class="cs-btns"><button class="cs-btn cs-btn--glass" type="submit">Filtrer</button></div>
+    </form>
+  {% endif %}
+  <section class="cs-card" aria-label="Rendez-vous de la semaine">
+    {% include "tableau/_week.html" with days=days %}
+  </section>
+  <p class="cs-muted">Les rendez-vous annulés restent visibles, barrés. Cliquez sur un rendez-vous pour le confirmer, le reporter ou l'annuler.</p>
+{% endblock %}

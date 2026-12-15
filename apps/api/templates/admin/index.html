@@ -1,0 +1,94 @@
+{% extends 'admin/base.html' %}
+{% comment %}Vue d'ensemble du tableau de bord (maquettes/project/Admin.dc.html). Données : tableau/dashboard.py.{% endcomment %}
+
+{% block title %}Vue d'ensemble | {{ site_title }}{% endblock %}
+
+{% block branding %}
+    {% include "unfold/helpers/site_branding.html" %}
+{% endblock %}
+
+{% block content %}
+{% with d=dash %}
+<div class="cs-dash">
+  <div class="cs-dash__head">
+    <div>
+      <h1 class="cs-dash__title">Bonjour, {{ request.user.first_name|default:"l'équipe" }}</h1>
+      <p class="cs-dash__sub">{{ d.today_label }} · {{ d.today_count }} rendez-vous aujourd'hui · {{ d.to_call }} prospect{{ d.to_call|pluralize }} à rappeler</p>
+    </div>
+    <div class="cs-dash__actions">
+      {% if d.demo %}<span class="cs-tag">[Données de démo]</span>{% endif %}
+      {% if perms.booking.add_appointment %}<a class="cs-btn cs-btn--glass" href="{% url 'admin:booking_appointment_nouveau' %}">Nouveau rendez-vous</a>{% endif %}
+      {% if perms.booking.view_availabilityrule %}<a class="cs-btn cs-btn--ember" href="{% url 'admin:booking_availabilityrule_changelist' %}">Ouvrir des créneaux</a>{% endif %}
+    </div>
+  </div>
+
+  <section class="cs-dash__kpis" aria-label="Indicateurs">
+    {% for k in d.kpis %}
+      <div class="cs-card cs-kpi">
+        <span class="cs-annot">{{ k.label }}</span>
+        <span class="cs-kpi__value">{{ k.value }}</span>
+        <span class="cs-kpi__trend">{{ k.trend }}</span>
+      </div>
+    {% endfor %}
+  </section>
+
+  <div class="cs-dash__row">
+    <section class="cs-card" style="flex: 3 1 520px;" aria-labelledby="semaine">
+      <div class="cs-card__head">
+        <h2 id="semaine">{{ d.week_title }}</h2>
+        <span class="cs-annot">{{ d.zone }}</span>
+      </div>
+      {% include "tableau/_week.html" with days=d.week %}
+      <a class="cs-btn cs-btn--ghost" href="{% url 'admin:booking_appointment_semaine' %}">Calendrier complet</a>
+    </section>
+
+    <section class="cs-card" style="flex: 2 1 340px;" aria-labelledby="a-traiter">
+      <h2 id="a-traiter">À traiter</h2>
+      {% for t in d.todo %}
+        {% include "tableau/_todo.html" with lead=t.lead who=t.who when=t.when %}
+      {% empty %}
+        <p class="cs-muted">Rien à traiter pour l'instant.</p>
+      {% endfor %}
+    </section>
+  </div>
+
+  <section class="cs-card" aria-labelledby="prospects">
+    <div class="cs-card__head">
+      <h2 id="prospects">Prospects récents</h2>
+      <a class="cs-btn cs-btn--ghost" href="{% url 'admin:leads_lead_changelist' %}">Tout voir</a>
+    </div>
+    <div class="cs-table-wrap">
+      <table class="cs-table">
+        <thead><tr><th scope="col" style="width:18%">Contact</th><th scope="col" style="width:16%">Secteur</th><th scope="col" style="width:26%">Besoin</th><th scope="col" style="width:12%">Source</th><th scope="col" style="width:12%">Statut</th><th scope="col" style="width:16%">Prochaine action</th></tr></thead>
+        <tbody>
+          {% for r in d.recent %}
+            <tr>
+              <th scope="row"><a class="cs-strong" href="{% url 'admin:leads_lead_change' r.lead.pk %}">{{ r.lead.user.get_full_name|default:r.lead.user.email }}</a></th>
+              <td>{{ r.sector }}</td>
+              <td>{{ r.lead.need|default:"–"|truncatechars:90 }}</td>
+              <td>{{ r.lead.get_source_display }}</td>
+              <td><span class="cs-chip cs-chip--{{ r.lead.status }}">{{ r.lead.get_status_display }}</span></td>
+              <td>{{ r.next }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6" class="cs-muted">Aucun prospect pour l'instant.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="cs-dash__row">
+    <section class="cs-card" style="flex: 1 1 360px;" aria-labelledby="parcours">
+      <div class="cs-card__head"><h2 id="parcours">Parcours de conversion</h2><span class="cs-annot">7 derniers jours</span></div>
+      {% include "tableau/_funnel.html" with steps=d.funnel %}
+      <a class="cs-btn cs-btn--ghost" href="{% url 'admin:analytics_event_changelist' %}">Statistiques détaillées</a>
+    </section>
+    <section class="cs-card" style="flex: 1 1 360px;" aria-labelledby="services">
+      <div class="cs-card__head"><h2 id="services">Services les plus consultés</h2><span class="cs-annot">7 derniers jours</span></div>
+      {% include "tableau/_services.html" with rows=d.services %}
+    </section>
+  </div>
+</div>
+{% endwith %}
+{% endblock %}

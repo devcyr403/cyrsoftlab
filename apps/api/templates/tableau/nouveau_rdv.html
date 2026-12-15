@@ -1,0 +1,33 @@
+{% extends 'tableau/_page.html' %}
+
+{% block subtitle %}<p class="cs-dash__sub">Mêmes créneaux et même e-mail de confirmation que sur le site.</p>{% endblock %}
+
+{% block body %}
+  {% if not fmt %}
+    <section aria-labelledby="choix-format">
+      <h2 id="choix-format" class="cs-strong">Choisir le format</h2>
+      <div class="cs-formats">
+        {% for f in formats %}
+          <a class="cs-card" href="?format={{ f.code }}">
+            <span class="cs-strong">{{ f.name }}</span>
+            <span class="cs-annot">{{ f.duration_minutes }} min{% if f.requires_confirmation %} · à confirmer{% endif %}</span>
+          </a>
+        {% empty %}
+          <p class="cs-muted">Aucun format actif. Un administrateur doit en activer un dans les réglages.</p>
+        {% endfor %}
+      </div>
+    </section>
+  {% else %}
+    <section class="cs-card">
+      <form class="cs-form" method="post" novalidate>
+        {% csrf_token %}
+        {% for e in form.non_field_errors %}<p class="cs-error" role="alert">{{ e }}</p>{% endfor %}
+        {% for field in form %}{% include "tableau/_field.html" %}{% endfor %}
+        <div class="cs-btns">
+          <button class="cs-btn cs-btn--ember" type="submit">Réserver et envoyer la confirmation</button>
+          <a class="cs-btn cs-btn--ghost" href="?">Changer de format</a>
+        </div>
+      </form>
+    </section>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends 'tableau/_page.html' %}
+
+{% block subtitle %}<p class="cs-dash__sub">{{ s.label }} · comptage par visite, sans cookie ni adresse IP</p>{% endblock %}
+
+{% block actions %}
+  <nav aria-label="Période" class="cs-btns">
+    {% for n, label in s.periodes.items %}
+      <a class="cs-btn {% if n == s.days %}cs-btn--ember{% else %}cs-btn--ghost{% endif %}" href="?periode={{ n }}"{% if n == s.days %} aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </nav>
+{% endblock %}
+
+{% block body %}
+  <div class="cs-dash__row">
+    <section class="cs-card" style="flex: 1 1 360px;" aria-labelledby="parcours">
+      <div class="cs-card__head"><h2 id="parcours">Parcours de conversion</h2><span class="cs-annot">Visite → rendez-vous : {{ s.conversion }}</span></div>
+      {% include "tableau/_funnel.html" with steps=s.funnel %}
+    </section>
+    <section class="cs-card" style="flex: 1 1 360px;" aria-labelledby="services">
+      <h2 id="services">Solutions consultées</h2>
+      {% include "tableau/_services.html" with rows=s.services %}
+    </section>
+  </div>
+  <div class="cs-dash__row">
+    <section class="cs-card" style="flex: 1 1 360px;" aria-labelledby="pages">
+      <h2 id="pages">Pages d'arrivée</h2>
+      {% for p in s.pages %}
+        <div class="cs-line"><span class="cs-strong">{{ p.label }}</span><span class="cs-annot">{{ p.n }}</span></div>
+      {% empty %}
+        <p class="cs-muted">Aucune visite mesurée sur la période.</p>
+      {% endfor %}
+    </section>
+    <section class="cs-card" style="flex: 1 1 360px;" aria-labelledby="formats">
+      <h2 id="formats">Rendez-vous pris, par format</h2>
+      {% for f in s.formats %}
+        <div class="cs-line"><span class="cs-strong">{{ f.label }}</span><span class="cs-annot">{{ f.n }}</span></div>
+      {% empty %}
+        <p class="cs-muted">Aucun rendez-vous pris sur la période.</p>
+      {% endfor %}
+    </section>
+  </div>
+{% endblock %}

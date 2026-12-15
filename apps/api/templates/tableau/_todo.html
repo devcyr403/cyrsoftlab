@@ -1,0 +1,15 @@
+<div class="cs-todo">
+  <div class="cs-todo__top">
+    <a class="cs-todo__who" href="{% url 'admin:leads_lead_change' lead.pk %}">{{ who }}</a>
+    <span class="cs-annot">{{ when }}</span>
+  </div>
+  {% if lead.next_action %}<p class="cs-todo__text">À faire : {{ lead.next_action }}</p>{% endif %}
+  <p class="cs-todo__text">Besoin : {{ lead.need|default:"non précisé"|truncatechars:160 }}</p>
+  <div class="cs-btns">
+    <a class="cs-btn cs-btn--glass" href="{% url 'admin:leads_lead_contact' lead.pk 'email' %}">E-mail<span class="sr-only"> à {{ who }}</span></a>
+    {% if lead.user.phone %}
+      <a class="cs-btn cs-btn--glass" href="{% url 'admin:leads_lead_contact' lead.pk 'whatsapp' %}">WhatsApp<span class="sr-only"> à {{ who }}</span></a>
+      <a class="cs-btn cs-btn--glass" href="{% url 'admin:leads_lead_contact' lead.pk 'appel' %}">Appeler<span class="sr-only"> {{ who }}</span></a>
+    {% endif %}
+  </div>
+</div>
