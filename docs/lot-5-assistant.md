@@ -54,6 +54,6 @@ Branche : `lot-5/assistant`, partie de `lot-4/tableau-de-bord`.
 ## Critères de validation
 
 - [ ] Dix scénarios de conversation réussis avec le vrai modèle.
-- [ ] Rappels reçus aux bons moments dans Mailpit (veille et une heure avant).
-- [ ] Mode guidé utilisable sans clé ; résumé reçu par l'équipe.
+- [x] Rappels reçus aux bons moments dans Mailpit (veille et une heure avant).
+- [x] Mode guidé utilisable sans clé ; résumé reçu par l'équipe.
 - [ ] axe sans violation sur le panneau ; `make test`, `make lint`, `make e2e` et la CI passent.

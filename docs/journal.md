@@ -244,3 +244,60 @@ Puis `http://localhost:8000/admin/` avec un compte de l'équipe (mot de passe et
 ### Prochaine étape
 
 Validation du lot 4 par Dev. La branche sera rebasée après la fusion des lots précédents.
+
+## 15 décembre 2026 (nuit) : lot 5, assistant et rappels
+
+Branche `lot-5/assistant`, partie de `lot-4/tableau-de-bord`. Spécification : `docs/lot-5-assistant.md`. Rien n'est fusionné dans `main`.
+
+### Ce qui est fait
+
+- **Panneau de l'assistant** sur toutes les pages du site : bouton « Assistant » en bas à droite (au-dessus de la barre mobile de l'accueil), panneau d'après la maquette, plein écran sur mobile. Son code n'est chargé qu'à la première ouverture. Le bouton « Parler à l'assistant » de la conclusion l'ouvre aussi. Première phrase : « Je suis un assistant automatique. Vous pouvez demander l'équipe à tout moment. » ; le bouton « Parler à l'équipe » reste dans l'en-tête. Point « En ligne » seulement quand le modèle répond. Échap referme le panneau et rend le focus au bouton ; le fil est une zone `role="log"` lue par les lecteurs d'écran.
+- **Conversation anonyme** : jeton aléatoire gardé dans l'onglet (`sessionStorage`), sans cookie ; la conversation reprend après un rechargement. API : `/api/assistant/statut`, `/api/assistant/conversations` (ouverture, 10 par heure et par adresse), `/conversations/{jeton}` (reprise) et `/conversations/{jeton}/messages` (30 messages de 500 caractères au plus).
+- **Mode IA** : Claude Opus 5.5 par le SDK `anthropic` (2.21), effort `low` (`LLM_EFFORT`). La boucle d'outils tourne dans Django : présenter une solution, lire les créneaux libres, proposer la réservation, passer la main à l'équipe, enregistrer le prospect, proposer des choix. L'enregistrement du prospect est refusé si l'adresse n'apparaît pas dans un message du visiteur. Consignes, fiches de connaissances et outils forment un préfixe mis en cache. Un refus du modèle ou plus de cinq allers-retours d'outils retirent le tour de l'historique et proposent l'équipe.
+- **Repli serveur en cas de refus** activé (`fallbacks="default"`, en-tête `server-side-fallback-2026-07-01`) : si le modèle refuse pour une raison de sécurité, Anthropic rejoue la demande sur un autre modèle. Il peut être retiré dans `assistant/llm.py` si Dev le préfère.
+- **Mode guidé** sans clé, au-delà du plafond ou en cas de panne : les choix de la maquette (métier, WhatsApp, solution proposée, créneau ou équipe), sans texte libre. Une panne en cours de conversation bascule en mode guidé avec un message d'explication.
+- **Coût et plafond** : jetons et dollars enregistrés à chaque appel (table Usage, gardée après la purge des conversations). Prix relevés le 3 novembre 2026, à vérifier sur la page des tarifs d'Anthropic avant de fixer `LLM_BUDGET_MENSUEL`. Plafond atteint : mode guidé et un seul e-mail d'alerte à l'équipe par mois.
+- **Résumé pour l'équipe** (une fois par conversation) : à la demande d'un humain, à l'enregistrement du prospect, ou après 30 minutes sans message si le visiteur a échangé au moins deux messages. Il est ajouté en note sur la fiche prospect et envoyé à `TEAM_ALERT_EMAIL`, sinon aux membres actifs de l'équipe. En mode guidé, le résumé est construit à partir des choix.
+- **Prospect repris à la réservation** : si le visiteur a un prospect ouvert par l'assistant sans rendez-vous, la réservation s'y rattache (statut RDV fixé, projet ajouté au besoin) au lieu d'en créer un second. La purge des comptes non vérifiés épargne désormais les comptes qui ont un prospect.
+- **Admin** : rubrique Conversations (fil, résumé, coût, prospect) pour l'administrateur et le commercial ; Réglages « Connaissances de l'assistant » (six fiches reprises des textes du site, aucun prix ni délai) et « Dépense de l'assistant » pour l'administrateur ; étape « Assistant ouvert » dans le parcours de conversion. Conversations supprimées après 12 mois.
+- **Rappels** par e-mail : la veille (24 h) et une heure avant, délais réglables dans les règles de réservation (0 désactive). Tâche Celery Beat toutes les 5 minutes. Un rappel par délai et par version du rendez-vous : un report en relance un. Pas de rappel veille pour un rendez-vous pris moins de 24 h avant, ni pour une rencontre pas encore confirmée ; quand les deux rappels sont dus ensemble, seul le plus proche part. La phrase « Vous recevrez un rappel avant le rendez-vous » revient sur l'écran de confirmation.
+- **Commande** `python manage.py scenarios_assistant [--seul N]` : dix conversations types jouées contre le vrai modèle (prix, délai, humain, créneaux, prospect avec et sans e-mail, détournement, hors sujet, « êtes-vous un robot »), avec un contrôle simple de chaque réponse et le coût total. Rien n'est gardé en base. Pas encore lancée : voir plus bas.
+- **Tests** : 31 nouveaux tests pytest (155 en tout) avec un client du modèle simulé : boucle d'outils, historique rejoué, refus, limite d'allers-retours, panne, plafond et alerte, garde sur l'e-mail du prospect, résumé, mode guidé complet par l'API, limites, purge, rappels à heure fixe, reprise du prospect, rôles. Playwright : parcours guidé, axe, reprise, Échap et focus, en Jour et Nuit, ordinateur et mobile ; bouton de la conclusion.
+
+### Comment lancer
+
+```
+make dev
+docker compose -f infra/docker-compose.dev.yml build api worker beat   # nouvelle dépendance anthropic
+```
+
+Sans `LLM_API_KEY`, l'assistant tourne en mode guidé. Pour le mode IA en local, renseigner `LLM_API_KEY` dans `.env` puis relancer `api` et `worker`. Scénarios contre le vrai modèle : `docker compose -f infra/docker-compose.dev.yml exec api python manage.py scenarios_assistant`.
+
+### Vérifications faites le 15 décembre
+
+| Contrôle | Résultat |
+| --- | --- |
+| pytest, ruff | 155 tests passent ; lint propre ; aucune migration manquante. |
+| Lint, typecheck, build du site | Passent. |
+| Playwright | 65 tests passent, 1 ignoré (clavier, ordinateur seulement). |
+| axe (WCAG 2.2 AA), Jour et Nuit | Aucune violation sur le panneau ouvert avec une recommandation affichée, ni sur les pages du site avec le bouton d'ouverture. |
+| Rappels dans Mailpit | Pile de dev, heure simulée : rappel « une heure avant » reçu, pas de doublon au passage suivant, pas de rappel veille pour un rendez-vous pris le jour même ; rappel veille reçu pour un rendez-vous pris trois jours avant. |
+| Mode guidé à la main | Parcours complet dans le navigateur, résumé reçu dans Mailpit, conversation lue dans l'admin en commercial. |
+| Scénarios avec le vrai modèle | Non lancés : ils demandent une clé et coûtent des jetons. |
+
+### Choix et écarts à connaître
+
+- Un test du lot 3 (report puis annulation par lien signé) échouait le soir après 21 h : le créneau de report choisi tombait trop près pour permettre l'annulation. Le test prend désormais le créneau le plus lointain.
+- Le rappel veille est décidé à partir de la date de création du rendez-vous. Un rendez-vous reporté à moins de 24 h reçoit donc aussi le rappel veille, juste après l'e-mail de report.
+- En mode IA, les choix proposés par l'assistant partent comme un message écrit du visiteur ; en mode guidé, il n'y a pas de champ de saisie.
+- La limite de 10 conversations par heure vaut par adresse IP : plusieurs personnes derrière la même connexion la partagent.
+
+### Ce qui reste à fournir
+
+- `LLM_API_KEY` (clé de l'API Anthropic) et `LLM_BUDGET_MENSUEL` (en dollars).
+- `CONTACT_WHATSAPP` pour le bouton WhatsApp de la carte « équipe » de l'assistant.
+- L'accord de Dev pour lancer les dix scénarios contre le vrai modèle (premier critère du lot).
+
+### Prochaine étape
+
+Clé et plafond fournis, puis scénarios lancés et relus avec Dev. Validation du lot 5 ensuite.
