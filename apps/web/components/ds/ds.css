@@ -280,3 +280,10 @@
   .cs-btn, .cs-btn__arrow, .cs-theme__opt, .cs-tool, .cs-tool__orb, .cs-chip { transition-duration: 1ms !important; }
   .cs-btn:hover .cs-btn__arrow, .cs-btn:active, .cs-tool:hover, .cs-tool__orb { transform: none !important; }
 }
+
+/* Lien d'évitement : visible seulement au clavier. */
+.cs-skip {
+  position: fixed; left: var(--space-4); top: var(--space-4); z-index: 100; padding: 10px 18px; border-radius: var(--radius-pill);
+  background: var(--pill); color: var(--on-pill); font: 600 15px var(--font-sans); transform: translateY(-200%);
+}
+.cs-skip:focus-visible { transform: none; outline: 2px solid var(--focus); outline-offset: 2px; }

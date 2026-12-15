@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
+import { SITE } from "@/lib/site";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
@@ -14,8 +15,12 @@ const sans = Geist({ variable: "--cs-font-sans", subsets: ["latin"], display: "s
 const mono = Geist_Mono({ variable: "--cs-font-mono", subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
-  title: "CyrSoftLab — Vous avez l'idée. Nous la forgeons.",
-  description: "CyrSoftLab conçoit des applications, boutiques en ligne, paiements et automatisations pour les entreprises.",
+  metadataBase: new URL(SITE.url),
+  title: { default: "CyrSoftLab · Vous avez l'idée. Nous la forgeons.", template: "%s · CyrSoftLab" },
+  description: SITE.description,
+  applicationName: SITE.name,
+  alternates: { canonical: "/" },
+  openGraph: { type: "website", locale: "fr_FR", siteName: SITE.name, url: "/" },
 };
 
 export const viewport: Viewport = {
@@ -34,7 +39,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body>{children}</body>
+      <body>
+        <a href="#contenu" className="cs-skip">
+          Aller au contenu
+        </a>
+        {children}
+      </body>
     </html>
   );
 }

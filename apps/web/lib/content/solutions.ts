@@ -8,6 +8,8 @@ export interface Solution {
   benefit: string;
   /** Métier correspondant dans l'établi, quand il existe : ses outils sont repris sur la page. */
   etabli?: SectorId;
+  /** Outils propres à la solution, quand elle n'a pas de métier dans l'établi. */
+  tools?: { title: string; benefit: string }[];
 }
 
 export const SOLUTIONS: Solution[] = [
@@ -37,6 +39,11 @@ export const SOLUTIONS: Solution[] = [
     sector: "Services",
     title: "Rendez-vous sans appels",
     benefit: "Vos clients choisissent un créneau en ligne et reçoivent un rappel automatique la veille.",
+    tools: [
+      { title: "Prise de rendez-vous en ligne", benefit: "Vos clients voient vos créneaux libres et réservent eux-mêmes, à toute heure." },
+      { title: "Rappels automatiques", benefit: "Un rappel part la veille par e-mail ou WhatsApp, pour limiter les rendez-vous oubliés." },
+      { title: "Agenda de l’équipe", benefit: "Chaque rendez-vous arrive dans le bon agenda, avec les informations du client." },
+    ],
   },
 ];
 
