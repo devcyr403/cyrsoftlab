@@ -58,7 +58,10 @@ test("réservation commencée à la demande du code", async ({ page }) => {
     route.fulfill({ status: 401, contentType: "application/json", body: JSON.stringify({ status: 401, data: { flows: [] } }) }),
   );
   await page.goto("/reserver");
-  await page.getByLabel(/adresse e-mail/i).fill("visiteur@exemple.tg");
-  await page.getByRole("button", { name: /recevoir mon code/i }).click();
-  await expect.poll(() => sent.some((e) => e.name === "reservation_debut")).toBe(true);
+  // Sur un mobile lent, le clic peut précéder l'hydratation de React : on recommence alors la saisie.
+  await expect(async () => {
+    await page.getByLabel(/adresse e-mail/i).fill("visiteur@exemple.tg");
+    await page.getByRole("button", { name: /recevoir mon code/i }).click();
+    await expect.poll(() => sent.some((e) => e.name === "reservation_debut"), { timeout: 2000 }).toBe(true);
+  }).toPass({ timeout: 15000 });
 });
