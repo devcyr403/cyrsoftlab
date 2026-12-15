@@ -3,6 +3,7 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { Button, Field, OtpInput } from "@/components/ds";
 import { confirmCode, requestCode } from "@/lib/api";
+import { track } from "@/lib/track";
 
 /** Durée de validité du code (ACCOUNT_LOGIN_BY_CODE_TIMEOUT côté API). */
 const CODE_MINUTES = 10;
@@ -57,6 +58,7 @@ export function CodeLogin({
     setError("");
     try {
       await requestCode(value);
+      track("reservation_debut");
       setStage("code");
       setCode("");
       setInfo(stage === "code" ? "Nouveau code envoyé." : "");
