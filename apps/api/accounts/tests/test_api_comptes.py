@@ -69,3 +69,16 @@ def test_connexion_par_code_de_bout_en_bout():
     from allauth.account.models import EmailAddress
 
     assert EmailAddress.objects.get(email="ama@exemple.tg").verified
+
+
+@pytest.mark.django_db
+def test_compte_connecte(client):
+    assert client.get("/api/comptes/moi").status_code == 401
+    user = User.objects.create_user(email="ama@exemple.tg", first_name="Ama", company="[DÉMO] Chez Ama")
+    client.force_login(user)
+    assert client.get("/api/comptes/moi").json() == {
+        "email": "ama@exemple.tg",
+        "first_name": "Ama",
+        "company": "[DÉMO] Chez Ama",
+        "phone": "",
+    }

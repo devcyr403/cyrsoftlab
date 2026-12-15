@@ -69,6 +69,10 @@ def test_parcours_complet(connecte, hote, visiteur):
     visiteur.refresh_from_db()
     assert visiteur.company == "[DÉMO] Chez Ama"
 
+    ics = connecte.get(f"{BASE}/rendez-vous/{rdv['id']}/ics")
+    assert ics.status_code == 200 and ics["Content-Type"].startswith("text/calendar")
+    assert b"METHOD:REQUEST" in ics.content
+
     mine = connecte.get(f"{BASE}/rendez-vous").json()
     assert [m["id"] for m in mine] == [rdv["id"]]
 

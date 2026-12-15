@@ -3,7 +3,7 @@
 from datetime import date, datetime, timedelta
 from uuid import UUID
 
-from django.http import HttpRequest
+from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from ninja import Field, Router, Schema
@@ -172,6 +172,11 @@ def _mine(request: HttpRequest, id: UUID) -> Appointment:
     return get_object_or_404(Appointment.objects.select_related("format"), public_id=id, visitor=request.user)
 
 
+@router.get("/rendez-vous/{id}/ics", auth=django_auth, summary="Invitation à ajouter à son agenda")
+def my_ics(request: HttpRequest, id: UUID):
+    return _ics_response(_mine(request, id))
+
+
 @router.post(
     "/rendez-vous/{id}/reporter", auth=django_auth, response={200: AppointmentOut, 403: Error, 409: Error}
 )
@@ -208,6 +213,11 @@ def token_slots(request: HttpRequest, token: str, du: date | None = None, jours:
     return [SlotOut(start=s.start, end=s.end) for s in found]
 
 
+@router.get("/lien/{token}/ics", summary="Invitation à ajouter à son agenda")
+def token_ics(request: HttpRequest, token: str):
+    return _ics_response(_by_token(token))
+
+
 @router.post("/lien/{token}/reporter", response={200: AppointmentOut, 403: Error, 409: Error})
 def token_reschedule(request: HttpRequest, token: str, data: RescheduleIn):
     return _reschedule(_by_token(token), data.start)
@@ -232,3 +242,11 @@ def _cancel(a: Appointment, reason: str):
         return 200, _out(services.cancel(a, reason=reason))
     except services.ChangeNotAllowed:
         return 403, {"detail": TOO_LATE}
+
+
+def _ics_response(a: Appointment) -> HttpResponse:
+    from notifications.emails import ics
+
+    response = HttpResponse(ics(a, cancel=not a.is_active), content_type="text/calendar; charset=utf-8")
+    response["Content-Disposition"] = 'attachment; filename="rendez-vous-cyrsoftlab.ics"'
+    return response

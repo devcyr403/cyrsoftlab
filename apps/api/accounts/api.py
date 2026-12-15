@@ -15,6 +15,7 @@ from django.http import HttpRequest
 from django.views.decorators.csrf import ensure_csrf_cookie
 from ninja import Router, Schema
 from ninja.decorators import decorate_view
+from ninja.security import django_auth
 
 router = Router(tags=["Comptes"])
 User = get_user_model()
@@ -56,3 +57,15 @@ def prepare(request: HttpRequest, data: PrepareIn):
     if not EmailAddress.objects.filter(user=user, email__iexact=email).exists():
         EmailAddress.objects.create(user=user, email=email, primary=True, verified=False)
     return 204, None
+
+
+class MeOut(Schema):
+    email: str
+    first_name: str
+    company: str
+    phone: str
+
+
+@router.get("/moi", auth=django_auth, response=MeOut, summary="Compte connecté")
+def me(request: HttpRequest):
+    return request.user
