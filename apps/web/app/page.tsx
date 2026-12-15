@@ -9,7 +9,7 @@ export default function HomePage() {
     <div className="cs-stage flex min-h-dvh flex-col">
       <SiteHeader />
       <main id="top" className="flex flex-1 flex-col justify-center gap-12 px-8 pb-24 pt-12 lg:px-16">
-        <div className="flex max-w-[16ch] flex-col gap-6 sm:max-w-none">
+        <div className="flex flex-col gap-6">
           <Tag kind="step">Page provisoire — fondations</Tag>
           <h1 className="display-xl max-w-[12ch] text-ink">Vous avez l&apos;idée. Nous la forgeons.</h1>
           <p className="lead max-w-[56ch] text-ink-muted">

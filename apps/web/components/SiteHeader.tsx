@@ -31,7 +31,8 @@ export function SiteHeader() {
       </nav>
       <div className="flex items-center gap-3">
         <ThemeToggle />
-        <Button href="/#reserver" size="sm" arrow>
+        {/* Sur mobile, l'action principale reste dans la page : l'en-tête garde le nom et le mode. */}
+        <Button href="/#reserver" size="sm" arrow className="max-sm:hidden">
           Réserver un échange
         </Button>
       </div>
