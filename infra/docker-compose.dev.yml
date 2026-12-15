@@ -1,0 +1,136 @@
+# Pile de développement : `make dev` depuis la racine du dépôt.
+# Site : http://localhost:3000 · API : http://localhost:8000/api/health · Admin : http://localhost:8000/admin/
+# Mailpit (e-mails de dev) : http://localhost:8025
+name: cyrsoftlab-dev
+
+x-api-env: &api-env
+  DJANGO_SETTINGS_MODULE: config.settings.dev
+  DJANGO_SECRET_KEY: dev-uniquement-cle-non-secrete
+  DJANGO_DEBUG: "true"
+  DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,api
+  DJANGO_CSRF_TRUSTED_ORIGINS: http://localhost:8000,http://localhost:3000
+  DATABASE_URL: postgres://cyrsoftlab:cyrsoftlab@postgres:5432/cyrsoftlab
+  REDIS_URL: redis://redis:6379/0
+  SMTP_HOST: mailpit
+  SMTP_PORT: "1025"
+  SMTP_USE_SSL: "false"
+  SMTP_USE_TLS: "false"
+  DEFAULT_FROM_EMAIL: CyrSoftLab <ne-pas-repondre@localhost>
+  DESIGN_TOKENS_PATH: /design/tokens.json
+
+x-api: &api
+  build:
+    context: ..
+    dockerfile: infra/docker/api.Dockerfile
+    target: dev
+  image: cyrsoftlab-api:dev
+  environment: *api-env
+  volumes:
+    - ../apps/api:/app
+    - ../design-system/project/tokens.json:/design/tokens.json:ro
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: cyrsoftlab
+      POSTGRES_USER: cyrsoftlab
+      POSTGRES_PASSWORD: cyrsoftlab
+    ports:
+      - "${POSTGRES_HOST_PORT:-5433}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cyrsoftlab -d cyrsoftlab"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:8-alpine
+    ports:
+      - "${REDIS_HOST_PORT:-6380}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  api:
+    <<: *api
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=4).status == 200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      start_period: 40s
+      retries: 10
+
+  worker:
+    <<: *api
+    command: celery -A config worker --loglevel=INFO
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A config inspect ping -d celery@$$HOSTNAME --timeout 5"]
+      interval: 30s
+      timeout: 15s
+      start_period: 30s
+      retries: 5
+
+  beat:
+    <<: *api
+    command: celery -A config beat --loglevel=INFO --schedule=/tmp/celerybeat-schedule --pidfile=/tmp/celerybeat.pid
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os,sys; sys.exit(0 if os.path.exists('/tmp/celerybeat.pid') else 1)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 5
+
+  web:
+    build:
+      context: ..
+      dockerfile: infra/docker/web.Dockerfile
+      target: dev
+    image: cyrsoftlab-web:dev
+    environment:
+      API_INTERNAL_URL: http://api:8000
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      NEXT_TELEMETRY_DISABLED: "1"
+    ports:
+      - "3000:3000"
+    volumes:
+      - ../:/app
+      # Dépendances et build propres au conteneur (binaires Linux), jamais ceux de l'hôte.
+      - /app/node_modules
+      - /app/apps/web/node_modules
+      - /app/packages/tokens/node_modules
+      - /app/apps/web/.next
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/"]
+      interval: 10s
+      timeout: 10s
+      start_period: 60s
+      retries: 10
+
+volumes:
+  postgres-data:

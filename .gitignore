@@ -1,0 +1,39 @@
+# Environnement et secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Node
+node_modules/
+.pnpm-store/
+.next/
+out/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+npm-debug.log*
+pnpm-debug.log*
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+staticfiles/
+media/
+celerybeat-schedule*
+
+# Outils et système
+.DS_Store
+.idea/
+.vscode/
+*.log
+
+# Fichiers locaux non versionnés
+PROMPT.md
+.lighthouseci/

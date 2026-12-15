@@ -1,0 +1,154 @@
+/*
+ * Composants du design system Forge repris de design-system/project/components/bundle.css.
+ * Aucune couleur, police ou rayon en dur : uniquement les variables générées depuis tokens.json.
+ */
+
+.cs-focusable:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Surfaces partagées */
+.cs-glass {
+  background: var(--gradient-glass), var(--glass);
+  -webkit-backdrop-filter: var(--blur-glass);
+  backdrop-filter: var(--blur-glass);
+  border: 1px solid var(--glass-line);
+}
+
+/* Foyer : composé des couleurs hearth-*, il suit le mode Jour ou Nuit. */
+.cs-stage {
+  background: radial-gradient(120% 90% at 72% 8%, var(--hearth-core) 0%, var(--hearth-mid) 38%, var(--hearth-edge) 68%, var(--bg) 100%);
+}
+
+/* ---------- Button ---------- */
+.cs-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.2;
+  font-weight: 600;
+  padding: var(--space-4) var(--space-6);
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    transform var(--duration-quick) var(--ease-settle),
+    box-shadow var(--duration-quick) var(--ease-settle),
+    background-color var(--duration-quick) var(--ease-settle);
+}
+.cs-btn:active { transform: scale(0.98); }
+.cs-btn[disabled] { cursor: not-allowed; opacity: 0.5; }
+.cs-btn--pill { background: var(--pill); color: var(--on-pill); }
+.cs-btn--pill:hover { box-shadow: var(--shadow-glow); }
+.cs-btn--ember { background: var(--ember); color: var(--on-ember); }
+.cs-btn--ember:hover { box-shadow: var(--shadow-glow); }
+.cs-btn--glass {
+  color: var(--ink);
+  background: var(--gradient-glass), var(--glass);
+  border-color: var(--glass-line);
+  -webkit-backdrop-filter: var(--blur-glass);
+  backdrop-filter: var(--blur-glass);
+}
+.cs-btn--glass:hover { border-color: var(--line-strong); }
+.cs-btn--ghost {
+  background: transparent;
+  color: var(--ink);
+  padding-left: 0;
+  padding-right: 0;
+  text-decoration: underline;
+  text-decoration-color: var(--ember);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+.cs-btn--sm { padding: var(--space-2) var(--space-4); font-size: 14px; }
+.cs-btn__arrow {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-right: calc(var(--space-2) * -1);
+  border-radius: var(--radius-pill);
+  background: var(--ember);
+  color: var(--on-ember);
+  font-size: 15px;
+  transition: transform var(--duration-quick) var(--ease-settle);
+}
+.cs-btn--ember .cs-btn__arrow { background: var(--on-ember); color: var(--ember); }
+.cs-btn:hover .cs-btn__arrow { transform: rotate(-35deg); }
+
+/* ---------- ThemeToggle ---------- */
+.cs-theme { display: inline-flex; padding: 4px; gap: 4px; border-radius: var(--radius-pill); }
+.cs-theme__opt {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 36px;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-base) var(--ease-settle),
+    color var(--duration-base) var(--ease-settle);
+}
+.cs-theme__opt svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; }
+/*
+ * L'option active se lit sur data-theme (posé avant le premier affichage) :
+ * aucun décalage visuel avant l'hydratation.
+ */
+[data-theme="nuit"] .cs-theme__opt[data-mode="nuit"],
+[data-theme="jour"] .cs-theme__opt[data-mode="jour"] { background: var(--pill); color: var(--on-pill); }
+[data-theme="nuit"] .cs-theme__opt[data-mode="nuit"] svg { stroke: var(--ember); }
+[data-theme="jour"] .cs-theme__opt[data-mode="jour"] svg { stroke: var(--amber); }
+
+/* ---------- Tag ---------- */
+.cs-tag {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.33;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 5px var(--space-3);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--glass-line);
+  color: var(--ink-muted);
+  background: var(--glass);
+}
+.cs-tag--demo { border: 1px dashed var(--ember-text); color: var(--ember-text); }
+.cs-tag--live { color: var(--live); }
+.cs-tag--live::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-pill);
+  background: var(--live);
+  box-shadow: 0 0 0 3px var(--live-wash);
+}
+.cs-tag--step { background: transparent; border-color: transparent; padding-left: 0; }
+.cs-tag--on-ember {
+  background: color-mix(in srgb, var(--on-ember) 14%, transparent);
+  border: 1px dashed var(--on-ember);
+  color: var(--on-ember);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-btn, .cs-btn__arrow, .cs-theme__opt { transition-duration: 1ms !important; }
+  .cs-btn:hover .cs-btn__arrow, .cs-btn:active { transform: none; }
+}

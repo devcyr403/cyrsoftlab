@@ -1,0 +1,52 @@
+[project]
+name = "cyrsoftlab-api"
+version = "0.1.0"
+description = "API et tableau de bord de CyrSoftLab (Django, Ninja, allauth, Unfold, Celery)"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "django>=6.1,<6.2",
+    "django-ninja>=1.8",
+    "django-allauth[mfa]>=65.23",
+    "django-unfold>=0.112",
+    "django-environ>=0.14",
+    "django-anymail>=15.3",
+    "celery[redis]>=5.7",
+    "django-redis>=7.0",
+    "redis>=8.2",
+    "psycopg[binary]>=3.3",
+    "gunicorn>=27.0",
+    "uvicorn[standard]>=0.57",
+    "uvicorn-worker>=0.4",
+    "whitenoise>=6.9",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-django>=4.14",
+    "ruff>=0.17",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 110
+target-version = "py313"
+extend-exclude = ["*/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "DJ", "S", "SIM", "RUF"]
+ignore = [
+    "RUF001", "RUF002", "RUF003",  # apostrophes et guillemets français dans les textes
+    "RUF012",  # attributs de classe Django (Meta, ModelAdmin) : listes idiomatiques
+]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101", "S106"]
+"config/settings/dev.py" = ["S105"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+python_files = ["test_*.py"]
+addopts = "-ra --strict-markers"

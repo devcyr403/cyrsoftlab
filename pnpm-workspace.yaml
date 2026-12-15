@@ -1,0 +1,9 @@
+packages:
+  - "apps/web"
+  - "packages/*"
+
+# Dépendances autorisées à lancer un script d'installation (binaires natifs).
+allowBuilds:
+  esbuild: true
+  sharp: true
+  unrs-resolver: true
