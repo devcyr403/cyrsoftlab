@@ -1,0 +1,25 @@
+{% extends "emails/base.html" %}
+{% block content %}
+{% with a=appointment %}
+<h1 style="margin:0 0 16px;font-size:26px;line-height:1.15;">
+{% if kind == "confirmation" %}C’est réservé.{% elif kind == "demande" %}Demande reçue.{% elif kind == "modification" %}Votre rendez-vous a changé.{% else %}Rendez-vous annulé.{% endif %}
+</h1>
+{% if kind == "demande" %}<p style="margin:0 0 16px;">Merci. Une rencontre dépend de nos disponibilités et du lieu : l’équipe vous confirme le rendez-vous très vite, par e-mail.</p>{% endif %}
+{% if kind == "annulation" %}<p style="margin:0 0 16px;">Le rendez-vous ci-dessous est annulé. Vous pouvez en réserver un autre quand vous voulez.</p>{% endif %}
+<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;margin:8px 0;border-collapse:collapse;">
+  <tr><td style="padding:8px 0;color:{{ c.ink_muted }};width:96px;">Format</td><td style="padding:8px 0;font-weight:600;">{{ a.format.name }}</td></tr>
+  <tr><td style="padding:8px 0;color:{{ c.ink_muted }};">Date</td><td style="padding:8px 0;font-weight:600;">{{ when.date }}</td></tr>
+  <tr><td style="padding:8px 0;color:{{ c.ink_muted }};">Heure</td><td style="padding:8px 0;font-weight:600;">{{ when.time }}</td></tr>
+  {% if a.meet_url and kind != "annulation" %}<tr><td style="padding:8px 0;color:{{ c.ink_muted }};">Visio</td><td style="padding:8px 0;"><a href="{{ a.meet_url }}" style="color:{{ c.ember_text }};">{{ a.meet_url }}</a></td></tr>{% endif %}
+</table>
+{% if kind != "annulation" %}
+{% if a.format.code == "visio" and not a.meet_url %}<p style="margin:8px 0;">Le lien de la visio vous sera envoyé par l’équipe avant le rendez-vous.</p>{% endif %}
+{% if a.format.code == "whatsapp" %}<p style="margin:8px 0;">Nous vous appelons sur WhatsApp au {{ a.phone }} à l’heure choisie.</p>{% endif %}
+{% if a.format.code == "telephone" %}<p style="margin:8px 0;">Nous vous appelons au {{ a.phone }} à l’heure choisie.</p>{% endif %}
+{% if kind != "demande" %}<p style="margin:8px 0;">L’invitation est jointe : ouvrez-la pour ajouter le rendez-vous à votre agenda.</p>{% endif %}
+{% include "emails/_button.html" with href=manage_url label="Modifier ou annuler" %}
+{% else %}
+{% include "emails/_button.html" with href=site_url|add:"/reserver" label="Réserver un autre échange" %}
+{% endif %}
+{% endwith %}
+{% endblock %}
