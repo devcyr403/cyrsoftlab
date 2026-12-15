@@ -5,6 +5,7 @@ import { Hero } from "@/components/home/Hero";
 import { IaChapter } from "@/components/home/IaChapter";
 import { Methode } from "@/components/home/Methode";
 import { MobileBar } from "@/components/home/MobileBar";
+import { Motion } from "@/components/home/Motion";
 import { Prototypes } from "@/components/home/Prototypes";
 import { Solutions } from "@/components/home/Solutions";
 import { JsonLd } from "@/components/JsonLd";
@@ -33,6 +34,7 @@ export default function HomePage() {
         </main>
         <SiteFooter />
         <MobileBar />
+        <Motion />
       </div>
     </PlanProvider>
   );

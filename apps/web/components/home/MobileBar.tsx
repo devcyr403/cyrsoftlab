@@ -10,7 +10,7 @@ import { Button } from "@/components/ds";
 export function MobileBar() {
   const [hidden, setHidden] = useState(true);
   useEffect(() => {
-    const ids = ["ouverture", "etabli", "reserver"];
+    const ids = ["top", "etabli", "conclusion"];
     const targets = ids.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => Boolean(el));
     const visible = new Set<string>();
     const io = new IntersectionObserver((entries) => {

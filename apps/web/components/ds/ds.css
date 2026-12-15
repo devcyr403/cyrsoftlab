@@ -31,7 +31,8 @@
 
 /* Foyer : composé des couleurs hearth-*, il suit le mode Jour ou Nuit. */
 .cs-stage {
-  background: radial-gradient(120% 90% at 72% 8%, var(--hearth-core) 0%, var(--hearth-mid) 38%, var(--hearth-edge) 68%, var(--bg) 100%);
+  /* Position du foyer : déplacée au défilement par la couche d'animation de l'accueil. */
+  background: radial-gradient(120% 90% at var(--cs-hearth-x, 72%) var(--cs-hearth-y, 8%), var(--hearth-core) 0%, var(--hearth-mid) 38%, var(--hearth-edge) 68%, var(--bg) 100%);
 }
 
 /* ---------- Button ---------- */

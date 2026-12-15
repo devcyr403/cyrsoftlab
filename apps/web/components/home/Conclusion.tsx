@@ -4,7 +4,7 @@ import { CONTACT, whatsappLink } from "@/lib/site";
 /** Chapitre 7, la conclusion : un appel clair à un premier échange. */
 export function Conclusion() {
   return (
-    <section id="reserver" aria-labelledby="conclusion-titre" className="cs-stage scroll-mt-8">
+    <section id="conclusion" aria-labelledby="conclusion-titre" className="cs-stage scroll-mt-8">
       <div className="cs-chapter items-start">
         <h2 id="conclusion-titre" className="display-xl m-0 max-w-[14ch] text-ink">
           Votre idée mérite mieux qu’un brouillon.

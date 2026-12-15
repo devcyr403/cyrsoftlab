@@ -5,7 +5,7 @@ import { PlanPhone } from "./PlanPhone";
 /** Chapitre 1, l'ouverture : la promesse, deux actions et le téléphone qui se déplie. */
 export function Hero() {
   return (
-    <section id="ouverture" aria-labelledby="ouverture-titre" className="cs-stage relative overflow-hidden">
+    <section id="top" aria-labelledby="ouverture-titre" className="cs-stage relative overflow-hidden">
       <div className="mx-auto grid min-h-[min(100dvh,960px)] max-w-[1280px] grid-cols-[minmax(0,1fr)] items-center gap-12 px-8 pb-16 pt-32 lg:grid-cols-[1.05fr_1fr] lg:px-16">
         <div className="flex flex-col gap-6">
           <ForgedTitle id="ouverture-titre" text="Vous avez l’idée. Nous la forgeons." className="display-xl m-0 max-w-[13ch] text-ink" />
