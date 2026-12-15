@@ -1,4 +1,5 @@
 import pytest
+from allauth.mfa.models import Authenticator
 
 from core import health
 from core.tasks import ping
@@ -35,6 +36,7 @@ def test_admin_accessible_a_l_equipe(client, django_user_model):
     equipe = django_user_model.objects.create_superuser(
         email="equipe@exemple.tg", password="un-mot-de-passe-long"
     )
+    Authenticator.objects.create(user=equipe, type=Authenticator.Type.TOTP, data={"secret": "test"})
     client.force_login(equipe)
     response = client.get("/admin/")
     assert response.status_code == 200

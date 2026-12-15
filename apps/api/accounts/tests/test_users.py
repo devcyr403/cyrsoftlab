@@ -45,14 +45,30 @@ def test_demande_de_code_de_connexion_envoie_un_code_a_6_chiffres(client):
 
 
 @pytest.mark.django_db
-def test_equipe_se_connecte_avec_mot_de_passe(client):
+def test_equipe_se_connecte_avec_mot_de_passe_puis_code_totp(client):
     from allauth.account.models import EmailAddress
+    from allauth.mfa.totp.internal.auth import (
+        TOTP,
+        format_hotp_value,
+        generate_totp_secret,
+        hotp_value,
+        yield_hotp_counters_from_time,
+    )
 
     equipe = User.objects.create_superuser(email="equipe@exemple.tg", password="un-mot-de-passe-long")
     EmailAddress.objects.create(user=equipe, email=equipe.email, verified=True, primary=True)
+    secret = generate_totp_secret()
+    TOTP.activate(equipe, secret)
+
     response = client.post(
         "/comptes/login/", {"login": "equipe@exemple.tg", "password": "un-mot-de-passe-long"}
     )
+    assert response.status_code == 302
+    assert "/2fa/authenticate/" in response["Location"]
+    assert "_auth_user_id" not in client.session
+
+    code = format_hotp_value(hotp_value(secret, next(yield_hotp_counters_from_time())))
+    response = client.post(response["Location"], {"code": code})
     assert response.status_code == 302
     assert client.get("/admin/").status_code == 200
 

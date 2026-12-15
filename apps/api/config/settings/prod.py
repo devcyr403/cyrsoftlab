@@ -19,3 +19,6 @@ SECURE_HSTS_PRELOAD = False
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
 X_FRAME_OPTIONS = "DENY"
+
+# La double authentification de l'équipe ne se désactive pas en production.
+STAFF_MFA_REQUIRED = True

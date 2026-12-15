@@ -51,6 +51,7 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "allauth.account.middleware.AccountMiddleware",
+    "accounts.middleware.StaffMfaRequiredMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -127,6 +128,8 @@ ACCOUNT_LOGOUT_REDIRECT_URL = "/"
 # Double authentification de l'équipe (django-allauth MFA).
 MFA_SUPPORTED_TYPES = ["totp", "recovery_codes"]
 MFA_TOTP_ISSUER = "CyrSoftLab"
+# Obligatoire pour accéder à /admin/ (accounts/middleware.py) ; désactivable en local seulement.
+STAFF_MFA_REQUIRED = env.bool("STAFF_MFA_REQUIRED", default=True)
 
 # Sessions : cookies HttpOnly, SameSite=Lax (Secure en production).
 SESSION_COOKIE_HTTPONLY = True
