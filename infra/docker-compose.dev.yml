@@ -16,6 +16,7 @@ x-api-env: &api-env
   SMTP_USE_SSL: "false"
   SMTP_USE_TLS: "false"
   DEFAULT_FROM_EMAIL: CyrSoftLab <ne-pas-repondre@localhost>
+  DESIGN_TOKENS_PATH: /design/tokens.json
 
 x-api: &api
   build:
@@ -26,7 +27,7 @@ x-api: &api
   environment: *api-env
   volumes:
     - ../apps/api:/app
-    - ../design-system/project/tokens.json:/app/design/tokens.json:ro
+    - ../design-system/project/tokens.json:/design/tokens.json:ro
   depends_on:
     postgres:
       condition: service_healthy
