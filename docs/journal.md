@@ -288,6 +288,8 @@ Sans `LLM_API_KEY`, l'assistant tourne en mode guidé. Pour le mode IA en local,
 
 ### Choix et écarts à connaître
 
+Écarts validés par Dev le 15 décembre.
+
 - Un test du lot 3 (report puis annulation par lien signé) échouait le soir après 21 h : le créneau de report choisi tombait trop près pour permettre l'annulation. Le test prend désormais le créneau le plus lointain. Même cause en CI pour le parcours de réservation Playwright (pas de bouton « Modifier » à moins de 12 h) : le test n'utilise plus le premier jour proposé.
 - Le rappel veille est décidé à partir de la date de création du rendez-vous. Un rendez-vous reporté à moins de 24 h reçoit donc aussi le rappel veille, juste après l'e-mail de report.
 - En mode IA, les choix proposés par l'assistant partent comme un message écrit du visiteur ; en mode guidé, il n'y a pas de champ de saisie.
