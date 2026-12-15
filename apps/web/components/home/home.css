@@ -1,0 +1,100 @@
+/* Page d'accueil : chapitres, téléphone pliable, établi. Valeurs issues des tokens uniquement. */
+
+.cs-chapter { max-width: 1280px; margin-inline: auto; padding: var(--space-24) var(--space-8); display: flex; flex-direction: column; gap: var(--space-12); }
+@media (min-width: 1024px) { .cs-chapter { padding: var(--space-32) var(--space-16); } }
+.cs-chapter__head { display: flex; flex-direction: column; gap: var(--space-3); max-width: 720px; }
+.cs-kicker { color: var(--ember-text); text-transform: uppercase; }
+
+/* ---------- Titre forgé mot par mot ---------- */
+.cs-forge-word { display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+  .cs-forge-word { animation: cs-forge 1.1s var(--ease-settle) both; animation-delay: calc(var(--i, 0) * 80ms); }
+}
+@keyframes cs-forge {
+  0% { opacity: 0; filter: blur(14px); transform: translateY(0.25em) scaleY(1.3); color: var(--ember); }
+  55% { color: var(--amber); }
+  100% { opacity: 1; filter: none; transform: none; }
+}
+
+/* ---------- Téléphone pliable (version légère et sans JavaScript) ---------- */
+.cs-device { position: relative; display: flex; align-items: center; justify-content: center; perspective: 1600px; width: 100%; height: 100%; }
+.cs-device__hinge { display: flex; transform-style: preserve-3d; position: relative; z-index: 1; }
+.cs-screen {
+  width: 300px; height: 580px; box-sizing: border-box; overflow: hidden; position: relative;
+  border-radius: var(--radius-xl); border: 10px solid var(--cs-bezel); box-shadow: var(--shadow-float);
+  padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-4);
+}
+.cs-screen--app { background: var(--gradient-ember); color: var(--on-ember); transform-origin: right center; transform: rotateY(calc(28deg - 22deg * var(--open, 0))); }
+.cs-screen--plan { background: var(--bg-raised); color: var(--ink); transform-origin: left center; transform: rotateY(calc(-28deg + 22deg * var(--open, 0))); }
+@media (prefers-reduced-motion: no-preference) {
+  .cs-screen { transition: transform var(--duration-unfold) var(--ease-unfold); }
+}
+.cs-screen__title {
+  margin: var(--space-6) 0 var(--space-2); font-family: var(--font-display); font-size: 42px; line-height: 0.95; font-weight: 800;
+  letter-spacing: -0.035em; transform: rotate(-6deg); transform-origin: left bottom; min-height: 100px;
+}
+.cs-screen__row { display: flex; justify-content: space-between; align-items: center; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--cs-on-ember-wash); font-size: 15px; font-weight: 600; }
+.cs-screen__cta { margin-top: auto; display: flex; justify-content: center; padding: var(--space-4); border-radius: var(--radius-pill); background: var(--on-ember); color: var(--cs-cream); font-weight: 600; font-size: 15px; }
+.cs-screen__item { display: flex; gap: var(--space-3); align-items: center; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--live-wash); font-size: 15px; font-weight: 600; }
+.cs-screen__item::before { content: ""; width: 10px; height: 10px; border-radius: var(--radius-pill); background: var(--live); flex: none; }
+.cs-blob { position: absolute; }
+@media (prefers-reduced-motion: no-preference) {
+  .cs-blob { animation: cs-morph 9s ease-in-out infinite; }
+}
+@keyframes cs-morph { 50% { border-radius: 60% 40% 45% 55% / 40% 58% 42% 60%; } }
+
+/* Mobile : un écran à la fois, qu'on fait glisser. */
+@media (max-width: 767.98px) {
+  .cs-device { perspective: none; }
+  .cs-device__hinge { overflow-x: auto; scroll-snap-type: x mandatory; gap: var(--space-4); padding: var(--space-2) var(--space-8); max-width: 100%; min-width: 0; scrollbar-width: none; }
+  .cs-screen { flex: none; width: 260px; height: 460px; scroll-snap-align: center; transform: none; }
+  .cs-screen__title { font-size: 30px; min-height: 64px; }
+  .cs-dock { gap: var(--space-2); padding-left: var(--space-4); }
+  .cs-dock__title { font-size: 15px; }
+  .cs-dock__line { display: none; }
+}
+
+/* ---------- Établi ---------- */
+.cs-seg { position: relative; display: inline-flex; align-self: flex-start; flex-wrap: wrap; gap: 6px; padding: 6px; border-radius: var(--radius-pill); background: var(--glass); border: 1px solid var(--glass-line); }
+.cs-seg__opt {
+  position: relative; z-index: 1; min-height: 44px; padding: 10px 22px; border: 0; border-radius: var(--radius-pill);
+  background: transparent; color: var(--ink-muted); font: 600 15px var(--font-sans); cursor: pointer;
+  transition: color var(--duration-base) var(--ease-settle), background-color var(--duration-base) var(--ease-settle);
+}
+.cs-seg__opt[aria-pressed="true"] { background: var(--ember); color: var(--on-ember); box-shadow: var(--shadow-glow); }
+.cs-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-6); perspective: 1200px; }
+.cs-tools__item { border-radius: var(--radius-md); transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform var(--duration-base) var(--ease-settle); }
+.cs-dock {
+  position: sticky; bottom: var(--space-4); align-self: center; z-index: 20; display: flex; align-items: center; gap: var(--space-4);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-6); border-radius: var(--radius-pill); box-shadow: var(--shadow-float);
+  max-width: calc(100vw - var(--space-8));
+}
+.cs-dock__title { font-family: var(--font-display); font-size: 17px; font-weight: 700; }
+.cs-dock__line { font-size: 13px; color: var(--ink-muted); }
+
+/* ---------- Curseur braise et puce volante (ordinateur, animations autorisées) ---------- */
+.cs-ember-cursor {
+  position: fixed; left: 0; top: 0; z-index: 70; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: var(--radius-pill);
+  background: var(--gradient-ember); box-shadow: var(--shadow-glow); pointer-events: none; opacity: 0;
+  transition: opacity var(--duration-base), scale var(--duration-quick) var(--ease-settle);
+}
+.cs-ember-label {
+  position: fixed; left: 0; top: 0; z-index: 71; pointer-events: none; padding: 4px 12px; border-radius: var(--radius-pill);
+  background: var(--pill); color: var(--on-pill); font: 600 13px var(--font-sans); white-space: nowrap;
+}
+.cs-fly {
+  position: fixed; left: 0; top: 0; z-index: 72; padding: 6px 14px; border-radius: var(--radius-pill); pointer-events: none;
+  background: var(--gradient-ember); color: var(--on-ember); font: 600 13px var(--font-sans); white-space: nowrap;
+}
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  .cs-ember-cursor, .cs-ember-label, .cs-fly { display: none; }
+}
+
+/* ---------- IA : trois temps reliés ---------- */
+.cs-wire { flex: 0 0 48px; align-self: center; height: 2px; border-radius: 2px; background: var(--live); box-shadow: 0 0 12px var(--live); }
+@media (max-width: 1023.98px) { .cs-wire { flex-basis: 100%; height: 24px; width: 2px; flex-grow: 0; margin-inline: auto; } }
+
+/* ---------- Barre d'action mobile ---------- */
+.cs-mobilebar { position: fixed; inset: auto var(--space-4) var(--space-4); z-index: 30; display: flex; gap: var(--space-2); padding: var(--space-2); border-radius: var(--radius-pill); }
+.cs-mobilebar .cs-btn { flex: 1; }
+@media (min-width: 768px) { .cs-mobilebar { display: none; } }

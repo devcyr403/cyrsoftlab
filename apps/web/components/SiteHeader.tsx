@@ -11,7 +11,7 @@ const NAV = [
 /** En-tête du site : nom CyrSoftLab, menu, interrupteur Jour/Nuit, action principale. */
 export function SiteHeader() {
   return (
-    <header className="relative z-10 flex flex-wrap items-center justify-between gap-4 px-8 py-6 lg:px-16">
+    <header className="relative z-10 flex items-center justify-between gap-3 px-5 py-6 sm:px-8 lg:px-16">
       <Link
         href="/"
         className="cs-focusable font-display text-[26px] font-extrabold tracking-[-0.03em] text-ink no-underline"
@@ -32,7 +32,7 @@ export function SiteHeader() {
       <div className="flex items-center gap-3">
         <ThemeToggle />
         {/* Sur mobile, l'action principale reste dans la page : l'en-tête garde le nom et le mode. */}
-        <Button href="/#reserver" size="sm" arrow className="max-sm:hidden">
+        <Button href="/reserver" size="sm" arrow className="max-sm:hidden">
           Réserver un échange
         </Button>
       </div>
