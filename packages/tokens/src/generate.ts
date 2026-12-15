@@ -142,11 +142,12 @@ export function buildTailwindCss(t: Tokens): string {
     `  --spacing: ${spacingBase(t)}px;`,
     "}",
     "",
-    "@theme inline {",
+    "/* reference : Tailwind n'émet pas ces variables (pas de cycle --x: var(--x)) ; les utilitaires lisent celles de tokens.css. */",
+    "@theme inline reference {",
   ];
   out.push("  --color-transparent: transparent;", "  --color-current: currentColor;");
   for (const tok of t.color.tokens) out.push(decl(`color-${tok.name}`, `var(--${tok.name})`));
-  for (const tok of t.radius.tokens) out.push(decl(tok.name.replace(/^radius-/, "radius-"), `var(--${tok.name})`));
+  for (const tok of t.radius.tokens) out.push(decl(tok.name, `var(--${tok.name})`));
   for (const tok of t.shadow.tokens) out.push(decl(tok.name, `var(--${tok.name})`));
   for (const id of Object.keys(t.type.families)) out.push(decl(`font-${id}`, `var(--font-${id})`));
   for (const tok of t.easing.tokens) out.push(decl(tok.name, `var(--${tok.name})`));
