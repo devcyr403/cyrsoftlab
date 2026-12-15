@@ -47,7 +47,7 @@ Branche : `lot-6/lancement`, partie de `lot-5/assistant`.
 
 ## Critères de validation
 
-- [ ] Un visiteur télécharge ses données et demande la suppression de son compte ; l'administrateur la traite.
-- [ ] Une sauvegarde est restaurée sur une base vide (CI) et le site démarre dessus.
-- [ ] `check --deploy`, audits de dépendances, `make test`, `make lint`, `make e2e` et la CI passent.
+- [x] Un visiteur télécharge ses données et demande la suppression de son compte ; l'administrateur la traite.
+- [x] Une sauvegarde est restaurée sur une base vide (CI) et le site démarre dessus.
+- [x] `check --deploy`, audits de dépendances, `make test`, `make lint`, `make e2e` et la CI passent.
 - [ ] Liste de contrôle de lancement (`docs/lancement.md`) complète ; mise en ligne faite avec Dev.
