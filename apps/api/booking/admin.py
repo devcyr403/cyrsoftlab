@@ -106,6 +106,10 @@ class AppointmentAdmin(ModelAdmin):
     def has_delete_permission(self, request, obj=None):
         return False
 
+    def has_nouveau_permission(self, request) -> bool:
+        # Bouton « Nouveau rendez-vous » : écran de l'équipe, pas l'ajout standard de l'admin.
+        return request.user.has_perm("booking.add_appointment")
+
     def save_model(self, request, obj, form, change):
         try:
             super().save_model(request, obj, form, change)
@@ -243,7 +247,7 @@ class AppointmentAdmin(ModelAdmin):
         description="Nouveau rendez-vous",
         url_path="ouvrir-nouveau",
         icon="add",
-        permissions=["booking.add_appointment"],
+        permissions=["nouveau"],
     )
     def open_new(self, request):
         return redirect("admin:booking_appointment_nouveau")
