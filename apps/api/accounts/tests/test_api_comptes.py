@@ -73,7 +73,8 @@ def test_connexion_par_code_de_bout_en_bout():
 
 @pytest.mark.django_db
 def test_compte_connecte(client):
-    assert client.get("/api/comptes/moi").status_code == 401
+    r = client.get("/api/comptes/moi")
+    assert r.status_code == 200 and r.json() is None
     user = User.objects.create_user(email="ama@exemple.tg", first_name="Ama", company="[DÉMO] Chez Ama")
     client.force_login(user)
     assert client.get("/api/comptes/moi").json() == {

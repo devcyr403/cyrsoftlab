@@ -15,7 +15,6 @@ from django.http import HttpRequest
 from django.views.decorators.csrf import ensure_csrf_cookie
 from ninja import Router, Schema
 from ninja.decorators import decorate_view
-from ninja.security import django_auth
 
 router = Router(tags=["Comptes"])
 User = get_user_model()
@@ -66,6 +65,7 @@ class MeOut(Schema):
     phone: str
 
 
-@router.get("/moi", auth=django_auth, response=MeOut, summary="Compte connecté")
+@router.get("/moi", response=MeOut | None, summary="Compte connecté (null sans session)")
 def me(request: HttpRequest):
-    return request.user
+    # Toujours 200 : le site vérifie la session à chaque chargement sans produire d'erreur.
+    return request.user if request.user.is_authenticated else None
