@@ -232,6 +232,28 @@ LLM_BUDGET_MENSUEL = env("LLM_BUDGET_MENSUEL", default="")
 # Numéro WhatsApp de l'équipe (format international) pour « Parler à l'équipe ».
 CONTACT_WHATSAPP = env("CONTACT_WHATSAPP", default="")
 
+# Suivi des erreurs (GlitchTip, compatible Sentry). Vide : désactivé.
+SENTRY_DSN = env("SENTRY_DSN", default="")
+if SENTRY_DSN:
+    import sentry_sdk
+
+    sentry_sdk.init(
+        dsn=SENTRY_DSN,
+        environment=env("SENTRY_ENVIRONMENT", default="production"),
+        release=env("IMAGE_TAG", default="") or None,
+        traces_sample_rate=0,
+        # Aucune donnée de visiteur : ni compte, ni corps de requête, ni cookies, ni messages à l'assistant.
+        data_collection={
+            "user_info": False,
+            "http_bodies": [],
+            "cookies": {"mode": "off"},
+            "url_query_params": {"mode": "off"},
+            "gen_ai": {"inputs": False, "outputs": False},
+            "database_query_data": False,
+            "stack_frame_variables": False,
+        },
+    )
+
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
