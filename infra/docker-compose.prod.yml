@@ -13,6 +13,7 @@ x-api: &api
   env_file: ../.env
   environment:
     DJANGO_SETTINGS_MODULE: config.settings.prod
+    SITE_URL: https://${DOMAIN:?DOMAIN manquant}
     DATABASE_URL: postgres://${POSTGRES_USER:-cyrsoftlab}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manquant}@postgres:5432/${POSTGRES_DB:-cyrsoftlab}
     REDIS_URL: redis://redis:6379/0
   depends_on:
