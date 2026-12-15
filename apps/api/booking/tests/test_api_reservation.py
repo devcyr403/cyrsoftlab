@@ -129,7 +129,8 @@ def test_lien_signe_annuler_et_reporter(client, hote, visiteur):
     token = links.make_token(a)
     assert client.get(f"{BASE}/lien/{token}").json()["id"] == str(a.public_id)
     proposes = client.get(f"{BASE}/lien/{token}/creneaux", {"jours": 14}).json()
-    nouveau = next(s["start"] for s in proposes if s["start"] != creneaux[-1]["start"])
+    # Créneau le plus lointain : l'annulation qui suit reste dans le délai, quelle que soit l'heure du test.
+    nouveau = next(s["start"] for s in reversed(proposes) if s["start"] != creneaux[-1]["start"])
     r = client.post(f"{BASE}/lien/{token}/reporter", {"start": nouveau}, content_type="application/json")
     assert r.status_code == 200 and r.json()["status"] == "reporte"
     r = client.post(
