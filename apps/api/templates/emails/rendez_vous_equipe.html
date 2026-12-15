@@ -1,0 +1,17 @@
+{% extends "emails/base.html" %}
+{% block content %}
+{% with a=appointment %}
+<h1 style="margin:0 0 16px;font-size:22px;">{% if event == "created" %}Nouvelle réservation{% elif event == "rescheduled" %}Rendez-vous déplacé{% elif event == "cancelled" %}Rendez-vous annulé{% else %}Rencontre confirmée{% endif %}</h1>
+<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;">
+  <tr><td style="padding:6px 0;color:{{ c.ink_muted }};width:120px;">Visiteur</td><td style="padding:6px 0;font-weight:600;">{{ a.visitor.get_full_name }} ({{ a.visitor.email }})</td></tr>
+  <tr><td style="padding:6px 0;color:{{ c.ink_muted }};">Format</td><td style="padding:6px 0;">{{ a.format.name }}{% if a.status == "demande" %} · à confirmer{% endif %}</td></tr>
+  <tr><td style="padding:6px 0;color:{{ c.ink_muted }};">Quand</td><td style="padding:6px 0;">{{ when.date }}, {{ when.time }}</td></tr>
+  {% if a.phone %}<tr><td style="padding:6px 0;color:{{ c.ink_muted }};">Téléphone</td><td style="padding:6px 0;">{{ a.phone }}</td></tr>{% endif %}
+  {% if a.lead.plan %}<tr><td style="padding:6px 0;color:{{ c.ink_muted }};">Plan de l’établi</td><td style="padding:6px 0;">{{ a.lead.plan }}</td></tr>{% endif %}
+  {% if a.cancel_reason %}<tr><td style="padding:6px 0;color:{{ c.ink_muted }};">Motif</td><td style="padding:6px 0;">{{ a.cancel_reason }}</td></tr>{% endif %}
+</table>
+{% if a.project %}<p style="margin:16px 0 4px;color:{{ c.ink_muted }};">Projet</p><p style="margin:0;white-space:pre-line;">{{ a.project }}</p>{% endif %}
+{% if not google_ok %}<p style="margin:16px 0 0;padding:12px;border-radius:8px;background:{{ c.bg_sunken }};">Google Agenda n’est pas connecté : ce rendez-vous n’est pas dans l’agenda{% if a.format.code == "visio" %} et n’a pas de lien Meet. Envoyez le lien au visiteur{% endif %}.</p>{% endif %}
+{% include "emails/_button.html" with href=admin_url label="Ouvrir dans l’admin" %}
+{% endwith %}
+{% endblock %}

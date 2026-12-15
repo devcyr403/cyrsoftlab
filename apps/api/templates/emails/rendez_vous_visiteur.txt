@@ -1,0 +1,19 @@
+{% autoescape off %}{% with a=appointment %}{% if kind == "confirmation" %}C’est réservé.{% elif kind == "demande" %}Demande reçue.{% elif kind == "modification" %}Votre rendez-vous a changé.{% else %}Rendez-vous annulé.{% endif %}
+{% if kind == "demande" %}
+Merci. Une rencontre dépend de nos disponibilités et du lieu : l’équipe vous confirme le rendez-vous très vite, par e-mail.
+{% endif %}{% if kind == "annulation" %}
+Le rendez-vous ci-dessous est annulé. Vous pouvez en réserver un autre quand vous voulez : {{ site_url }}/reserver
+{% endif %}
+Format : {{ a.format.name }}
+Date : {{ when.date }}
+Heure : {{ when.time }}{% if a.meet_url and kind != "annulation" %}
+Visio : {{ a.meet_url }}{% endif %}
+{% if kind != "annulation" %}{% if a.format.code == "visio" and not a.meet_url %}
+Le lien de la visio vous sera envoyé par l’équipe avant le rendez-vous.{% endif %}{% if a.format.code == "whatsapp" %}
+Nous vous appelons sur WhatsApp au {{ a.phone }} à l’heure choisie.{% endif %}{% if a.format.code == "telephone" %}
+Nous vous appelons au {{ a.phone }} à l’heure choisie.{% endif %}
+
+Modifier ou annuler : {{ manage_url }}
+{% endif %}
+CyrSoftLab, solutions numériques sur mesure, de l’idée au lancement.
+{% endwith %}{% endautoescape %}

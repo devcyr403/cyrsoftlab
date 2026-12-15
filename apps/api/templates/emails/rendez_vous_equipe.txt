@@ -1,0 +1,16 @@
+{% autoescape off %}{% with a=appointment %}{% if event == "created" %}Nouvelle réservation{% elif event == "rescheduled" %}Rendez-vous déplacé{% elif event == "cancelled" %}Rendez-vous annulé{% else %}Rencontre confirmée{% endif %}
+
+Visiteur : {{ a.visitor.get_full_name }} ({{ a.visitor.email }})
+Format : {{ a.format.name }}{% if a.status == "demande" %} (à confirmer){% endif %}
+Quand : {{ when.date }}, {{ when.time }}{% if a.phone %}
+Téléphone : {{ a.phone }}{% endif %}{% if a.lead.plan %}
+Plan de l’établi : {{ a.lead.plan }}{% endif %}{% if a.cancel_reason %}
+Motif : {{ a.cancel_reason }}{% endif %}{% if a.project %}
+
+Projet :
+{{ a.project }}{% endif %}{% if not google_ok %}
+
+Google Agenda n’est pas connecté : ce rendez-vous n’est pas dans l’agenda{% if a.format.code == "visio" %} et n’a pas de lien Meet. Envoyez le lien au visiteur{% endif %}.{% endif %}
+
+Admin : {{ admin_url }}
+{% endwith %}{% endautoescape %}

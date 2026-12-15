@@ -1,0 +1,71 @@
+"""
+Comptes visiteurs : complète le mode API d'allauth (monté sur /api/comptes/browser/v1/…).
+
+La connexion par code d'allauth n'envoie un code qu'à un compte existant. `preparer` crée donc le compte
+s'il manque, puis le site demande le code à allauth. La réponse est la même dans tous les cas : impossible
+de savoir si une adresse a déjà un compte.
+"""
+
+from allauth.account.models import EmailAddress
+from django.contrib.auth import get_user_model
+from django.core.cache import cache
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
+from django.http import HttpRequest
+from django.views.decorators.csrf import ensure_csrf_cookie
+from ninja import Router, Schema
+from ninja.decorators import decorate_view
+
+router = Router(tags=["Comptes"])
+User = get_user_model()
+
+# 20 préparations par heure et par adresse IP.
+LIMIT_PER_HOUR = 20
+
+
+class PrepareIn(Schema):
+    email: str
+
+
+def _client_ip(request: HttpRequest) -> str:
+    forwarded = request.META.get("HTTP_X_FORWARDED_FOR", "")
+    return forwarded.split(",")[0].strip() or request.META.get("REMOTE_ADDR", "")
+
+
+@router.get("/csrf", response={204: None}, summary="Pose le cookie CSRF")
+@decorate_view(ensure_csrf_cookie)
+def csrf(request: HttpRequest):
+    return 204, None
+
+
+@router.post("/preparer", response={204: None, 400: dict, 429: dict}, summary="Prépare la connexion par code")
+def prepare(request: HttpRequest, data: PrepareIn):
+    email = data.email.strip()
+    try:
+        validate_email(email)
+    except ValidationError:
+        return 400, {"detail": "Adresse e-mail invalide."}
+    key = f"comptes:preparer:{_client_ip(request)}"
+    count = cache.get_or_set(key, 0, timeout=3600)
+    if count >= LIMIT_PER_HOUR:
+        return 429, {"detail": "Trop de demandes. Réessayez dans une heure."}
+    cache.incr(key)
+    email = User.objects.normalize_email(email).lower()
+    user = User.objects.filter(email__iexact=email).first() or User.objects.create_user(email=email)
+    # Adresse non vérifiée : allauth la marque vérifiée quand le bon code est saisi.
+    if not EmailAddress.objects.filter(user=user, email__iexact=email).exists():
+        EmailAddress.objects.create(user=user, email=email, primary=True, verified=False)
+    return 204, None
+
+
+class MeOut(Schema):
+    email: str
+    first_name: str
+    company: str
+    phone: str
+
+
+@router.get("/moi", response=MeOut | None, summary="Compte connecté (null sans session)")
+def me(request: HttpRequest):
+    # Toujours 200 : le site vérifie la session à chaque chargement sans produire d'erreur.
+    return request.user if request.user.is_authenticated else None

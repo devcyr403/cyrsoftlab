@@ -10,7 +10,7 @@ from . import health
 api = NinjaAPI(
     title="API CyrSoftLab",
     version="0.1.0",
-    description="API du site vitrine : santé, puis comptes, réservation et assistant (lots suivants).",
+    description="API du site : santé, comptes visiteurs et réservation.",
     urls_namespace="api",
 )
 
@@ -27,3 +27,11 @@ def get_health(request: HttpRequest):
     cache = health.redis_ok()
     ok = db and cache
     return Status(200 if ok else 503, HealthOut(status="ok" if ok else "degraded", db=db, redis=cache))
+
+
+# Routeurs des applications (importés ici pour éviter les imports circulaires au chargement).
+from accounts.api import router as accounts_router  # noqa: E402
+from booking.api import router as booking_router  # noqa: E402
+
+api.add_router("/comptes", accounts_router)
+api.add_router("/reservation", booking_router)

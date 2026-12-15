@@ -6,3 +6,6 @@ export { Stepper, type StepperProps } from "./Stepper";
 export { Tag, type TagProps } from "./Tag";
 export { ThemeToggle, type ThemeToggleProps } from "./ThemeToggle";
 export { ToolCard, type ToolCardProps } from "./ToolCard";
+export { Field, type FieldProps } from "./Field";
+export { OtpInput, type OtpInputProps } from "./OtpInput";
+export { SlotPicker, type SlotOption, type SlotPickerProps } from "./SlotPicker";

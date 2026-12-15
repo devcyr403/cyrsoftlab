@@ -8,7 +8,8 @@ x-api-env: &api-env
   DJANGO_SECRET_KEY: dev-uniquement-cle-non-secrete
   DJANGO_DEBUG: "true"
   DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,api
-  DJANGO_CSRF_TRUSTED_ORIGINS: http://localhost:8000,http://localhost:3000
+  # 3200 : serveur Next.js des tests Playwright (make e2e).
+  DJANGO_CSRF_TRUSTED_ORIGINS: http://localhost:8000,http://localhost:3000,http://localhost:3200
   DATABASE_URL: postgres://cyrsoftlab:cyrsoftlab@postgres:5432/cyrsoftlab
   REDIS_URL: redis://redis:6379/0
   SMTP_HOST: mailpit
@@ -17,6 +18,14 @@ x-api-env: &api-env
   SMTP_USE_TLS: "false"
   DEFAULT_FROM_EMAIL: CyrSoftLab <ne-pas-repondre@localhost>
   DESIGN_TOKENS_PATH: /design/tokens.json
+  SITE_URL: http://localhost:3000
+  # Google Agenda : vide par défaut (réservation sans agenda ni Meet). Pour essayer avec un vrai compte,
+  # exporter ces variables avant `make dev`. Retour OAuth à déclarer : http://localhost:8000/agenda/google/retour
+  GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+  GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+  GOOGLE_TOKEN_KEY: ${GOOGLE_TOKEN_KEY:-}
+  # oauthlib refuse le HTTP sans HTTPS ; autorisé ici seulement, pour localhost.
+  OAUTHLIB_INSECURE_TRANSPORT: "1"
 
 x-api: &api
   build:

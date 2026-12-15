@@ -20,8 +20,8 @@
 	import securite
 	encode zstd gzip
 
-	# API, admin et écrans de connexion : Django.
-	@django path /api/* /admin/* /comptes/* /static/*
+	# API, admin, écrans de connexion et retour OAuth de Google Agenda : Django.
+	@django path /api/* /admin/* /comptes/* /agenda/* /static/*
 	handle @django {
 		# L'admin Unfold utilise Alpine.js, qui demande 'unsafe-eval' : uniquement sous /admin/.
 		@admin path /admin/*

@@ -46,6 +46,15 @@ function readStored(): StoredPlan | null {
   }
 }
 
+/** Plan enregistré dans l'établi, pour la réservation : null si le visiteur n'a rien préparé. */
+export function readStoredPlan(): { sector: Sector; tools: Tool[] } | null {
+  const stored = readStored();
+  if (!stored) return null;
+  const sector = sectorById(stored.sector);
+  const ids = stored.active[stored.sector];
+  return { sector, tools: sector.tools.filter((t) => ids.includes(t.id)) };
+}
+
 export function PlanProvider({ children }: { children: ReactNode }) {
   const [plan, setPlan] = useState<StoredPlan>(INITIAL);
   const [loaded, setLoaded] = useState(false);

@@ -7,6 +7,7 @@ export const PAGES = [
   "/solutions/commerce",
   "/solutions/services",
   "/reserver",
+  "/mon-espace",
   "/mentions-legales",
   "/confidentialite",
 ];
