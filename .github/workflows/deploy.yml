@@ -1,11 +1,19 @@
 name: Déploiement
 
-# Construit les images, les pousse sur GitHub Container Registry, puis déploie sur le VPS par SSH.
-# Le déploiement ne s'exécute que si les secrets VPS_HOST, VPS_USER et VPS_SSH_KEY sont définis.
+# Construit les images, les pousse sur GitHub Container Registry, puis déploie sur le VPS par SSH
+# (infra/deployer.sh : sauvegarde, mise à jour, retour à la version précédente si un contrôle échoue).
+# Push sur main : production. Lancement manuel : pré-production depuis n'importe quelle branche,
+# ou production depuis main. Rien ne part si les secrets VPS_HOST, VPS_USER et VPS_SSH_KEY manquent.
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      cible:
+        description: Environnement
+        type: choice
+        options: [preprod, prod]
+        default: preprod
 
 permissions:
   contents: read
@@ -21,13 +29,20 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       ready: ${{ steps.check.outputs.ready }}
+      target: ${{ steps.check.outputs.target }}
     steps:
       - id: check
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
           VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          TARGET: ${{ github.event_name == 'push' && 'prod' || inputs.cible }}
         run: |
+          if [ "$TARGET" = "prod" ] && [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::La production ne se déploie que depuis main."
+            exit 1
+          fi
+          echo "target=$TARGET" >> "$GITHUB_OUTPUT"
           if [ -n "$VPS_HOST" ] && [ -n "$VPS_USER" ] && [ -n "$VPS_SSH_KEY" ]; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
@@ -59,7 +74,7 @@ jobs:
           push: true
           # Coordonnées et informations légales du site : variables du dépôt (Settings > Variables).
           build-args: |
-            NEXT_PUBLIC_SITE_URL=${{ vars.SITE_URL }}
+            NEXT_PUBLIC_SITE_URL=${{ needs.preflight.outputs.target == 'prod' && vars.SITE_URL || vars.PREPROD_SITE_URL }}
             NEXT_PUBLIC_CONTACT_EMAIL=${{ vars.CONTACT_EMAIL }}
             NEXT_PUBLIC_CONTACT_WHATSAPP=${{ vars.CONTACT_WHATSAPP }}
             NEXT_PUBLIC_CONTACT_PHONE=${{ vars.CONTACT_PHONE }}
@@ -69,9 +84,10 @@ jobs:
             NEXT_PUBLIC_LEGAL_ID=${{ vars.LEGAL_ID }}
             NEXT_PUBLIC_PUBLISHER=${{ vars.PUBLISHER }}
             NEXT_PUBLIC_HOST_NAME=${{ vars.HOST_NAME }}
+          # « latest » ne désigne que la production.
           tags: |
             ghcr.io/${{ github.repository }}-${{ matrix.app }}:${{ github.sha }}
-            ghcr.io/${{ github.repository }}-${{ matrix.app }}:latest
+            ${{ needs.preflight.outputs.target == 'prod' && format('ghcr.io/{0}-{1}:latest', github.repository, matrix.app) || '' }}
           cache-from: type=gha,scope=${{ matrix.app }}
           cache-to: type=gha,mode=max,scope=${{ matrix.app }}
 
@@ -80,7 +96,7 @@ jobs:
     needs: [preflight, images]
     if: needs.preflight.outputs.ready == 'true'
     runs-on: ubuntu-latest
-    environment: production
+    environment: ${{ needs.preflight.outputs.target == 'prod' && 'production' || 'preprod' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Clé SSH
@@ -103,8 +119,8 @@ jobs:
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
+          TARGET: ${{ needs.preflight.outputs.target }}
           IMAGE_TAG: ${{ github.sha }}
         run: |
           ssh -i ~/.ssh/id_deploy -p "${{ secrets.VPS_PORT || 22 }}" "$VPS_USER@$VPS_HOST" \
-            "cd ~/cyrsoftlab/infra && IMAGE_TAG=$IMAGE_TAG docker compose --env-file ../.env -f docker-compose.prod.yml pull web api worker beat \
-             && IMAGE_TAG=$IMAGE_TAG docker compose --env-file ../.env -f docker-compose.prod.yml up -d --wait --remove-orphans"
+            "cd ~/cyrsoftlab/infra && ./deployer.sh $TARGET $IMAGE_TAG"

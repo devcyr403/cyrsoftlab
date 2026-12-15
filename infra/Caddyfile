@@ -46,4 +46,33 @@ stats.{$DOMAIN} {
 	reverse_proxy umami:3000
 }
 
-# Pré-production (preprod.{$DOMAIN}) : ajoutée avec le déploiement réel.
+# Suivi des erreurs (GlitchTip) : reçoit les erreurs du site et de l'API ; accès par compte.
+erreurs.{$DOMAIN} {
+	import securite
+	encode zstd gzip
+	reverse_proxy glitchtip:8000
+}
+
+# Disponibilité (Uptime Kuma) : tableau de bord protégé par son propre compte.
+etat.{$DOMAIN} {
+	import securite
+	encode zstd gzip
+	reverse_proxy uptime-kuma:3001
+}
+
+# Pré-production : pile séparée (infra/docker-compose.preprod.yml), protégée par mot de passe, non indexée.
+preprod.{$DOMAIN} {
+	import securite
+	encode zstd gzip
+	header X-Robots-Tag "noindex, nofollow"
+	basic_auth {
+		{$PREPROD_USER:preprod} {$PREPROD_PASSWORD_HASH}
+	}
+	@django path /api/* /admin/* /comptes/* /agenda/* /static/*
+	handle @django {
+		reverse_proxy preprod-api:8000
+	}
+	handle {
+		reverse_proxy preprod-web:3000
+	}
+}

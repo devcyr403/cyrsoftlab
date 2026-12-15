@@ -1,0 +1,65 @@
+# Pré-production sur le même VPS : projet Docker séparé, branché sur le réseau de la production pour que
+# Caddy (preprod.DOMAIN) et PostgreSQL/Redis soient joignables. Base cyrsoftlab_preprod, Redis base 2.
+# E-mails écrits dans les journaux (aucun envoi réel), pas de Google Agenda ni de modèle de langage.
+#
+# Lancement (depuis infra/) : IMAGE_TAG=<sha> docker compose --env-file ../.env.preprod \
+#   -f docker-compose.preprod.yml up -d --wait
+name: cyrsoftlab-preprod
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+x-api: &api
+  image: ${IMAGE_PREFIX:-ghcr.io/devcyr403/cyrsoftlab}-api:${IMAGE_TAG:?IMAGE_TAG manquant}
+  restart: unless-stopped
+  logging: *logging
+  env_file: ../.env.preprod
+  environment:
+    DJANGO_SETTINGS_MODULE: config.settings.prod
+    SITE_URL: https://preprod.${DOMAIN:?DOMAIN manquant}
+    DATABASE_URL: postgres://preprod:${PREPROD_DB_PASSWORD:?PREPROD_DB_PASSWORD manquant}@postgres:5432/cyrsoftlab_preprod
+    REDIS_URL: redis://redis:6379/2
+    EMAIL_BACKEND: django.core.mail.backends.console.EmailBackend
+    SENTRY_ENVIRONMENT: preprod
+  networks: [prod]
+
+services:
+  preprod-web:
+    image: ${IMAGE_PREFIX:-ghcr.io/devcyr403/cyrsoftlab}-web:${IMAGE_TAG:?IMAGE_TAG manquant}
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      API_INTERNAL_URL: http://preprod-api:8000
+      NEXT_PUBLIC_SITE_URL: https://preprod.${DOMAIN}
+    networks: [prod]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+
+  preprod-api:
+    <<: *api
+    command: >
+      sh -c "python manage.py migrate --noinput &&
+             gunicorn config.asgi:application -k uvicorn_worker.UvicornWorker
+             --bind 0.0.0.0:8000 --workers 2 --access-logfile -"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=4).status == 200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 40s
+      retries: 3
+
+  preprod-worker:
+    <<: *api
+    command: celery -A config worker --beat --loglevel=INFO --concurrency=1 --schedule=/tmp/celerybeat-schedule
+
+networks:
+  prod:
+    name: cyrsoftlab_default
+    external: true
