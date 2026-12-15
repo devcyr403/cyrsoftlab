@@ -36,3 +36,4 @@ celerybeat-schedule*
 
 # Fichiers locaux non versionnés
 PROMPT.md
+.lighthouseci/
