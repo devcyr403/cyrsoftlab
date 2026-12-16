@@ -1,10 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ds";
 import { surPageApercu } from "@/lib/effets/apercu";
 import { abonner, analyser, brut, enregistrer, EVENEMENT_OUVRIR } from "@/lib/suivi/consentement";
+import { valider } from "@/lib/suivi/formats";
 import type { ConfigSuivi } from "@/lib/suivi/types";
+import "./suivi.css";
 
 /**
  * Bandeau de consentement : visible tant qu'aucun choix n'est enregistré (ou si le visiteur le rouvre).
@@ -18,19 +21,30 @@ export function Bandeau({ config }: { config: ConfigSuivi }) {
   const [detail, setDetail] = useState(false);
   const [mesure, setMesure] = useState(false);
   const [publicite, setPublicite] = useState(false);
+  // Choix fait sur cette page : masque le bandeau même si le stockage est bloqué (le choix vaut pour la page).
+  const [masque, setMasque] = useState(false);
   const zone = useRef<HTMLElement>(null);
+  // Élément qui avait le focus avant la réouverture, pour le lui rendre après le choix.
+  const precedent = useRef<HTMLElement | null>(null);
 
-  const aMesure = Boolean(config.ga4);
-  const aPublicite = Boolean(config.meta ?? config.ads ?? config.tiktok);
+  // Seules les intégrations valides sont proposées (mêmes formats que le module de suivi).
+  const valide = valider(config);
+  const aMesure = Boolean(valide.ga4);
+  const aPublicite = Boolean(valide.meta ?? valide.ads ?? valide.tiktok);
   const choix = stocke === null ? null : analyser(stocke);
 
   useEffect(() => {
     const rouvrir = () => {
+      const actif = document.activeElement;
+      if (actif instanceof HTMLElement && !zone.current?.contains(actif)) precedent.current = actif;
       const actuel = analyser(brut());
       setMesure(Boolean(actuel?.mesure));
       setPublicite(Boolean(actuel?.publicite));
       setDetail(true);
       setRouvert(true);
+      setMasque(false);
+      // Déjà ouvert : l'effet ci-dessous ne se redéclenche pas, le focus est donné ici.
+      zone.current?.focus();
     };
     window.addEventListener(EVENEMENT_OUVRIR, rouvrir);
     return () => window.removeEventListener(EVENEMENT_OUVRIR, rouvrir);
@@ -42,31 +56,40 @@ export function Bandeau({ config }: { config: ConfigSuivi }) {
   }, [rouvert]);
 
   const visible = stocke !== null && (choix === null || rouvert);
-  if (!visible || surPageApercu()) return null;
+  if (!visible || masque || surPageApercu()) return null;
 
   function choisir(m: boolean, p: boolean) {
     enregistrer(aMesure && m, aPublicite && p);
     setRouvert(false);
     setDetail(false);
+    setMasque(true);
+    // Bandeau rouvert : le focus revient là où le visiteur l'avait laissé.
+    const retour = precedent.current;
+    precedent.current = null;
+    if (retour) requestAnimationFrame(() => retour.focus());
   }
+
+  const objets = [
+    aMesure ? "nous mesurons l’audience du site" : null,
+    aPublicite ? "nous suivons l’efficacité de nos publicités" : null,
+  ].filter(Boolean);
 
   return (
     <section
       ref={zone}
       tabIndex={-1}
       aria-labelledby="cs-consent-titre"
-      className="fixed inset-x-4 bottom-4 z-50 rounded-lg border border-line-strong bg-bg-raised p-5 shadow-float outline-none md:right-auto md:max-w-[30rem]"
+      className="cs-consent fixed inset-x-4 z-50 rounded-lg border border-line-strong bg-bg-raised p-5 shadow-float outline-none md:right-auto md:max-w-[30rem]"
     >
       <h2 id="cs-consent-titre" className="label m-0 mb-2 text-ink">
-        Cookies et mesure d’audience
+        {aMesure ? "Cookies et mesure d’audience" : "Cookies publicitaires"}
       </h2>
       <p className="body-s m-0 mb-4 text-ink-muted">
-        Avec votre accord, nous mesurons l’audience du site et nous suivons l’efficacité de nos publicités. Sans
-        accord, aucune balise de ce type n’est chargée. Vous pouvez changer d’avis à tout moment depuis le pied de
-        page.{" "}
-        <a href="/confidentialite" className="cs-focusable text-ember-text">
+        Avec votre accord, {objets.join(" et ")}. Sans accord, aucune balise de ce type n’est chargée. Vous pouvez
+        changer d’avis à tout moment depuis le pied de page.{" "}
+        <Link href="/confidentialite" className="cs-focusable text-ember-text">
           Politique de confidentialité
-        </a>
+        </Link>
       </p>
       {detail ? (
         <fieldset className="m-0 mb-4 flex flex-col gap-3 border-0 p-0">
