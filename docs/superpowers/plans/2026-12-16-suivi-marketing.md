@@ -380,21 +380,28 @@ Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
 **Files:**
 - Modify: `apps/api/contenus/admin.py`
 - Modify: `apps/api/tableau/navigation.py`
+- Create: `apps/api/templates/contenus/suivi_intro.html`
 - Create: `apps/api/contenus/migrations/0004_suivi_marketing_roles.py`
 - Modify: `apps/api/contenus/tests/test_suivi.py`
 
 - [ ] **Step 1: Ajouter les tests qui échouent**
 
-Ajouter à `apps/api/contenus/tests/test_suivi.py` (et `from django.urls import reverse` aux imports) :
+Ajouter à `apps/api/contenus/tests/test_suivi.py` (et `from django.urls import reverse` aux imports). La fiche n'existe en base qu'une fois chargée (la liste de l'admin la crée) : `_url()` la charge avant de viser sa page.
 
 ```python
 URL = "admin:contenus_suivimarketing_change"
 
 
+def _url():
+    # La fiche n'existe qu'une fois chargée (la liste de l'admin la crée) : on la crée avant de viser sa page.
+    return reverse(URL, args=[SuiviMarketing.charger().pk])
+
+
 def test_l_administrateur_active_puis_desactive(client_admin):
-    url = reverse(URL, args=[1])
+    # La liste crée la fiche et y redirige, comme en usage réel.
     liste = client_admin.get(reverse("admin:contenus_suivimarketing_changelist"))
     assert liste.status_code == 302 and liste.url.endswith("/contenus/suivimarketing/1/change/")
+    url = _url()
 
     reponse = client_admin.post(url, {"meta_actif": "on", "meta_pixel_id": "1234567890", "_save": "1"})
     assert reponse.status_code == 302
@@ -408,7 +415,7 @@ def test_l_administrateur_active_puis_desactive(client_admin):
 
 
 def test_l_admin_refuse_une_integration_active_sans_identifiant(client_admin):
-    reponse = client_admin.post(reverse(URL, args=[1]), {"ga4_actif": "on", "_save": "1"})
+    reponse = client_admin.post(_url(), {"ga4_actif": "on", "_save": "1"})
     assert reponse.status_code == 200
     assert "Obligatoire pour activer Google Analytics 4" in reponse.content.decode()
     assert SuiviMarketing.charger().ga4_actif is False
@@ -416,21 +423,28 @@ def test_l_admin_refuse_une_integration_active_sans_identifiant(client_admin):
 
 def test_l_admin_refuse_un_identifiant_mal_forme(client_admin):
     reponse = client_admin.post(
-        reverse(URL, args=[1]), {"tiktok_actif": "on", "tiktok_pixel_id": "x'; alert(1)//", "_save": "1"}
+        _url(), {"tiktok_actif": "on", "tiktok_pixel_id": "x'; alert(1)//", "_save": "1"}
     )
     assert reponse.status_code == 200
     assert SuiviMarketing.charger().tiktok_pixel_id == ""
 
 
 def test_la_page_affiche_l_aide_de_chaque_champ(client_admin):
-    page = client_admin.get(reverse(URL, args=[1])).content.decode()
+    page = client_admin.get(_url()).content.decode()
     for champ in ("meta_pixel_id", "ga4_mesure_id", "ads_conversion_id", "ads_libelle", "tiktok_pixel_id"):
         assert f'name="{champ}"' in page
-    assert "Gestionnaire d&#x27;événements de Meta" in page or "Gestionnaire d'événements de Meta" in page
+        # Unfold affiche l'aide telle quelle (texte du développeur, non échappé).
+        assert SuiviMarketing._meta.get_field(champ).help_text in page
+
+
+def test_la_page_rappelle_une_seule_fois_l_accord_du_visiteur(client_admin):
+    page = client_admin.get(_url()).content.decode()
+    assert page.count("Les balises ne se chargent qu'avec l'accord du visiteur") == 1
+    assert page.index("Les balises ne se chargent") < page.index("Meta Pixel (Facebook")
 
 
 def test_le_commercial_n_a_pas_acces_au_suivi(client_commercial):
-    assert client_commercial.get(reverse(URL, args=[1])).status_code == 403
+    assert client_commercial.get(_url()).status_code == 403
 
 
 def test_le_menu_de_l_administrateur_propose_le_suivi(client_admin):
@@ -466,6 +480,8 @@ et ajouter après `NotificationsAdmin` :
 class SuiviMarketingAdmin(FicheUniqueAdmin):
     """Une section par intégration : interrupteur, puis seulement les champs nécessaires."""
 
+    # Phrase valable pour toute la page, affichée une fois au-dessus des sections.
+    change_form_before_template = "contenus/suivi_intro.html"
     fieldsets = [
         (
             "Meta Pixel (Facebook et Instagram)",
@@ -481,13 +497,18 @@ class SuiviMarketingAdmin(FicheUniqueAdmin):
         ),
         (
             "TikTok Pixel",
-            {
-                "fields": ["tiktok_actif", "tiktok_pixel_id"],
-                "description": "Les balises ne se chargent qu'avec l'accord du visiteur (bandeau du site). "
-                "Elles n'apparaissent pas tant que l'intégration est inactive ou incomplète.",
-            },
+            {"fields": ["tiktok_actif", "tiktok_pixel_id"]},
         ),
     ]
+```
+
+Créer `apps/api/templates/contenus/suivi_intro.html` (rappel au-dessus des sections ; un fieldset vide afficherait un cadre vide dans Unfold) :
+
+```html
+{% comment %}Rappel affiché au-dessus des sections de la fiche Suivi marketing (valable pour toute la page).{% endcomment %}
+<p class="leading-relaxed max-w-4xl text-subtle mb-6">
+  Les balises ne se chargent qu'avec l'accord du visiteur (bandeau du site). Elles n'apparaissent pas tant que l'intégration est inactive ou incomplète.
+</p>
 ```
 
 Dans `apps/api/tableau/navigation.py`, après l'élément « Référencement » (le bloc `_item("Référencement", "travel_explore", ..., admin_only=True),`), ajouter :
@@ -542,7 +563,7 @@ Expected: aucune erreur (corriger le formatage avec `make format` au besoin).
 - [ ] **Step 6: Commit**
 
 ```bash
-git add apps/api/contenus/admin.py apps/api/tableau/navigation.py apps/api/contenus/migrations/0004_suivi_marketing_roles.py apps/api/contenus/tests/test_suivi.py
+git add apps/api/contenus/admin.py apps/api/templates/contenus/suivi_intro.html apps/api/tableau/navigation.py apps/api/contenus/migrations/0004_suivi_marketing_roles.py apps/api/contenus/tests/test_suivi.py
 git commit -m "Admin : rubrique Suivi marketing réservée à l'administrateur
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"

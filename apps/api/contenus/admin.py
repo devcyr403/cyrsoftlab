@@ -132,6 +132,8 @@ class NotificationsAdmin(FicheUniqueAdmin):
 class SuiviMarketingAdmin(FicheUniqueAdmin):
     """Une section par intégration : interrupteur, puis seulement les champs nécessaires."""
 
+    # Phrase valable pour toute la page, affichée une fois au-dessus des sections.
+    change_form_before_template = "contenus/suivi_intro.html"
     fieldsets = [
         (
             "Meta Pixel (Facebook et Instagram)",
@@ -147,11 +149,7 @@ class SuiviMarketingAdmin(FicheUniqueAdmin):
         ),
         (
             "TikTok Pixel",
-            {
-                "fields": ["tiktok_actif", "tiktok_pixel_id"],
-                "description": "Les balises ne se chargent qu'avec l'accord du visiteur (bandeau du site). "
-                "Elles n'apparaissent pas tant que l'intégration est inactive ou incomplète.",
-            },
+            {"fields": ["tiktok_actif", "tiktok_pixel_id"]},
         ),
     ]
 

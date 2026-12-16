@@ -150,9 +150,10 @@ def _url():
 
 
 def test_l_administrateur_active_puis_desactive(client_admin):
-    url = _url()
+    # La liste crée la fiche et y redirige, comme en usage réel.
     liste = client_admin.get(reverse("admin:contenus_suivimarketing_changelist"))
     assert liste.status_code == 302 and liste.url.endswith("/contenus/suivimarketing/1/change/")
+    url = _url()
 
     reponse = client_admin.post(url, {"meta_actif": "on", "meta_pixel_id": "1234567890", "_save": "1"})
     assert reponse.status_code == 302
@@ -184,7 +185,14 @@ def test_la_page_affiche_l_aide_de_chaque_champ(client_admin):
     page = client_admin.get(_url()).content.decode()
     for champ in ("meta_pixel_id", "ga4_mesure_id", "ads_conversion_id", "ads_libelle", "tiktok_pixel_id"):
         assert f'name="{champ}"' in page
-    assert "Gestionnaire d&#x27;événements de Meta" in page or "Gestionnaire d'événements de Meta" in page
+        # Unfold affiche l'aide telle quelle (texte du développeur, non échappé).
+        assert SuiviMarketing._meta.get_field(champ).help_text in page
+
+
+def test_la_page_rappelle_une_seule_fois_l_accord_du_visiteur(client_admin):
+    page = client_admin.get(_url()).content.decode()
+    assert page.count("Les balises ne se chargent qu'avec l'accord du visiteur") == 1
+    assert page.index("Les balises ne se chargent") < page.index("Meta Pixel (Facebook")
 
 
 def test_le_commercial_n_a_pas_acces_au_suivi(client_commercial):
