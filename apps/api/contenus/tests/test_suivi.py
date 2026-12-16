@@ -1,7 +1,8 @@
-"""Lot 8 : fiche « Suivi marketing », formats d'identifiants, API publique."""
+"""Lot 8 : fiche « Suivi marketing », formats d'identifiants, API publique, admin."""
 
 import pytest
 from django.core.exceptions import ValidationError
+from django.urls import reverse
 
 from contenus import reglages
 from contenus.models import SuiviMarketing
@@ -138,3 +139,58 @@ def test_un_enregistrement_du_suivi_rafraichit_le_site(monkeypatch, django_captu
         fiche.meta_actif = False
         fiche.save()
     assert appels == [1]
+
+
+URL = "admin:contenus_suivimarketing_change"
+
+
+def _url():
+    # La fiche n'existe qu'une fois chargée (la liste de l'admin la crée) : on la crée avant de viser sa page.
+    return reverse(URL, args=[SuiviMarketing.charger().pk])
+
+
+def test_l_administrateur_active_puis_desactive(client_admin):
+    url = _url()
+    liste = client_admin.get(reverse("admin:contenus_suivimarketing_changelist"))
+    assert liste.status_code == 302 and liste.url.endswith("/contenus/suivimarketing/1/change/")
+
+    reponse = client_admin.post(url, {"meta_actif": "on", "meta_pixel_id": "1234567890", "_save": "1"})
+    assert reponse.status_code == 302
+    assert reglages.public()["suivi"] == {"meta": {"pixel_id": "1234567890"}}
+
+    # Case décochée : désactivée, identifiant conservé.
+    reponse = client_admin.post(url, {"meta_pixel_id": "1234567890", "_save": "1"})
+    assert reponse.status_code == 302
+    assert reglages.public()["suivi"] == {}
+    assert SuiviMarketing.charger().meta_pixel_id == "1234567890"
+
+
+def test_l_admin_refuse_une_integration_active_sans_identifiant(client_admin):
+    reponse = client_admin.post(_url(), {"ga4_actif": "on", "_save": "1"})
+    assert reponse.status_code == 200
+    assert "Obligatoire pour activer Google Analytics 4" in reponse.content.decode()
+    assert SuiviMarketing.charger().ga4_actif is False
+
+
+def test_l_admin_refuse_un_identifiant_mal_forme(client_admin):
+    reponse = client_admin.post(
+        _url(), {"tiktok_actif": "on", "tiktok_pixel_id": "x'; alert(1)//", "_save": "1"}
+    )
+    assert reponse.status_code == 200
+    assert SuiviMarketing.charger().tiktok_pixel_id == ""
+
+
+def test_la_page_affiche_l_aide_de_chaque_champ(client_admin):
+    page = client_admin.get(_url()).content.decode()
+    for champ in ("meta_pixel_id", "ga4_mesure_id", "ads_conversion_id", "ads_libelle", "tiktok_pixel_id"):
+        assert f'name="{champ}"' in page
+    assert "Gestionnaire d&#x27;événements de Meta" in page or "Gestionnaire d'événements de Meta" in page
+
+
+def test_le_commercial_n_a_pas_acces_au_suivi(client_commercial):
+    assert client_commercial.get(_url()).status_code == 403
+
+
+def test_le_menu_de_l_administrateur_propose_le_suivi(client_admin):
+    page = client_admin.get(reverse("admin:index")).content.decode()
+    assert "/admin/contenus/suivimarketing/" in page
