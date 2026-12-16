@@ -1488,7 +1488,7 @@ par :
 
 ```
 - Quand vous êtes connecté, un cookie de session et un cookie de protection des formulaires sont posés.
-- Avec votre accord seulement (bandeau affiché à votre première visite, modifiable à tout moment par « Gérer mes cookies » en bas de page), le site peut charger des balises de mesure d’audience (Google Analytics) et de publicité (Meta, Google Ads, TikTok). Elles posent leurs propres cookies et reçoivent votre adresse IP, la page consultée et les étapes de votre parcours (page vue, solution consultée, réservation commencée ou confirmée). Votre choix est gardé dans votre navigateur. Sans votre accord, ces balises ne sont pas chargées. Elles ne sont jamais actives sur les pages de votre espace et sur le lien de votre rendez-vous.
+- Avec votre accord seulement, le site charge des balises de mesure d’audience (Google Analytics) et de publicité (Meta, Google Ads, TikTok). Quand l’équipe en active une, un bandeau vous propose le choix à votre première visite, et le lien « Gérer mes cookies », en bas de page, permet de le modifier à tout moment. Ces balises posent leurs propres cookies et reçoivent votre adresse IP, la page consultée et les étapes de votre parcours : page vue, solution consultée, réservation commencée ou confirmée. Sans votre accord, elles ne sont pas chargées. Elles ne le sont jamais dans votre espace ni sur le lien de votre rendez-vous. Votre choix est gardé dans votre navigateur.
 ```
 
 2. Remplacer la ligne :
@@ -1500,10 +1500,11 @@ Ces données servent à préparer et suivre vos rendez-vous, à vous répondre e
 par :
 
 ```
-Ces données servent à préparer et suivre vos rendez-vous, à vous répondre et à améliorer le site. Elles ne sont pas vendues. Les données de votre compte, de vos rendez-vous et de vos conversations ne sont pas transmises aux régies publicitaires : seules les balises acceptées par vous reçoivent les informations décrites plus haut.
+Ces données servent à préparer et suivre vos rendez-vous, à vous répondre et à améliorer le site. Elles ne sont pas vendues. Les données de votre compte, de vos rendez-vous et de vos conversations ne sont pas transmises aux régies publicitaires : seules les balises que vous avez acceptées reçoivent les informations décrites plus haut.
 ```
 
-3. Dans la liste « Prestataires », ajouter à la fin : `- Meta, Google (Analytics et Ads) et TikTok : mesure d’audience et publicité, seulement si vous les avez acceptées et si l’équipe les a activées.`
+3. Dans la liste « Prestataires », ajouter à la fin : `- Meta, Google (Analytics et Ads) et TikTok : mesure d’audience et publicité, seulement si vous les avez acceptées et si l’équipe les a activées.`
+4. Dans « Ce que nous enregistrons », remplacer « Des statistiques de visite » par « Nos propres statistiques de visite », pour ne pas les confondre avec les balises.
 
 Ces textes sont à relire par un juriste, comme le reste de la page (l'avertissement « Projet à faire valider par un juriste » est déjà affiché).
 
