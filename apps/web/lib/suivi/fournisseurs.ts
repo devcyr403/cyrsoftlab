@@ -18,9 +18,9 @@ export const DOMAINES: Record<IdFournisseur, { script: string[]; connect: string
     img: ["https://*.google-analytics.com", "https://*.googletagmanager.com"],
   },
   ads: {
-    script: ["https://www.googletagmanager.com"],
-    connect: ["https://*.g.doubleclick.net", "https://www.google.com"],
-    img: ["https://*.g.doubleclick.net", "https://www.google.com"],
+    script: ["https://www.googletagmanager.com", "https://www.googleadservices.com"],
+    connect: ["https://*.g.doubleclick.net", "https://www.google.com", "https://www.googleadservices.com"],
+    img: ["https://*.g.doubleclick.net", "https://www.google.com", "https://www.googleadservices.com"],
   },
   tiktok: {
     script: ["https://analytics.tiktok.com"],
