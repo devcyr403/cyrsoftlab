@@ -167,6 +167,13 @@ jobs:
       # réservation complète (code lu dans Mailpit), report par le lien de l'e-mail, annulation dans l'espace.
       - name: Tests de bout en bout
         run: pnpm --filter @cyrsoftlab/web test:e2e
+      # Le serveur du site appelle l'API sans passer par Caddy : en production, Django redirige ces appels vers
+      # https s'ils n'ont pas X-Forwarded-Proto (PR #26). Un relais reproduit ce comportement (après l'e2e, qui
+      # attend la neige désactivée).
+      - name: Appels internes vers l'API (redirection https de la production)
+        run: |
+          (cd apps/api && uv run python manage.py shell -c "from contenus.models import Coordonnees; from effets.models import SeasonalEffect; c = Coordonnees.charger(); c.email = 'ci-appels-internes@exemple.invalid'; c.save(); e = SeasonalEffect.objects.get(kind='neige'); e.enabled = True; e.save()")
+          pnpm --filter @cyrsoftlab/web verifier:appels-internes
       - name: Rapport
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

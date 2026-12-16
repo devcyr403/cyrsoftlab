@@ -10,7 +10,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test:e2e": "playwright test",
     "contenus:export": "tsx scripts/exporter-contenus.ts",
-    "contenus:verifier": "tsx scripts/exporter-contenus.ts --verifier"
+    "contenus:verifier": "tsx scripts/exporter-contenus.ts --verifier",
+    "verifier:appels-internes": "tsx scripts/verifier-appels-internes.ts"
   },
   "dependencies": {
     "@cyrsoftlab/tokens": "workspace:*",
