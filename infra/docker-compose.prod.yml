@@ -96,10 +96,12 @@ services:
 
   api:
     <<: *api
-    command: >
-      sh -c "python manage.py migrate --noinput &&
-             gunicorn config.asgi:application -k uvicorn_worker.UvicornWorker
-             --bind 0.0.0.0:8000 --workers ${API_WORKERS:-3} --access-logfile -"
+    # Une seule chaîne : avec un bloc YAML « > », les lignes plus indentées gardaient leur retour à la ligne
+    # et sh ne transmettait pas --bind à gunicorn (API joignable seulement depuis son propre conteneur).
+    command:
+      - sh
+      - -c
+      - python manage.py migrate --noinput && exec gunicorn config.asgi:application -k uvicorn_worker.UvicornWorker --bind 0.0.0.0:8000 --workers ${API_WORKERS:-3} --access-logfile -
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=4).status == 200 else 1)"]
       interval: 30s
