@@ -45,8 +45,8 @@ Les identifiants de balise ne sont pas des secrets : ils sont lisibles dans le H
 ### Consentement (site)
 
 - Deux catégories : « Mesure d'audience » (GA4) et « Publicité » (Meta, Google Ads, TikTok). Les statistiques anonymes internes ne dépendent pas du consentement, comme aujourd'hui.
-- Le choix est gardé dans le navigateur (`localStorage`, clé `cs-consent`) avec les deux réponses, la date en UTC et un numéro de version. Si la version du bandeau change, le choix est redemandé.
-- Le bandeau ne s'affiche que si au moins une intégration est active (sans balise, il n'y a rien à accepter) et tant qu'aucun choix n'est enregistré. Il n'a pas de croix de fermeture : fermer sans choisir équivaut à ne rien accepter. « Refuser » et « Accepter » ont le même poids visuel.
+- Le choix est gardé dans le navigateur (`localStorage`, clé `cs-consent`) avec les deux réponses, les catégories proposées, la date en UTC et un numéro de version. Si la version du bandeau change, le choix est redemandé. Il l'est aussi quand une catégorie proposée aujourd'hui ne l'était pas au moment du choix (par exemple Google Analytics activé après coup) ; en attendant la réponse, les accords déjà donnés restent valables. Un choix enregistré sans la liste des catégories proposées est traité comme si aucune ne l'avait été.
+- Le bandeau ne s'affiche que si au moins une intégration valide est active (sans balise, il n'y a rien à accepter) et tant qu'aucun choix complet n'est enregistré. Il n'a pas de croix de fermeture : fermer sans choisir équivaut à ne rien accepter. « Refuser » et « Accepter » ont le même poids visuel.
 - Un bouton « Gérer mes cookies » dans le pied de page rouvre le choix à tout moment.
 - Aucune balise n'est chargée, et aucun événement n'est mis en file, avant l'accord de sa catégorie.
 - Retrait de l'accord : les envois s'arrêtent aussitôt, les cookies connus des fournisseurs sont supprimés quand le navigateur le permet, puis la page est rechargée pour retirer les scripts de la session. Les noms de cookies à supprimer sont à contrôler dans la documentation de chaque fournisseur.

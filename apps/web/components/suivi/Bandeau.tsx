@@ -4,12 +4,13 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ds";
 import { surPageApercu } from "@/lib/effets/apercu";
-import { abonner, analyser, brut, enregistrer, EVENEMENT_OUVRIR } from "@/lib/suivi/consentement";
+import { abonner, analyser, brut, enregistrer, EVENEMENT_OUVRIR, incomplet } from "@/lib/suivi/consentement";
 import type { ConfigSuivi } from "@/lib/suivi/types";
 import "./suivi.css";
 
 /**
- * Bandeau de consentement : visible tant qu'aucun choix n'est enregistré (ou si le visiteur le rouvre).
+ * Bandeau de consentement : visible tant qu'aucun choix n'est enregistré, si une catégorie proposée aujourd'hui
+ * ne l'était pas au moment du choix (ex. Google Analytics activé après coup), ou si le visiteur le rouvre.
  * « Tout refuser » et « Tout accepter » ont le même poids. Fermer sans choisir n'est pas possible :
  * sans choix, aucune balise ne se charge.
  */
@@ -53,12 +54,13 @@ export function Bandeau({ config }: { config: ConfigSuivi }) {
     if (rouvert) zone.current?.focus();
   }, [rouvert]);
 
-  const visible = stocke !== null && (choix === null || rouvert);
+  const offre = { mesure: aMesure, publicite: aPublicite };
+  const visible = stocke !== null && (choix === null || incomplet(choix, offre) || rouvert);
   if (!aMesure && !aPublicite) return null;
   if (!visible || masque || surPageApercu()) return null;
 
   function choisir(m: boolean, p: boolean) {
-    enregistrer(aMesure && m, aPublicite && p);
+    enregistrer(aMesure && m, aPublicite && p, offre);
     setRouvert(false);
     setDetail(false);
     setMasque(true);
@@ -137,7 +139,16 @@ export function Bandeau({ config }: { config: ConfigSuivi }) {
             Enregistrer mon choix
           </Button>
         ) : (
-          <Button variant="ghost" size="sm" onClick={() => setDetail(true)}>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              // Choix redemandé pour une nouvelle catégorie : les réponses déjà données restent cochées.
+              setMesure(Boolean(choix?.mesure));
+              setPublicite(Boolean(choix?.publicite));
+              setDetail(true);
+            }}
+          >
             Personnaliser
           </Button>
         )}

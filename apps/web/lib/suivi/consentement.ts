@@ -10,19 +10,31 @@ export const EVENEMENT_CHOIX = "cs-consent";
 /** Émis (window) par « Gérer mes cookies » pour rouvrir le bandeau. */
 export const EVENEMENT_OUVRIR = "cs-consent-ouvrir";
 
-export type Choix = Record<Categorie, boolean> & { version: number; date: string };
+/** Catégories proposées au visiteur au moment de son choix. */
+export type Offre = Record<Categorie, boolean>;
 
-/** Lecture d'une valeur brute du stockage ; null si absente, illisible ou d'une autre version. */
+export type Choix = Record<Categorie, boolean> & { offre: Offre; version: number; date: string };
+
+/**
+ * Lecture d'une valeur brute du stockage ; null si absente, illisible ou d'une autre version.
+ * Une valeur sans « offre » (enregistrée avant son ajout) est lue comme si aucune catégorie n'avait été
+ * proposée : le bandeau est redemandé dès qu'une catégorie est proposée.
+ */
 export function analyser(brut: string): Choix | null {
   if (!brut) return null;
   try {
     const c = JSON.parse(brut) as Partial<Choix>;
     if (c.version !== VERSION || typeof c.mesure !== "boolean" || typeof c.publicite !== "boolean") return null;
-    return { version: c.version, mesure: c.mesure, publicite: c.publicite, date: String(c.date ?? "") };
+    const offre: Offre = { mesure: c.offre?.mesure === true, publicite: c.offre?.publicite === true };
+    return { version: c.version, mesure: c.mesure, publicite: c.publicite, offre, date: String(c.date ?? "") };
   } catch {
     return null;
   }
 }
+
+/** Une catégorie proposée aujourd'hui ne l'était pas au moment du choix : le choix est redemandé. */
+export const incomplet = (choix: Choix, proposees: Offre): boolean =>
+  (proposees.mesure && !choix.offre.mesure) || (proposees.publicite && !choix.offre.publicite);
 
 export function brut(): string {
   try {
@@ -34,9 +46,9 @@ export function brut(): string {
 
 export const lire = (): Choix | null => analyser(brut());
 
-export function enregistrer(mesure: boolean, publicite: boolean): Choix {
+export function enregistrer(mesure: boolean, publicite: boolean, offre: Offre): Choix {
   // Date en UTC (ISO 8601), comme toutes les dates du projet.
-  const choix: Choix = { version: VERSION, mesure, publicite, date: new Date().toISOString() };
+  const choix: Choix = { version: VERSION, mesure, publicite, offre, date: new Date().toISOString() };
   try {
     localStorage.setItem(CLE, JSON.stringify(choix));
   } catch {

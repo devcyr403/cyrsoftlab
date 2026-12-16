@@ -91,7 +91,8 @@ async function preparer(page: Page, choix?: { mesure: boolean; publicite: boolea
     // Seulement si aucun choix n'est enregistré : un choix fait pendant le test doit survivre au rechargement.
     await page.addInitScript((c) => {
       if (!localStorage.getItem("cs-consent")) {
-        localStorage.setItem("cs-consent", JSON.stringify({ version: 1, ...c, date: "2026-12-16T00:00:00.000Z" }));
+        const offre = { mesure: true, publicite: true };
+        localStorage.setItem("cs-consent", JSON.stringify({ version: 1, ...c, offre, date: "2026-12-16T00:00:00.000Z" }));
       }
     }, choix);
   }
@@ -194,6 +195,7 @@ test.describe("Suivi marketing", () => {
       version: 1,
       mesure: false,
       publicite: false,
+      offre: { mesure: true, publicite: true },
     });
   });
 
@@ -235,7 +237,44 @@ test.describe("Suivi marketing", () => {
       version: 1,
       mesure: true,
       publicite: true,
+      offre: { mesure: true, publicite: true },
     });
+  });
+
+  test("le bandeau revient si une catégorie proposée ne l'était pas au moment du choix", async ({ page }) => {
+    const requetes = await preparer(page);
+    // Choix fait quand seule la publicité était proposée ; Google Analytics est actif depuis.
+    await page.addInitScript(() => {
+      const choix = { version: 1, mesure: false, publicite: true, offre: { mesure: false, publicite: true } };
+      localStorage.setItem("cs-consent", JSON.stringify({ ...choix, date: "2026-12-16T00:00:00.000Z" }));
+    });
+    await page.goto("/");
+    await expect(page.getByRole("region", { name: BANDEAU })).toBeVisible();
+    // En attendant la réponse, l'accord déjà donné vaut : les balises publicitaires se chargent, pas GA4.
+    await expect.poll(() => requetes.length).toBe(3);
+    expect(requetes.some((u) => u.includes(`gtag/js?id=${ID.ads}`))).toBe(true);
+    await page.getByRole("button", { name: "Personnaliser" }).click();
+    await expect(page.getByRole("checkbox", { name: /^Publicité/ })).toBeChecked();
+    await expect(page.getByRole("checkbox", { name: /^Mesure d’audience/ })).not.toBeChecked();
+    await page.getByRole("checkbox", { name: /^Mesure d’audience/ }).check();
+    await page.getByRole("button", { name: "Enregistrer mon choix" }).click();
+    await expect(page.getByRole("region", { name: BANDEAU })).toHaveCount(0);
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem("cs-consent") ?? "{}"))).toMatchObject({
+      mesure: true,
+      publicite: true,
+      offre: { mesure: true, publicite: true },
+    });
+    await expect.poll(async () => (await appels(page)).google?.some((x) => x[1] === ID.ga4)).toBe(true);
+  });
+
+  test("un choix enregistré sans les catégories proposées est redemandé", async ({ page }) => {
+    await preparer(page);
+    await page.addInitScript(() => {
+      const choix = { version: 1, mesure: true, publicite: true, date: "2026-12-16T00:00:00.000Z" };
+      localStorage.setItem("cs-consent", JSON.stringify(choix));
+    });
+    await page.goto("/");
+    await expect(page.getByRole("region", { name: BANDEAU })).toBeVisible();
   });
 
   test("un événement émis avant le choix n'est pas rejoué à l'acceptation", async ({ page }) => {
