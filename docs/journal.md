@@ -583,4 +583,25 @@ Le slogan d'essai est resté visible environ une minute.
 ### Reste
 
 - Remplir la rubrique Site de l'admin : coordonnées (e-mail, téléphone, WhatsApp), mentions légales (raison sociale, siège, hébergeur, directeur de la publication), codes de vérification Google et Bing si besoin.
-- Le test en CI du cas `SECURE_SSL_REDIRECT` et les points ouverts des entrées précédentes restent à faire.
+- ~~Le test en CI du cas `SECURE_SSL_REDIRECT`~~ : fait, voir l'entrée suivante. Les points ouverts des entrées précédentes restent à faire.
+
+## 16 décembre 2026 : test en CI des appels internes (PR #29)
+
+Le défaut de la PR #26 ne se voyait qu'en production : l'e2e tourne avec les réglages de développement, sans `SECURE_SSL_REDIRECT`.
+
+`apps/web/scripts/verifier-appels-internes.ts` (`pnpm --filter @cyrsoftlab/web verifier:appels-internes`) tourne dans le job e2e, après Playwright :
+
+1. un relais devant l'API de test répond 301 à toute requête sans `X-Forwarded-Proto: https`, et transmet les autres ;
+2. une seconde instance du site (`next start`, port 3300) est branchée sur ce relais ;
+3. après vidage du cache « site », `/mentions-legales` doit afficher l'e-mail de la fiche Coordonnées et recevoir la configuration de la neige.
+
+Échec si un appel est refusé, si l'une des deux données manque, ou si `/api/site` ou `/api/effets/saisonniers` n'est pas passé par le relais. L'étape pose l'e-mail et active la neige juste avant le script ; elle vient après Playwright, dont un test attend la neige désactivée.
+
+### Vérifié
+
+- CI de la PR #29 : « OK : 3 appels internes avec X-Forwarded-Proto: https, aucun refusé. »
+- En local, contre une fausse API et avec l'en-tête retiré de `fetchInterne` : échec, avec les appels refusés et les deux données manquantes listés. Fichier remis ensuite.
+
+### Limite
+
+Le relais des erreurs (`POST /api/erreurs`) n'est pas couvert : il faudrait provoquer une erreur serveur dans le site.
