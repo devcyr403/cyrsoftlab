@@ -44,7 +44,7 @@ Branche : `lot-7/administration`, partie de `main` (lots 1 à 6 fusionnés).
 - [x] La page « À compléter » liste ce qui manque avant le lancement (pytest).
 - [x] Le site fonctionne avec l'API arrêtée : textes d'origine, pages en 200 (essai local avec une API injoignable ; le build de la CI se fait sans API).
 - [ ] Inspection du serveur faite et montage choisi avec Dev. En attente : l'accès SSH `dev@189.105.37.90` m'est refusé (clé publique). `docs/lancement.md` décrit les deux montages.
-- [ ] Tests (pytest, Playwright, axe) et CI passent. En local : 178 tests pytest, Playwright et axe sur Chrome, Chrome mobile, WebKit, iPhone et iPad. Firefox ne démarre pas sur la machine locale ; la CI le couvre.
+- [x] Tests (pytest, Playwright, axe) et CI passent : run 49687195267 vert (API, site, Playwright sur six navigateurs dont Firefox, axe, Lighthouse, images Docker, sauvegarde et restauration).
 
 ## Écarts et limites
 
