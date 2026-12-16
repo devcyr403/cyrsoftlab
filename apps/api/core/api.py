@@ -39,10 +39,12 @@ from assistant.api import router as assistant_router  # noqa: E402
 from booking.api import router as booking_router  # noqa: E402
 from contenus.api import router as site_router  # noqa: E402
 from core.errors import router as errors_router  # noqa: E402
+from effets.api import router as effets_router  # noqa: E402
 
 api.add_router("/comptes", accounts_router)
 api.add_router("/reservation", booking_router)
 api.add_router("/statistiques", analytics_router)
 api.add_router("/assistant", assistant_router)
 api.add_router("/erreurs", errors_router)
+api.add_router("/effets", effets_router)
 api.add_router("/site", site_router)

@@ -1,0 +1,120 @@
+{% comment %}
+  Aperçu en direct d'un effet saisonnier, au-dessus du formulaire. Le site est chargé dans un cadre
+  (/apercu-effets) et reçoit les réglages du formulaire par postMessage : rien n'est enregistré
+  tant qu'on n'a pas cliqué sur « Enregistrer ». Garde les règles Jour/Nuit et la taille d'écran.
+{% endcomment %}
+<section class="cs-apercu" aria-labelledby="cs-apercu-titre" data-kind="{{ original.kind }}" data-origin="{{ apercu_origin }}">
+  <div class="cs-apercu__bar">
+    <h2 id="cs-apercu-titre">Aperçu en direct</h2>
+    <div class="cs-apercu__tools">
+      <div role="group" aria-label="Mode d'affichage" class="cs-apercu__seg">
+        <button type="button" data-theme-btn="nuit" aria-pressed="true">Nuit</button>
+        <button type="button" data-theme-btn="jour" aria-pressed="false">Jour</button>
+      </div>
+      <div role="group" aria-label="Taille de l'écran" class="cs-apercu__seg">
+        <button type="button" data-width-btn="390" aria-pressed="false">Mobile</button>
+        <button type="button" data-width-btn="820" aria-pressed="false">Tablette</button>
+        <button type="button" data-width-btn="0" aria-pressed="true">Ordinateur</button>
+      </div>
+    </div>
+  </div>
+  <div class="cs-apercu__stage">
+    <iframe class="cs-apercu__frame" title="Aperçu de l'effet sur le site" src="{{ apercu_origin }}/apercu-effets" loading="lazy"></iframe>
+  </div>
+  <p class="cs-apercu__note">Les réglages non enregistrés s'appliquent ici tout de suite. L'aperçu ignore l'activation, la programmation, les appareils et les pages choisis.</p>
+</section>
+
+<style>
+  .cs-apercu { position: sticky; top: 0; z-index: 20; margin-bottom: 1.5rem; padding: 1rem; border: 1px solid var(--color-base-200); border-radius: .75rem; background: var(--color-base-50); }
+  .dark .cs-apercu { border-color: var(--color-base-700); background: var(--color-base-900); }
+  .cs-apercu__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .75rem; }
+  .cs-apercu__bar h2 { margin: 0; font-size: 1rem; font-weight: 700; }
+  .cs-apercu__tools { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .cs-apercu__seg { display: inline-flex; border: 1px solid var(--color-base-300); border-radius: .5rem; overflow: hidden; }
+  .cs-apercu__seg button { padding: .375rem .75rem; font-size: .8125rem; font-weight: 600; background: transparent; cursor: pointer; }
+  .cs-apercu__seg button[aria-pressed="true"] { background: var(--color-primary-600); color: var(--color-primary-950); }
+  .cs-apercu__seg button:focus-visible { outline: 2px solid var(--color-primary-500); outline-offset: -2px; }
+  .cs-apercu__stage { display: flex; justify-content: center; height: 260px; border-radius: .5rem; overflow: hidden; background: var(--color-base-100); }
+  .cs-apercu__frame { width: 100%; height: 100%; border: 0; transition: width .2s ease; }
+  .cs-apercu__note { margin: .5rem 0 0; font-size: .8125rem; color: var(--color-base-500); }
+  .cs-range { width: 100%; max-width: 28rem; accent-color: var(--color-primary-600); }
+  .cs-range-out { margin-left: .75rem; font-variant-numeric: tabular-nums; font-weight: 600; }
+  @media (prefers-reduced-motion: reduce) { .cs-apercu__frame { transition: none; } }
+</style>
+
+<script>
+(function () {
+  var root = document.querySelector(".cs-apercu");
+  if (!root) return;
+  var frame = root.querySelector("iframe");
+  var origin = root.dataset.origin;
+  var kind = root.dataset.kind;
+  var theme = "nuit";
+  var ready = false;
+  var timer = 0;
+
+  function el(name) { return document.getElementById("id_" + name); }
+  function num(name) { var e = el(name); return e ? parseFloat(e.value) : NaN; }
+  function checked(name) { var e = el(name); return !!(e && e.checked); }
+
+  function config() {
+    return {
+      kind: kind,
+      intensity: el("intensity").value,
+      densityPct: num("density_pct"),
+      maxParticles: num("max_particles"),
+      sizeMin: num("size_min"),
+      sizeMax: num("size_max"),
+      speedPct: num("speed_pct"),
+      opacityPct: num("opacity_pct"),
+      colorNight: (el("color_night").value || "").trim(),
+      colorDay: (el("color_day").value || "").trim(),
+      windPct: num("wind_pct"),
+      devices: ["mobile", "tablet", "desktop"],
+      pages: null, start: null, end: null
+    };
+  }
+
+  function send() {
+    if (!ready || !frame.contentWindow) return;
+    frame.contentWindow.postMessage({ type: "cs-effet-apercu", config: config(), theme: theme }, origin);
+  }
+  function later() { clearTimeout(timer); timer = setTimeout(send, 60); }
+
+  window.addEventListener("message", function (e) {
+    if (e.source !== frame.contentWindow || !e.data || e.data.type !== "cs-effet-apercu-pret") return;
+    ready = true;
+    send();
+  });
+
+  // Valeur affichée à côté des curseurs.
+  document.querySelectorAll(".cs-range").forEach(function (input) {
+    var out = document.createElement("output");
+    out.className = "cs-range-out";
+    out.htmlFor = input.id;
+    input.insertAdjacentElement("afterend", out);
+    var unit = input.name.endsWith("_pct") ? " %" : input.name.indexOf("size_") === 0 ? " px" : "";
+    function show() { out.textContent = input.value + unit; }
+    input.addEventListener("input", show);
+    show();
+  });
+
+  var form = document.getElementById("{{ opts.model_name }}_form");
+  ["input", "change"].forEach(function (type) { form.addEventListener(type, later); });
+
+  root.querySelectorAll("[data-theme-btn]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      theme = b.dataset.themeBtn;
+      root.querySelectorAll("[data-theme-btn]").forEach(function (o) { o.setAttribute("aria-pressed", String(o === b)); });
+      send();
+    });
+  });
+  root.querySelectorAll("[data-width-btn]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var w = parseInt(b.dataset.widthBtn, 10);
+      frame.style.width = w ? w + "px" : "100%";
+      root.querySelectorAll("[data-width-btn]").forEach(function (o) { o.setAttribute("aria-pressed", String(o === b)); });
+    });
+  });
+})();
+</script>

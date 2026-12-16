@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
 import { Launcher } from "@/components/assistant/Launcher";
+import { EffetsSaisonniers } from "@/components/effets/EffetsSaisonniers";
 import { Track } from "@/components/stats/Track";
 import { SITE } from "@/lib/site";
 import { getSite } from "@/lib/site-data";
@@ -67,6 +69,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {children}
         <Track name="visite" once />
         <Launcher />
+        <Suspense fallback={null}>
+          <EffetsSaisonniers />
+        </Suspense>
       </body>
     </html>
   );

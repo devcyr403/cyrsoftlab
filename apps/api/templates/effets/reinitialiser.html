@@ -1,0 +1,15 @@
+{% extends 'tableau/_page.html' %}
+
+{% block subtitle %}<p class="cs-dash__sub">Tous les réglages reviennent aux valeurs d'origine et l'effet est désactivé.</p>{% endblock %}
+
+{% block body %}
+  <section class="cs-card">
+    <form class="cs-form" method="post">
+      {% csrf_token %}
+      <div class="cs-btns">
+        <button class="cs-btn cs-btn--ember" type="submit">Oui, rétablir</button>
+        <a class="cs-btn cs-btn--ghost" href="{% url 'admin:effets_seasonaleffect_change' effet.pk %}">Garder mes réglages</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}

@@ -28,6 +28,7 @@ ADMIN_APPS = [
     "notifications",
     "analytics",
     "assistant",
+    "effets",
     "contenus",
     "admin",
     "mfa",
