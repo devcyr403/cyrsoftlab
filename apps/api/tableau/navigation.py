@@ -138,6 +138,12 @@ def sidebar() -> dict:
                         admin_only=True,
                     ),
                     _item(
+                        "Effets saisonniers",
+                        "ac_unit",
+                        "admin:effets_seasonaleffect_changelist",
+                        admin_only=True,
+                    ),
+                    _item(
                         "Journal des envois",
                         "mail",
                         "admin:notifications_notificationlog_changelist",

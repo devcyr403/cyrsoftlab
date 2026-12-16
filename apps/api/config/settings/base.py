@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     "analytics",
     "tableau",
     "assistant",
+    "effets",
 ]
 
 MIDDLEWARE = [
