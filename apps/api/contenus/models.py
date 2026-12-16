@@ -288,11 +288,13 @@ class Notifications(Unique):
 # Ces identifiants sont insérés dans des adresses de script et dans du JavaScript : les formats ci-dessous
 # sont volontairement larges, mais n'admettent aucun caractère qui permettrait de sortir d'une chaîne.
 # \Z (et non $) : « $ » accepterait un saut de ligne final.
-FORMAT_META = RegexValidator(r"^\d{10,20}\Z", "Identifiant du pixel : 10 à 20 chiffres.")
+FORMAT_META = RegexValidator(r"^[0-9]{10,20}\Z", "Identifiant du pixel : 10 à 20 chiffres.")
 FORMAT_GA4 = RegexValidator(
     r"^G-[A-Z0-9]{6,12}\Z", "Identifiant de mesure : G- suivi de 6 à 12 lettres majuscules ou chiffres."
 )
-FORMAT_ADS_ID = RegexValidator(r"^AW-\d{6,12}\Z", "Identifiant de conversion : AW- suivi de 6 à 12 chiffres.")
+FORMAT_ADS_ID = RegexValidator(
+    r"^AW-[0-9]{6,12}\Z", "Identifiant de conversion : AW- suivi de 6 à 12 chiffres."
+)
 FORMAT_ADS_LIBELLE = RegexValidator(
     r"^[A-Za-z0-9_-]{6,40}\Z", "Libellé : 6 à 40 lettres, chiffres, tirets ou tirets bas."
 )
@@ -309,12 +311,12 @@ class SuiviMarketing(Unique):
 
     meta_actif = models.BooleanField("Meta Pixel actif", default=False)
     meta_pixel_id = models.CharField(
-        "identifiant du pixel",
+        "identifiant du pixel Meta",
         max_length=20,
         blank=True,
         validators=[FORMAT_META],
         help_text="Dans le Gestionnaire d'événements de Meta, ouvrez votre pixel : l'identifiant est le "
-        "nombre affiché sous son nom. Contrôle ensuite avec l'extension Meta Pixel Helper.",
+        "nombre affiché sous son nom. À contrôler ensuite avec l'extension Meta Pixel Helper.",
     )
     ga4_actif = models.BooleanField("Google Analytics 4 actif", default=False)
     ga4_mesure_id = models.CharField(
@@ -323,7 +325,7 @@ class SuiviMarketing(Unique):
         blank=True,
         validators=[FORMAT_GA4],
         help_text="Dans Google Analytics : Administration, Flux de données, votre flux web. L'identifiant "
-        "commence par G-. Contrôle ensuite avec DebugView.",
+        "commence par G-. À contrôler ensuite avec DebugView.",
     )
     ads_actif = models.BooleanField("Google Ads actif", default=False)
     ads_conversion_id = models.CharField(
@@ -344,12 +346,12 @@ class SuiviMarketing(Unique):
     )
     tiktok_actif = models.BooleanField("TikTok Pixel actif", default=False)
     tiktok_pixel_id = models.CharField(
-        "identifiant du pixel",
+        "identifiant du pixel TikTok",
         max_length=30,
         blank=True,
         validators=[FORMAT_TIKTOK],
         help_text="Dans TikTok Ads Manager : Outils, Événements, votre pixel. L'identifiant est une suite de "
-        "lettres majuscules et de chiffres. Contrôle ensuite avec TikTok Pixel Helper.",
+        "lettres majuscules et de chiffres. À contrôler ensuite avec TikTok Pixel Helper.",
     )
 
     class Meta:
