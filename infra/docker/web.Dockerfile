@@ -20,27 +20,9 @@ EXPOSE 3000
 CMD ["sh", "-c", "pnpm tokens && pnpm --filter @cyrsoftlab/web dev"]
 
 FROM deps AS build
-# Les variables NEXT_PUBLIC_* sont figées dans le site au moment du build (deploy.yml les passe).
+# Seule l'adresse publique est figée au build ; le reste (nom, coordonnées, textes) vient de l'admin.
 ARG NEXT_PUBLIC_SITE_URL=
-ARG NEXT_PUBLIC_CONTACT_EMAIL=
-ARG NEXT_PUBLIC_CONTACT_WHATSAPP=
-ARG NEXT_PUBLIC_CONTACT_PHONE=
-ARG NEXT_PUBLIC_CONTACT_CITY=
-ARG NEXT_PUBLIC_LEGAL_NAME=
-ARG NEXT_PUBLIC_LEGAL_ADDRESS=
-ARG NEXT_PUBLIC_LEGAL_ID=
-ARG NEXT_PUBLIC_PUBLISHER=
-ARG NEXT_PUBLIC_HOST_NAME=
-ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL \
-    NEXT_PUBLIC_CONTACT_EMAIL=$NEXT_PUBLIC_CONTACT_EMAIL \
-    NEXT_PUBLIC_CONTACT_WHATSAPP=$NEXT_PUBLIC_CONTACT_WHATSAPP \
-    NEXT_PUBLIC_CONTACT_PHONE=$NEXT_PUBLIC_CONTACT_PHONE \
-    NEXT_PUBLIC_CONTACT_CITY=$NEXT_PUBLIC_CONTACT_CITY \
-    NEXT_PUBLIC_LEGAL_NAME=$NEXT_PUBLIC_LEGAL_NAME \
-    NEXT_PUBLIC_LEGAL_ADDRESS=$NEXT_PUBLIC_LEGAL_ADDRESS \
-    NEXT_PUBLIC_LEGAL_ID=$NEXT_PUBLIC_LEGAL_ID \
-    NEXT_PUBLIC_PUBLISHER=$NEXT_PUBLIC_PUBLISHER \
-    NEXT_PUBLIC_HOST_NAME=$NEXT_PUBLIC_HOST_NAME
+ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL
 COPY apps/web/ apps/web/
 # public/ peut être vide (robots.txt et sitemap.xml sont générés) : l'étape prod le copie quand même.
 RUN mkdir -p apps/web/public && pnpm tokens && pnpm --filter @cyrsoftlab/web build

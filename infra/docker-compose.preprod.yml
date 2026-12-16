@@ -24,6 +24,9 @@ x-api: &api
     REDIS_URL: redis://redis:6379/2
     EMAIL_BACKEND: django.core.mail.backends.console.EmailBackend
     SENTRY_ENVIRONMENT: preprod
+    WEB_INTERNAL_URL: http://preprod-web:3000
+  volumes:
+    - media-preprod:/app/media
   networks: [prod]
 
 services:
@@ -34,6 +37,7 @@ services:
     environment:
       API_INTERNAL_URL: http://preprod-api:8000
       NEXT_PUBLIC_SITE_URL: https://preprod.${DOMAIN}
+      REVALIDATION_SECRET: ${REVALIDATION_SECRET:?REVALIDATION_SECRET manquant}
     networks: [prod]
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/"]
@@ -62,4 +66,10 @@ services:
 networks:
   prod:
     name: cyrsoftlab_default
+    external: true
+
+volumes:
+  # Déclaré par la pile de production (Caddy le sert sous preprod.DOMAIN/media/).
+  media-preprod:
+    name: cyrsoftlab_media-preprod
     external: true
