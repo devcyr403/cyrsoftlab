@@ -524,3 +524,38 @@ Retour en arrière : remettre le tag `avant-maj` (ou `avant-neige`) sur `ghcr.io
 - Vérifier l'aperçu de l'admin sur le site réel.
 - Ajouter `args: NEXT_PUBLIC_SITE_URL` au service `web` du compose pour ne plus dépendre de l'option en ligne de commande.
 - Firefox en CI et Lighthouse CI avec l'effet actif, jamais lancés.
+
+## 16 décembre 2026 : neige activée, appels internes vers l'API corrigés (PR #26)
+
+### Constat
+
+La neige a été activée dans l'admin de production (réglages par défaut : intensité moyenne, tout le site, tous les appareils, sans date de fin). `GET /api/effets/saisonniers` la renvoyait, mais aucun canvas n'apparaissait sur le site.
+
+Cause : le serveur Next.js appelle l'API sur le réseau Docker (`http://api:8000`), sans passer par Caddy. Django, avec `SECURE_SSL_REDIRECT`, répondait 301 vers `https://api:8000/...`, que rien ne sert. Relevé depuis le conteneur web :
+
+| Appel | Sans en-tête | Avec `X-Forwarded-Proto: https` |
+| --- | --- | --- |
+| `GET /api/site` | 301 | 200 |
+| `GET /api/effets/saisonniers` | 301 | 200 |
+
+Le défaut touchait aussi les contenus de l'admin (le site affichait les textes et réglages de repli depuis la mise en ligne) et le relais des erreurs du serveur vers GlitchTip (`POST /api/erreurs`).
+
+### Correctif
+
+`apps/web/lib/api-interne.ts` : `fetchInterne()` pose `X-Forwarded-Proto: https` sur les appels internes. `lib/site-data.ts`, `lib/effets/serveur.ts` et `instrumentation.ts` l'utilisent. Aucun changement côté API. Fusionné par la PR #26 (`e45cdb7`).
+
+### Déploiement
+
+Serveur passé sur `e45cdb7`, image web reconstruite avec `--build-arg NEXT_PUBLIC_SITE_URL=https://cyrsoftlab.com`, puis `up -d --no-deps --wait web`. Caddy, l'API et le `.env` n'ont pas été touchés. L'image précédente n'a pas été gardée sous un tag `avant-maj` avant le build : le seul tag de retour disponible reste `avant-neige`, antérieur aux effets.
+
+### Vérifié
+
+- Journaux de l'API après le redémarrage : `GET /api/site` et `GET /api/effets/saisonniers` en 200 depuis le conteneur web.
+- Chromium (Playwright) sur `/confidentialite` : canvas plein écran présent, `aria-hidden="true"`, `pointer-events: none`, environ 3 000 pixels de flocons dessinés après 4 secondes.
+- `/`, `/reserver`, `/mentions-legales`, `/api/health` : 200 ; `/solutions` : 307 vers `/#solutions` (prévu) ; sitemap en `https://cyrsoftlab.com/sitemap.xml`.
+
+### Reste
+
+- Vérifier à l'écran que les textes saisis dans la rubrique Site de l'admin s'affichent.
+- Un test qui couvrirait ce cas en CI : l'e2e tourne sans `SECURE_SSL_REDIRECT`, il ne pouvait pas voir le défaut.
+- Points encore ouverts de l'entrée précédente : `args` du service `web` dans le compose, aperçu de l'admin, Firefox et Lighthouse CI avec l'effet actif.
