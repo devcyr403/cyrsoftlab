@@ -88,7 +88,10 @@ def ics(appointment: Appointment, *, cancel: bool = False) -> bytes:
 
 
 def team_recipients(appointment: Appointment) -> list[str]:
-    return [settings.TEAM_ALERT_EMAIL] if settings.TEAM_ALERT_EMAIL else [appointment.host.email]
+    from contenus.reglages import email_alertes
+
+    alertes = email_alertes()
+    return [alertes] if alertes else [appointment.host.email]
 
 
 def build(appointment: Appointment, kind: str, audience: str, event: str = "") -> EmailMultiAlternatives:
@@ -120,11 +123,13 @@ def build(appointment: Appointment, kind: str, audience: str, event: str = "") -
 
 
 def staff_recipients() -> list[str]:
-    """Alertes de l'assistant : TEAM_ALERT_EMAIL, sinon les membres actifs de l'équipe."""
+    """Alertes de l'assistant : adresse des alertes (admin, sinon TEAM_ALERT_EMAIL), sinon toute l'équipe."""
     from django.contrib.auth import get_user_model
 
-    if settings.TEAM_ALERT_EMAIL:
-        return [settings.TEAM_ALERT_EMAIL]
+    from contenus.reglages import email_alertes
+
+    if alertes := email_alertes():
+        return [alertes]
     return list(
         get_user_model().objects.filter(is_staff=True, is_active=True).values_list("email", flat=True)
     )
