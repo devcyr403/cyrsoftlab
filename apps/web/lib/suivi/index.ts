@@ -57,9 +57,19 @@ export function initialiser(c: ConfigSuivi): void {
   });
 }
 
-/** À chaque page affichée : chargement des balises autorisées (première fois) ou page vue, puis événements en attente. */
+/**
+ * À chaque page affichée : chargement des balises autorisées (première fois) ou page vue, puis événements en attente.
+ * Page muette atteinte par un lien interne alors que des balises sont chargées : leurs scripts liraient l'adresse
+ * et feraient leurs envois automatiques. La page est rechargée en entier, donc sans balise (pas de boucle : rien
+ * n'est chargé sur une page muette). Sans balise chargée, les événements en attente sont abandonnés.
+ */
 export function pageAffichee(): void {
-  if (!initialise || pageMuette()) return;
+  if (!initialise) return;
+  if (pageMuette()) {
+    if (charges.size > 0) window.location.reload();
+    else attente.length = 0;
+    return;
+  }
   for (const id of IDS) {
     if (!autorise(id)) continue;
     if (charges.has(id)) FOURNISSEURS[id].envoyer(config, "page", "");

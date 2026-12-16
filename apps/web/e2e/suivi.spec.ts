@@ -338,9 +338,35 @@ test.describe("Suivi marketing", () => {
     expect(requetes).toEqual([]);
   });
 
+  test("la navigation interne vers une page publique envoie une page vue à chaque balise", async ({ page }) => {
+    const requetes = await preparer(page, { mesure: true, publicite: true });
+    await page.goto("/");
+    await expect.poll(() => requetes.length).toBe(3);
+    await expect.poll(async () => (await appels(page)).tiktok?.length).toBe(1);
+    // Marqueur effacé par un rechargement complet : la suite doit rester une navigation interne.
+    await page.evaluate(() => ((window as unknown as { marqueur: boolean }).marqueur = true));
+    await page.locator('footer a[href="/solutions/restauration"]').click();
+    await expect(page).toHaveURL(/\/solutions\/restauration$/);
+    await expect.poll(async () => (await appels(page)).tiktok?.filter((x) => x[0] === "page").length).toBe(2);
+    expect(await page.evaluate(() => (window as unknown as { marqueur?: boolean }).marqueur)).toBe(true);
+    const a = await appels(page);
+    expect(a.meta?.filter((x) => x[1] === "PageView")).toHaveLength(2);
+    const pagesVues = a.google?.filter((x) => x[1] === "page_view") ?? [];
+    expect(pagesVues).toHaveLength(2);
+    expect(pagesVues[1]?.[2]).toMatchObject({ page_location: "http://localhost:3200/solutions/restauration" });
+    // Google Ads ne reçoit pas de page vue ; aucun script n'est rechargé.
+    expect(a.google?.filter((x) => x[0] === "event" && x[1] !== "page_view" && x[1] !== "view_item")).toEqual([]);
+    expect(requetes).toHaveLength(3);
+  });
+
   test("les pages privées n'envoient rien", async ({ page }) => {
     const requetes = await preparer(page, { mesure: true, publicite: true });
     await page.goto("/mon-espace");
+    await page.waitForTimeout(1_000);
+    expect(requetes).toEqual([]);
+    expect(await appels(page)).toEqual(AUCUN_APPEL);
+    // Lien d'un rendez-vous (jeton dans l'adresse), même avec l'accord : aucune balise.
+    await page.goto("/rendez-vous/jeton-de-test");
     await page.waitForTimeout(1_000);
     expect(requetes).toEqual([]);
     expect(await appels(page)).toEqual(AUCUN_APPEL);
@@ -363,7 +389,7 @@ test.describe("Suivi marketing", () => {
 
   test("la réservation confirmée déclenche la conversion", async ({ page }, info) => {
     test.setTimeout(120_000);
-    await preparer(page, { mesure: true, publicite: true });
+    const requetes = await preparer(page, { mesure: true, publicite: true });
     await page.emulateMedia({ reducedMotion: "reduce" });
     const email = `e2e-suivi-${Date.now()}@exemple.tg`;
 
@@ -403,6 +429,17 @@ test.describe("Suivi marketing", () => {
     expect(a.google?.filter((x) => x[1] === "conversion")).toHaveLength(1);
     expect(a.google?.filter((x) => x[1] === "generate_lead")).toHaveLength(1);
     expect(a.tiktok?.filter((x) => x[1] === "SubmitForm")).toHaveLength(1);
+
+    // Lien « votre espace » de l'écran de confirmation : navigation interne vers une page muette, balises
+    // chargées. La page se recharge en entier (le marqueur disparaît) et n'a plus aucune balise.
+    await page.evaluate(() => ((window as unknown as { marqueur: boolean }).marqueur = true));
+    await Promise.all([page.waitForEvent("load"), page.getByRole("link", { name: "votre espace" }).click()]);
+    await expect(page).toHaveURL(/\/mon-espace$/);
+    requetes.length = 0;
+    await page.waitForTimeout(1_000);
+    expect(await page.evaluate(() => (window as unknown as { marqueur?: boolean }).marqueur)).toBeUndefined();
+    expect(await appels(page)).toEqual(AUCUN_APPEL);
+    expect(requetes).toEqual([]);
   });
 
   test("une intégration désactivée cesse de se déclencher, les autres continuent", async ({ page, context }) => {
