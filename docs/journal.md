@@ -395,7 +395,7 @@ Lots 1 à 6 fusionnés dans `main` avec l'accord de Dev. Branche `lot-7/administ
 
 ## 16 décembre 2026 : effets saisonniers (neige)
 
-Branche `effets/neige`, partie de `main`, travaillée dans un worktree séparé (`../cyrsoftlab-effets`) parce qu'une autre session préparait le lot 7 dans le dossier principal. Détail, réglages, mesures et écarts : `docs/effets-saisonniers.md`. Rien n'est fusionné dans `main`.
+Branche `effets/neige`, partie de `main`, travaillée dans un worktree séparé (`../cyrsoftlab-effets`) parce qu'une autre session préparait le lot 7 dans le dossier principal. Détail, réglages, mesures et écarts : `docs/effets-saisonniers.md`. Fusionnée dans `main` par la PR #21 (`50afa29`).
 
 ### Ce qui est fait
 
@@ -469,3 +469,58 @@ Vérifié depuis l'extérieur : pages publiques, `/api/health`, `robots.txt` et 
 - Comptes Uptime Kuma et GlitchTip, `SENTRY_DSN`.
 - Redémarrage système en attente : à planifier avec les autres projets du serveur.
 - Liste complète : `docs/a-renseigner.md`.
+
+## 16 décembre 2026 : neige en production
+
+Mise à jour du conteneur web sur le VPS pour livrer les effets saisonniers (PR #21). La neige reste désactivée : elle s'active depuis l'admin.
+
+### Constat avant la mise à jour
+
+- L'API était à jour : `GET /api/effets/saisonniers` répondait 200 avec `{"effets": []}`, la migration `effets` étant appliquée.
+- Le web ne l'était pas : `/apercu-effets` répondait 404, l'image avait été construite avant la fusion des effets.
+- `robots.txt` annonçait `http://localhost:3000/sitemap.xml`. Le service `web` de `docker-compose.prod.yml` n'a pas de `build.args` : une image construite sur le serveur sans `--build-arg NEXT_PUBLIC_SITE_URL` prend l'adresse par défaut du code. Seul le workflow de déploiement passait cet argument.
+
+### Déroulé
+
+1. Dépôt du serveur déjà sur `83feb57`, arbre propre.
+2. Image web actuelle gardée sous le tag `cyrsoftlab-web:avant-neige`.
+3. Reconstruction du web avec `--build-arg NEXT_PUBLIC_SITE_URL=https://cyrsoftlab.com` (une dizaine de minutes sur le serveur), puis `up -d --no-deps --wait web`.
+4. Conteneur Caddy recréé (`--force-recreate`) pour lire le `Caddyfile` à jour : `/apercu-effets` seul peut être encadré par l'admin. Un montage de fichier unique peut ne pas suivre un fichier remplacé par `git pull`.
+
+L'API, les migrations et le `.env` n'ont pas été touchés.
+
+### Vérifié depuis l'extérieur
+
+- `/apercu-effets` : 200, `X-Frame-Options: SAMEORIGIN`, `frame-ancestors 'self'`.
+- `/confidentialite` : 200, `DENY`, `frame-ancestors 'none'`.
+- `/api/health` et `/api/effets/saisonniers` : 200.
+- `robots.txt` : `Disallow: /apercu-effets` et sitemap en `https://cyrsoftlab.com/sitemap.xml`.
+- Page d'accueil : aucune requête vers `/api/effets` (effet désactivé, rien n'est chargé).
+- `/admin/login/` : 302.
+
+### Écarts
+
+- L'aperçu de l'admin n'a pas été regardé à l'écran (connexion requise). En-têtes et `SITE_URL` sont corrects.
+- `/api/*` renvoie maintenant `X-Frame-Options: DENY` en double (valeurs identiques). Cause non cherchée.
+- Pas de déploiement automatique : la mise à jour se fait à la main, comme pour la mise en ligne.
+
+### Mettre à jour le web sur le serveur
+
+Depuis `~/cyrsoftlab/infra`, avec `C="docker compose --env-file ../.env -f docker-compose.prod.yml -f docker-compose.nginx.yml"` :
+
+```
+git pull --ff-only
+docker tag ghcr.io/devcyr403/cyrsoftlab-web:latest cyrsoftlab-web:avant-maj
+$C build --build-arg NEXT_PUBLIC_SITE_URL=https://cyrsoftlab.com web
+$C up -d --no-deps --wait web
+$C up -d --no-deps --force-recreate --wait caddy   # seulement si le Caddyfile a changé
+```
+
+Retour en arrière : remettre le tag `avant-maj` (ou `avant-neige`) sur `ghcr.io/devcyr403/cyrsoftlab-web:latest`, puis `$C up -d --no-deps web`.
+
+### Reste
+
+- Activer et régler la neige dans l'admin (Réglages, Effets saisonniers) ; décocher « Activé » pour la couper tout de suite.
+- Vérifier l'aperçu de l'admin sur le site réel.
+- Ajouter `args: NEXT_PUBLIC_SITE_URL` au service `web` du compose pour ne plus dépendre de l'option en ligne de commande.
+- Firefox en CI et Lighthouse CI avec l'effet actif, jamais lancés.
