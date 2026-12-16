@@ -14,7 +14,8 @@
 
 (securite) {
 	header {
-		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		# Sans includeSubDomains : d'autres projets utilisent des sous-domaines de cyrsoftlab.com sur ce serveur.
+		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options "nosniff"
 		X-Frame-Options "DENY"
 		Referrer-Policy "strict-origin-when-cross-origin"

@@ -7,5 +7,8 @@
 # Dans ../.env : SITE_SCHEME=http et PROXIES_DE_CONFIANCE=172.16.0.0/12 (réseaux Docker d'où arrive nginx).
 services:
   caddy:
+    environment:
+      # Caddy ne demande aucun certificat dans ce montage ; .invalid est un domaine réservé, jamais joint.
+      ACME_EMAIL: ${ACME_EMAIL:-acme-inutilise@exemple.invalid}
     ports: !override
       - "127.0.0.1:8080:80"

@@ -42,7 +42,8 @@ services:
     logging: *logging
     environment:
       DOMAIN: ${DOMAIN:?DOMAIN manquant}
-      ACME_EMAIL: ${ACME_EMAIL:?ACME_EMAIL manquant}
+      # Obligatoire quand Caddy obtient lui-même les certificats (SITE_SCHEME=https).
+      ACME_EMAIL: ${ACME_EMAIL:-}
       PREPROD_USER: ${PREPROD_USER:-preprod}
       # Empreinte bcrypt : docker run --rm caddy:2-alpine caddy hash-password.
       # Par défaut, l'empreinte d'un mot de passe aléatoire jeté : la pré-production reste fermée.
