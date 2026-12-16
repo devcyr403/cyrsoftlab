@@ -1,7 +1,7 @@
 # Site Next.js. Contexte de construction : racine du dépôt.
 # Cible « dev » : serveur de développement (code monté). Cible « prod » : build autonome.
 
-FROM node:24-alpine AS base
+FROM node:26-alpine AS base
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH NEXT_TELEMETRY_DISABLED=1
 RUN corepack enable
 WORKDIR /app
@@ -27,7 +27,7 @@ COPY apps/web/ apps/web/
 # public/ peut être vide (robots.txt et sitemap.xml sont générés) : l'étape prod le copie quand même.
 RUN mkdir -p apps/web/public && pnpm tokens && pnpm --filter @cyrsoftlab/web build
 
-FROM node:24-alpine AS prod
+FROM node:26-alpine AS prod
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000
 WORKDIR /app
 RUN addgroup -S app && adduser -S app -G app
