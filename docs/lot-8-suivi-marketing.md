@@ -40,15 +40,15 @@ Les identifiants de balise ne sont pas des secrets : ils sont lisibles dans le H
 
 ### Ce que l'API expose
 
-`reglages.public()` ajoute un bloc `suivi` qui ne contient que les intégrations actives et complètes. Une intégration active dont un champ obligatoire est vide n'est pas envoyée, et l'admin affiche un avertissement à l'enregistrement. Pour Google Ads, l'identifiant et le libellé sont tous deux obligatoires.
+`reglages.public()` ajoute un bloc `suivi` qui ne contient que les intégrations actives et complètes. L'admin refuse d'enregistrer une intégration active dont un champ obligatoire est vide. Par prudence, l'API n'envoie en plus que les intégrations actives et complètes, au cas où une valeur serait écrite hors de l'admin. Pour Google Ads, l'identifiant et le libellé sont tous deux obligatoires.
 
 ### Consentement (site)
 
 - Deux catégories : « Mesure d'audience » (GA4) et « Publicité » (Meta, Google Ads, TikTok). Les statistiques anonymes internes ne dépendent pas du consentement, comme aujourd'hui.
 - Le choix est gardé dans le navigateur (`localStorage`, clé `cs-consent`) avec les deux réponses, la date en UTC et un numéro de version. Si la version du bandeau change, le choix est redemandé.
-- Le bandeau s'affiche tant qu'aucun choix n'est enregistré. Il n'a pas de croix de fermeture : fermer sans choisir équivaut à ne rien accepter. « Refuser » et « Accepter » ont le même poids visuel.
+- Le bandeau ne s'affiche que si au moins une intégration est active (sans balise, il n'y a rien à accepter) et tant qu'aucun choix n'est enregistré. Il n'a pas de croix de fermeture : fermer sans choisir équivaut à ne rien accepter. « Refuser » et « Accepter » ont le même poids visuel.
 - Un bouton « Gérer mes cookies » dans le pied de page rouvre le choix à tout moment.
-- Aucune balise n'est chargée, et aucun événement n'est mis en file, avant l'accord de sa catégorie. À l'acceptation, la balise nouvellement autorisée reçoit une page vue pour la page affichée à cet instant, puisque l'étape `visite` de l'onglet est déjà passée.
+- Aucune balise n'est chargée, et aucun événement n'est mis en file, avant l'accord de sa catégorie.
 - Retrait de l'accord : les envois s'arrêtent aussitôt, les cookies connus des fournisseurs sont supprimés quand le navigateur le permet, puis la page est rechargée pour retirer les scripts de la session. Les noms de cookies à supprimer sont à contrôler dans la documentation de chaque fournisseur.
 - Accessibilité : bandeau atteignable au clavier, focus géré, libellés explicites, modes Jour et Nuit, aucun déplacement animé sous `prefers-reduced-motion`. Il ne masque pas le bouton de l'assistant.
 
@@ -58,9 +58,9 @@ Un module `lib/suivi/` charge chaque balise en ajoutant un élément `<script sr
 
 `track()` et `trackOnce()` restent la seule porte d'entrée des événements du site. Ils continuent d'envoyer le beacon interne, puis transmettent l'étape au module de suivi, qui la traduit pour chaque balise active et autorisée :
 
-| Étape du site | Meta | GA4 | Google Ads | TikTok |
+| Événement | Meta | GA4 | Google Ads | TikTok |
 | --- | --- | --- | --- | --- |
-| `visite` | PageView | page_view | | Pageview |
+| page affichée (chaque page, y compris par navigation interne) | PageView | page_view | | Pageview |
 | `solution` | ViewContent | view_item | | ViewContent |
 | `reservation_debut` | InitiateCheckout | begin_checkout | | InitiateCheckout |
 | `reservation` | Schedule | generate_lead | conversion (identifiant et libellé) | SubmitForm |
@@ -71,7 +71,7 @@ L'étape `reservation` n'existe pas dans le navigateur. Elle est émise à l'éc
 
 Les pages d'aperçu des effets de l'admin ne comptent pas comme des visites, comme pour les statistiques actuelles.
 
-L'étape `visite` n'est envoyée qu'une fois par onglet (`trackOnce`), et à l'arrivée sur le site, avant tout choix de consentement. Le module de suivi compense à l'acceptation (page vue de la page courante, voir Consentement). Les pages vues suivantes du même onglet n'ont pas d'événement : Meta, GA4 et TikTok ne reçoivent donc qu'une page vue par onglet. Limite connue, voir plus bas.
+Les pages vues ne passent pas par l'étape `visite`, qui n'est comptée qu'une fois par onglet pour les statistiques internes. Le module de suivi envoie lui-même une page vue à chaque affichage de page : au chargement (quand la catégorie est déjà acceptée, ou à l'instant de l'acceptation) et à chaque changement de route interne du site. La correspondance de l'étape `visite` est donc supprimée de la table ci-dessus ; les étapes `solution` et `reservation_debut` gardent la leur.
 
 ### Politique de sécurité du contenu
 
@@ -123,7 +123,7 @@ Il n'y a pas de page de test dans l'admin. Le déclenchement est prouvé par des
 ## Écarts et limites prévus
 
 - Les statistiques anonymes internes restent hors consentement : elles ne posent ni cookie ni identifiant. Si Dev préfère les soumettre au bandeau, ce sera une décision séparée.
-- Une page vue par onglet seulement est envoyée aux balises, parce que `visite` est comptée une fois par onglet. Les pages vues suivantes (navigation interne) demandent un événement de changement de route, non prévu ici.
 - Aucun envoi côté serveur (API de conversion de Meta, mesure de GA4) : les conversions bloquées par un bloqueur de publicités ou par Safari ne seront pas comptées.
 - Le texte de la page Confidentialité est rédigé par l'équipe technique à partir du comportement réel du site. Il ne remplace pas la relecture d'un juriste.
 - Les domaines de la CSP et les noms de cookies des fournisseurs peuvent changer sans préavis ; le test de CI ne le détecte pas.
+- Les balises ne sont pas chargées, et n'envoient rien, sur les pages `/rendez-vous/…` (jeton secret dans l'adresse), `/mon-espace`, `/interne` et `/apercu-effets`. Elles lisent elles-mêmes l'adresse de la page : un visiteur qui passe de l'accueil à l'espace visiteur par un lien interne garde les scripts déjà chargés, sans que le site leur envoie de page vue ni d'événement. Les envois automatiques propres à chaque fournisseur (suivi de l'historique du navigateur, correspondance avancée) ne sont pas désactivés : à vérifier avec les outils des fournisseurs avant l'ouverture.
