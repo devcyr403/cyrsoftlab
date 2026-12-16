@@ -1,12 +1,12 @@
 import type { Instrumentation } from "next";
+import { fetchInterne } from "@/lib/api-interne";
 
 /** Erreurs du serveur Next.js relayées au suivi des erreurs par l'API Django (même réseau Docker). */
 export const onRequestError: Instrumentation.onRequestError = async (err, request) => {
-  const api = (process.env.API_INTERNAL_URL || "http://localhost:8000").replace(/\/$/, "");
   const message = err instanceof Error ? err.message : String(err);
   const digest = typeof err === "object" && err !== null && "digest" in err ? String(err.digest) : "";
   try {
-    await fetch(`${api}/api/erreurs`, {
+    await fetchInterne("/api/erreurs", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
