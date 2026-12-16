@@ -4,9 +4,17 @@ from django.db import transaction
 from django.db.models.signals import post_delete, post_migrate, post_save
 from django.dispatch import receiver
 
-from .models import Coordonnees, Identite, InformationsLegales, Notifications, Referencement, Texte
+from .models import (
+    Coordonnees,
+    Identite,
+    InformationsLegales,
+    Notifications,
+    Referencement,
+    SuiviMarketing,
+    Texte,
+)
 
-SURVEILLES = (Identite, Coordonnees, InformationsLegales, Referencement, Notifications, Texte)
+SURVEILLES = (Identite, Coordonnees, InformationsLegales, Referencement, Notifications, SuiviMarketing, Texte)
 
 
 def _rafraichir(**kwargs) -> None:
