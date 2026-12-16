@@ -610,7 +610,7 @@ Le défaut de la PR #26 ne se voyait qu'en production : l'e2e tourne avec les r�
 
 Le script `verifier-appels-internes.ts` couvre maintenant le troisième appel interne, `POST /api/erreurs`, envoyé par `instrumentation.ts` quand le serveur du site rencontre une erreur.
 
-- Route `app/interne/erreur-test/route.ts` : lève une erreur si `ERREUR_TEST_INTERNE=1`, répond 404 sinon. Seul le script pose la variable. La route est sous `/interne/`, que Caddy ne sert jamais depuis l'extérieur et que `robots.txt` exclut. Elle arrive en production au prochain build du site.
+- Route `app/interne/erreur-test/route.ts` : lève une erreur si `ERREUR_TEST_INTERNE=1`, répond 404 sinon. Seul le script pose la variable. La route est sous `/interne/`, que Caddy ne sert jamais depuis l'extérieur et que `robots.txt` exclut. ~~Elle arrive en production au prochain build du site.~~ En production depuis le redéploiement du 16 décembre, voir l'entrée suivante.
 - Le script demande `/interne/erreur-test` (500 attendu), puis vérifie qu'un `POST /api/erreurs` portant ce chemin est passé par le relais et que l'API a répondu 204.
 
 ### Vérifié
@@ -621,3 +621,20 @@ Le script `verifier-appels-internes.ts` couvre maintenant le troisième appel in
 ### Incident de CI
 
 Le passage lancé par le push est resté bloqué plus de 30 minutes à l'installation des navigateurs Playwright, avant le build. Annulé puis relancé, il est passé. Le passage de la PR, identique, était vert.
+
+## 16 décembre 2026 : redéploiement du site (main e963351)
+
+Le serveur passe de `e45cdb7` à `e963351`. Entre les deux, seul le site change (route `/interne/erreur-test`, script de vérification, CI, docs) : l'API, Caddy, le `.env` et les migrations ne sont pas touchés.
+
+- `git pull --ff-only` dans `~/cyrsoftlab`.
+- Image précédente gardée sous le tag `cyrsoftlab-web:avant-maj`.
+- Build de l'image `web` avec `--build-arg NEXT_PUBLIC_SITE_URL=https://cyrsoftlab.com`, puis `up -d --no-deps --wait web` : conteneur `healthy`.
+
+Retour arrière : retaguer `cyrsoftlab-web:avant-maj` en `ghcr.io/devcyr403/cyrsoftlab-web:latest`, puis `up -d --no-deps web`.
+
+### Vérifié
+
+- `/`, `/reserver`, `/confidentialite`, `/mentions-legales`, `/solutions/restauration` et `/api/health` : 200. Le sitemap pointe sur `https://cyrsoftlab.com`.
+- `/interne/erreur-test` : 404 depuis l'extérieur et en appel direct dans le conteneur, où `ERREUR_TEST_INTERNE` n'est pas posée.
+- Journaux de l'API sur 3 minutes : 6 `GET /api/site` et 11 `GET /api/effets/saisonniers` venus du site, tous en 200.
+- Chromium sur `/confidentialite` : la neige s'affiche (canvas présent, environ 3 000 pixels allumés).
