@@ -1,18 +1,22 @@
 import type { Metadata } from "next";
 import { PageShell } from "@/components/PageShell";
 import { BookingFlow } from "@/components/reservation/BookingFlow";
+import { getSite } from "@/lib/site-data";
 
-export const metadata: Metadata = {
-  title: "Réserver un échange",
-  description:
-    "Choisissez un créneau pour parler de votre projet : visioconférence, appel WhatsApp, appel téléphonique ou rencontre.",
-  alternates: { canonical: "/reserver" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { contenus } = await getSite();
+  return {
+    title: contenus.seo.titre_reserver,
+    description: contenus.seo.description_reserver,
+    alternates: { canonical: "/reserver" },
+  };
+}
 
-export default function ReserverPage() {
+export default async function ReserverPage() {
+  const { contenus } = await getSite();
   return (
     <PageShell>
-      <BookingFlow />
+      <BookingFlow sectors={contenus.metiers_etabli} />
     </PageShell>
   );
 }

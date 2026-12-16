@@ -15,7 +15,7 @@ import {
 } from "@/lib/api";
 import { longDay, offsetLabel, time } from "@/lib/dates";
 import { readStoredPlan } from "@/lib/plan";
-import type { Sector, Tool } from "@/lib/content/etabli";
+import { type Sector, SECTORS, type Tool } from "@/lib/content/etabli";
 import { cx } from "@/lib/cx";
 import { AppointmentCard } from "./AppointmentCard";
 import { CodeLogin } from "./CodeLogin";
@@ -37,7 +37,8 @@ function projectFromPlan(plan: { sector: Sector; tools: Tool[] } | null): string
 }
 
 /** Parcours de réservation de la maquette : e-mail, code, projet, format, créneau, confirmation. */
-export function BookingFlow() {
+/** `sectors` : métiers et outils de l'établi avec les textes de l'admin (libellés du plan repris). */
+export function BookingFlow({ sectors = SECTORS }: { sectors?: Sector[] }) {
   const [step, setStep] = useState(0);
   const [email, setEmail] = useState("");
   const [plan, setPlan] = useState<{ sector: Sector; tools: Tool[] } | null>(null);
@@ -56,7 +57,7 @@ export function BookingFlow() {
   // Au chargement : plan de l'établi, formats, et session déjà ouverte (on saute e-mail et code).
   // Sans attendre l'API : le formulaire d'e-mail est rendu dès le premier affichage.
   useEffect(() => {
-    const stored = readStoredPlan();
+    const stored = readStoredPlan(sectors);
     // eslint-disable-next-line react-hooks/set-state-in-effect -- plan lu une fois dans localStorage
     setPlan(stored);
     setDetails((d) => ({ ...d, project: d.project || projectFromPlan(stored) }));
@@ -70,6 +71,7 @@ export function BookingFlow() {
         }
       })
       .catch(() => undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- lecture unique au chargement
   }, []);
 
   // Le titre de chaque étape reçoit le focus : le lecteur d'écran annonce la nouvelle étape.

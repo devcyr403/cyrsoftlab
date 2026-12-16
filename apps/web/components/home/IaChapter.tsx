@@ -2,27 +2,35 @@
 
 import { useState } from "react";
 import { AssistantMessage, Tag } from "@/components/ds";
-import { CAPABILITIES, SCENARIOS } from "@/lib/content/ia";
+import type { Contenus } from "@/lib/contenus";
 
 /** Chapitre 5 : un message arrive, l'IA le comprend, les actions suivent. Scénarios de démonstration. */
-export function IaChapter() {
-  const [id, setId] = useState(SCENARIOS[0]!.id);
-  const sc = SCENARIOS.find((s) => s.id === id) ?? SCENARIOS[0]!;
+export function IaChapter({
+  textes,
+  scenarios,
+  capacites,
+}: {
+  textes: Contenus["ia"];
+  scenarios: Contenus["scenarios_ia"];
+  capacites: Contenus["capacites_ia"];
+}) {
+  const [id, setId] = useState(scenarios[0]!.id);
+  const sc = scenarios.find((s) => s.id === id) ?? scenarios[0]!;
   return (
     <section id="ia" aria-labelledby="ia-titre" className="scroll-mt-8">
       <div className="cs-chapter">
         <div className="cs-chapter__head">
-          <p className="label cs-kicker m-0">IA et automatisation — étape 04</p>
+          <p className="label cs-kicker m-0">{textes.surtitre}</p>
           <h2 id="ia-titre" className="display-l m-0 text-ink">
-            Vos tâches répétitives, prises en charge.
+            {textes.titre}
           </h2>
           <p className="lead m-0 text-ink-muted">
-            Un message arrive, l’IA le comprend, l’action se fait. Choisissez un exemple et regardez.
+            {textes.introduction}
           </p>
         </div>
 
         <div className="cs-seg" role="group" aria-label="Situation">
-          {SCENARIOS.map((s) => (
+          {scenarios.map((s) => (
             <button
               key={s.id}
               type="button"
@@ -70,10 +78,10 @@ export function IaChapter() {
         </div>
 
         <p className="body m-0 text-ink-muted">
-          Vous gardez la main : chaque action automatique peut être relue et validée par votre équipe avant de partir.
+          {textes.garantie}
         </p>
         <ul className="m-0 grid list-none gap-6 p-0 md:grid-cols-3">
-          {CAPABILITIES.map((c) => (
+          {capacites.map((c) => (
             <li key={c.t} className="flex flex-col gap-2">
               <h3 className="heading-3 m-0 text-ink">{c.t}</h3>
               <p className="body m-0 text-ink-muted">{c.d}</p>
