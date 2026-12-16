@@ -87,7 +87,7 @@ export function Bandeau({ config }: { config: ConfigSuivi }) {
       <p className="body-s m-0 mb-4 text-ink-muted">
         Avec votre accord, {objets.join(" et ")}. Sans accord, aucune balise de ce type n’est chargée. Vous pouvez
         changer d’avis à tout moment depuis le pied de page.{" "}
-        <Link href="/confidentialite" className="cs-focusable text-ember-text">
+        <Link href="/confidentialite" className="cs-focusable text-ember-text underline">
           Politique de confidentialité
         </Link>
       </p>
