@@ -367,3 +367,36 @@ Domaine et zone DNS ; accès root au VPS et secrets SSH pour GitHub ; SMTP Hosti
 ### Prochaine étape
 
 Mise en ligne avec Dev selon `docs/lancement.md`, dernier critère du lot.
+
+## 16 décembre 2026 : effets saisonniers (neige)
+
+Branche `effets/neige`, partie de `main`, travaillée dans un worktree séparé (`../cyrsoftlab-effets`) parce qu'une autre session préparait le lot 7 dans le dossier principal. Détail, réglages, mesures et écarts : `docs/effets-saisonniers.md`. Rien n'est fusionné dans `main`.
+
+### Ce qui est fait
+
+- Application Django `effets` : un enregistrement par type d'effet, neige créée par migration et **désactivée**. Admin (Réglages, Effets saisonniers, administrateur seulement) avec tous les réglages demandés, aperçu en direct, validation, réinitialisation et état dans la liste.
+- `GET /api/effets/saisonniers`, gardé 60 secondes dans Redis et vidé à chaque enregistrement.
+- Site : moteur canvas commun (`lib/effets/moteur.ts`) et neige sur trois plans (`neige.ts`), chargés à la demande ; page `/apercu-effets` pour l'aperçu de l'admin ; Caddy l'autorise seule à être encadrée par l'admin.
+- Respect de `prefers-reduced-motion`, pause onglet caché, adaptation de la quantité à la puissance de l'appareil.
+- Tests : 24 pytest (192 au total), 6 scénarios Playwright, parcours de l'admin fait à la main sur un build de production.
+
+### Comment lancer
+
+```
+cd apps/api && uv run pytest effets
+cd apps/web && pnpm build && pnpm exec playwright test e2e/effets.spec.ts
+```
+
+Après fusion : `python manage.py migrate` crée la ligne de la neige. Activer l'effet dans l'admin.
+
+### Écarts et points à savoir
+
+- La page Hostinger de référence ne montre pas de neige le 16 décembre ; l'effet est reconstitué d'après la description de la demande.
+- Le dépôt est un site vitrine, sans boutique, panier ni paiement.
+- Avec Cache Components, lire les effets à chaque page rend toutes les pages « partiellement prérendues » (un bloc streamé) au lieu de statiques. Les pages restent servies depuis leur coquille ; coût mesuré : voir le document.
+- Un `usePathname()` dans `Launcher` ou `Track` fait échouer `next build` (prérendu des routes dynamiques) : la page d'aperçu est reconnue par `window.location`.
+- Les fusions avec le lot 7 (autre session) toucheront `base.py`, `roles.py`, `core/api.py` et `navigation.py` : garder les lignes des deux côtés.
+
+### Ce qui reste
+
+Vérifier Firefox en CI, relancer Lighthouse CI avec l'effet actif, activer et programmer la neige dans l'admin de production.
