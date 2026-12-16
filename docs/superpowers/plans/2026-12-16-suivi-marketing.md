@@ -1231,13 +1231,7 @@ Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ds";
 import { surPageApercu } from "@/lib/effets/apercu";
-import {
-  abonner,
-  analyser,
-  brut,
-  EVENEMENT_OUVRIR,
-  enregistrer,
-} from "@/lib/suivi/consentement";
+import { abonner, analyser, brut, enregistrer, EVENEMENT_OUVRIR } from "@/lib/suivi/consentement";
 import type { ConfigSuivi } from "@/lib/suivi/types";
 
 /**
@@ -1276,7 +1270,7 @@ export function Bandeau({ config }: { config: ConfigSuivi }) {
   }, [rouvert]);
 
   const visible = stocke !== null && (choix === null || rouvert);
-  if (!visible || (typeof window !== "undefined" && surPageApercu())) return null;
+  if (!visible || surPageApercu()) return null;
 
   function choisir(m: boolean, p: boolean) {
     enregistrer(aMesure && m, aPublicite && p);
@@ -1413,7 +1407,11 @@ import { demanderLeChoix } from "@/lib/suivi/consentement";
 /** Rouvre le bandeau pour changer ou retirer son choix. */
 export function GererCookies({ className }: { className?: string }) {
   return (
-    <button type="button" className={`${className ?? ""} cursor-pointer border-0 bg-transparent p-0 text-left`} onClick={demanderLeChoix}>
+    <button
+      type="button"
+      className={`${className ?? ""} cursor-pointer border-0 bg-transparent p-0 text-left`}
+      onClick={demanderLeChoix}
+    >
       Gérer mes cookies
     </button>
   );

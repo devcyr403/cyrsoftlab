@@ -1,0 +1,125 @@
+"use client";
+
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Button } from "@/components/ds";
+import { surPageApercu } from "@/lib/effets/apercu";
+import { abonner, analyser, brut, enregistrer, EVENEMENT_OUVRIR } from "@/lib/suivi/consentement";
+import type { ConfigSuivi } from "@/lib/suivi/types";
+
+/**
+ * Bandeau de consentement : visible tant qu'aucun choix n'est enregistré (ou si le visiteur le rouvre).
+ * « Tout refuser » et « Tout accepter » ont le même poids. Fermer sans choisir n'est pas possible :
+ * sans choix, aucune balise ne se charge.
+ */
+export function Bandeau({ config }: { config: ConfigSuivi }) {
+  // null : rendu serveur ou hydratation, le stockage n'est pas encore lu (évite un écart d'hydratation).
+  const stocke = useSyncExternalStore(abonner, brut, () => null);
+  const [rouvert, setRouvert] = useState(false);
+  const [detail, setDetail] = useState(false);
+  const [mesure, setMesure] = useState(false);
+  const [publicite, setPublicite] = useState(false);
+  const zone = useRef<HTMLElement>(null);
+
+  const aMesure = Boolean(config.ga4);
+  const aPublicite = Boolean(config.meta ?? config.ads ?? config.tiktok);
+  const choix = stocke === null ? null : analyser(stocke);
+
+  useEffect(() => {
+    const rouvrir = () => {
+      const actuel = analyser(brut());
+      setMesure(Boolean(actuel?.mesure));
+      setPublicite(Boolean(actuel?.publicite));
+      setDetail(true);
+      setRouvert(true);
+    };
+    window.addEventListener(EVENEMENT_OUVRIR, rouvrir);
+    return () => window.removeEventListener(EVENEMENT_OUVRIR, rouvrir);
+  }, []);
+
+  // Rouvert par le visiteur : le focus va au bandeau (jamais à la première apparition).
+  useEffect(() => {
+    if (rouvert) zone.current?.focus();
+  }, [rouvert]);
+
+  const visible = stocke !== null && (choix === null || rouvert);
+  if (!visible || surPageApercu()) return null;
+
+  function choisir(m: boolean, p: boolean) {
+    enregistrer(aMesure && m, aPublicite && p);
+    setRouvert(false);
+    setDetail(false);
+  }
+
+  return (
+    <section
+      ref={zone}
+      tabIndex={-1}
+      aria-labelledby="cs-consent-titre"
+      className="fixed inset-x-4 bottom-4 z-50 rounded-lg border border-line-strong bg-bg-raised p-5 shadow-float outline-none md:right-auto md:max-w-[30rem]"
+    >
+      <h2 id="cs-consent-titre" className="label m-0 mb-2 text-ink">
+        Cookies et mesure d’audience
+      </h2>
+      <p className="body-s m-0 mb-4 text-ink-muted">
+        Avec votre accord, nous mesurons l’audience du site et nous suivons l’efficacité de nos publicités. Sans
+        accord, aucune balise de ce type n’est chargée. Vous pouvez changer d’avis à tout moment depuis le pied de
+        page.{" "}
+        <a href="/confidentialite" className="cs-focusable text-ember-text">
+          Politique de confidentialité
+        </a>
+      </p>
+      {detail ? (
+        <fieldset className="m-0 mb-4 flex flex-col gap-3 border-0 p-0">
+          <legend className="sr-only">Catégories de cookies</legend>
+          {aMesure ? (
+            <label className="body-s flex items-start gap-3 text-ink">
+              <input
+                type="checkbox"
+                className="cs-focusable mt-1"
+                checked={mesure}
+                onChange={(e) => setMesure(e.target.checked)}
+              />
+              <span>
+                Mesure d’audience
+                <span className="block text-ink-muted">Google Analytics : pages vues et parcours.</span>
+              </span>
+            </label>
+          ) : null}
+          {aPublicite ? (
+            <label className="body-s flex items-start gap-3 text-ink">
+              <input
+                type="checkbox"
+                className="cs-focusable mt-1"
+                checked={publicite}
+                onChange={(e) => setPublicite(e.target.checked)}
+              />
+              <span>
+                Publicité
+                <span className="block text-ink-muted">
+                  Meta, Google Ads et TikTok : mesurer les résultats de nos annonces.
+                </span>
+              </span>
+            </label>
+          ) : null}
+        </fieldset>
+      ) : null}
+      <div className="flex flex-wrap gap-3">
+        <Button variant="glass" size="sm" onClick={() => choisir(false, false)}>
+          Tout refuser
+        </Button>
+        <Button variant="glass" size="sm" onClick={() => choisir(true, true)}>
+          Tout accepter
+        </Button>
+        {detail ? (
+          <Button variant="ghost" size="sm" onClick={() => choisir(mesure, publicite)}>
+            Enregistrer mon choix
+          </Button>
+        ) : (
+          <Button variant="ghost" size="sm" onClick={() => setDetail(true)}>
+            Personnaliser
+          </Button>
+        )}
+      </div>
+    </section>
+  );
+}
