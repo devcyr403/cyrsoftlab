@@ -624,12 +624,25 @@ export const FORMATS = {
 export function valider(c: ConfigSuivi | undefined): ConfigSuivi {
   const out: ConfigSuivi = {};
   if (!c) return out;
-  if (c.meta && FORMATS.meta.test(c.meta.pixel_id)) out.meta = { pixel_id: c.meta.pixel_id };
-  if (c.ga4 && FORMATS.ga4.test(c.ga4.mesure_id)) out.ga4 = { mesure_id: c.ga4.mesure_id };
-  if (c.ads && FORMATS.adsId.test(c.ads.conversion_id) && FORMATS.adsLibelle.test(c.ads.libelle)) {
+  // Le JSON de l'API peut en théorie contenir autre chose qu'une chaîne : le type est contrôlé avant le format.
+  if (c.meta && typeof c.meta.pixel_id === "string" && FORMATS.meta.test(c.meta.pixel_id)) {
+    out.meta = { pixel_id: c.meta.pixel_id };
+  }
+  if (c.ga4 && typeof c.ga4.mesure_id === "string" && FORMATS.ga4.test(c.ga4.mesure_id)) {
+    out.ga4 = { mesure_id: c.ga4.mesure_id };
+  }
+  if (
+    c.ads &&
+    typeof c.ads.conversion_id === "string" &&
+    FORMATS.adsId.test(c.ads.conversion_id) &&
+    typeof c.ads.libelle === "string" &&
+    FORMATS.adsLibelle.test(c.ads.libelle)
+  ) {
     out.ads = { conversion_id: c.ads.conversion_id, libelle: c.ads.libelle };
   }
-  if (c.tiktok && FORMATS.tiktok.test(c.tiktok.pixel_id)) out.tiktok = { pixel_id: c.tiktok.pixel_id };
+  if (c.tiktok && typeof c.tiktok.pixel_id === "string" && FORMATS.tiktok.test(c.tiktok.pixel_id)) {
+    out.tiktok = { pixel_id: c.tiktok.pixel_id };
+  }
   return out;
 }
 ```
@@ -695,7 +708,8 @@ import type { Categorie } from "./types";
 
 /** À augmenter quand les catégories ou les fournisseurs changent : le choix est alors redemandé. */
 export const VERSION = 1;
-const CLE = "cs-consent";
+/** Clé du choix dans localStorage (lue aussi par index.ts pour l'évènement « storage »). */
+export const CLE = "cs-consent";
 
 /** Émis (window) à chaque enregistrement du choix ; le détail est le choix. */
 export const EVENEMENT_CHOIX = "cs-consent";
@@ -753,18 +767,25 @@ export const demanderLeChoix = (): void => {
 };
 
 /**
- * Cookies posés par les balises (noms documentés par les fournisseurs, à recontrôler si l'un d'eux change) :
- * Meta _fbp et _fbc, Google _ga, _ga_<id>, _gcl_*, TikTok _ttp et _tt_enable_cookie.
+ * Cookies posés par les balises, par catégorie (noms documentés par les fournisseurs, à recontrôler si l'un
+ * d'eux change) : mesure = Google Analytics _ga et _ga_<id> ; publicité = Meta _fbp et _fbc, Google Ads
+ * _gcl_*, TikTok _ttp et _tt_enable_cookie.
  */
-const COOKIES_TIERS = /^(_fbp|_fbc|_ga|_ga_.+|_gcl_.+|_ttp|_tt_enable_cookie)$/;
+const COOKIES_TIERS: Record<Categorie, RegExp> = {
+  mesure: /^(_ga|_ga_.+)$/,
+  publicite: /^(_fbp|_fbc|_gcl_.+|_ttp|_tt_enable_cookie)$/,
+};
 
-export function supprimerCookiesTiers(): void {
+/** Efface les cookies des balises des catégories données, sur le domaine de la page et ses domaines parents. */
+export function supprimerCookiesTiers(categories: Categorie[]): void {
+  if (categories.length === 0) return;
+  const motifs = categories.map((c) => COOKIES_TIERS[c]);
   const parties = window.location.hostname.split(".");
   const domaines: (string | null)[] = [null];
   for (let i = 0; i < parties.length - 1; i++) domaines.push(parties.slice(i).join("."));
   for (const morceau of document.cookie.split(";")) {
     const nom = morceau.split("=")[0]?.trim();
-    if (!nom || !COOKIES_TIERS.test(nom)) continue;
+    if (!nom || !motifs.some((m) => m.test(nom))) continue;
     for (const domaine of domaines) {
       document.cookie = `${nom}=; Max-Age=0; Path=/${domaine ? `; Domain=${domaine}` : ""}`;
     }
@@ -844,9 +865,10 @@ interface Fbq extends Appel {
   loaded: boolean;
   version: string;
   callMethod?: Appel;
+  disablePushState?: boolean;
 }
 interface Ttq extends Array<unknown> {
-  _i: Record<string, unknown[]>;
+  _i: Record<string, unknown[] & { _u?: string }>;
   _t: Record<string, number>;
   _o: Record<string, object>;
   [methode: string]: unknown;
@@ -887,6 +909,9 @@ const meta: Fournisseur = {
       fbq.push = fbq;
       fbq.loaded = true;
       fbq.version = "2.0";
+      // Pas de PageView automatique de fbevents.js à chaque navigation interne : le module les envoie
+      // lui-même. Comportement documenté par Meta, à contrôler avec Meta Pixel Helper avant l'ouverture.
+      fbq.disablePushState = true;
       w.fbq = fbq;
       w._fbq = fbq;
     }
@@ -931,16 +956,15 @@ const ga4: Fournisseur = {
     const nom = NOMS.ga4[etape];
     const gtag = fenetre().gtag;
     if (!nom || !c.ga4 || !gtag) return;
+    // send_to : sans lui, gtag envoie aussi l'événement à Google Ads quand les deux sont chargés.
+    const send_to = c.ga4.mesure_id;
     if (etape === "page") {
-      gtag("event", nom, {
-        page_path: window.location.pathname,
-        page_title: document.title,
-        page_location: window.location.origin + window.location.pathname,
-      });
+      // Adresse complète : garde les utm_* et le gclid nécessaires à l'attribution des campagnes.
+      gtag("event", nom, { send_to, page_title: document.title, page_location: window.location.href });
     } else if (etape === "solution") {
-      gtag("event", nom, { items: [{ item_id: detail, item_name: detail }] });
+      gtag("event", nom, { send_to, items: [{ item_id: detail, item_name: detail }] });
     } else {
-      gtag("event", nom);
+      gtag("event", nom, { send_to });
     }
   },
 };
@@ -952,7 +976,8 @@ const ads: Fournisseur = {
     const id = c.ads?.conversion_id;
     if (!id) return;
     initialiserGtag(id);
-    fenetre().gtag?.("config", id);
+    // Google Ads ne reçoit que la conversion (spécification) : pas de page vue automatique.
+    fenetre().gtag?.("config", id, { send_page_view: false });
   },
   envoyer(c, etape) {
     const nom = NOMS.ads[etape];
@@ -978,6 +1003,9 @@ const METHODES_TIKTOK = [
   "group",
   "enableCookie",
   "disableCookie",
+  "holdConsent",
+  "revokeConsent",
+  "grantConsent",
 ];
 
 const tiktok: Fournisseur = {
@@ -989,12 +1017,13 @@ const tiktok: Fournisseur = {
     const w = fenetre();
     w.TiktokAnalyticsObject = "ttq";
     // File d'attente reprise par events.js : même contrat que l'extrait de TikTok (méthodes différées,
-    // _i, _t et _o par identifiant). À recomparer à l'extrait actuel du Gestionnaire d'événements.
+    // _i, _t et _o par identifiant, _u adresse du script). À comparer à l'extrait actuel du Gestionnaire
+    // d'événements.
     const ttq = (w.ttq = w.ttq ?? (Object.assign([], { _i: {}, _t: {}, _o: {} }) as unknown as Ttq));
     for (const methode of METHODES_TIKTOK) {
       ttq[methode] = ttq[methode] ?? ((...args: unknown[]) => ttq.push([methode, ...args]));
     }
-    ttq._i[id] = [];
+    ttq._i[id] = Object.assign([], { _u: "https://analytics.tiktok.com/i18n/pixel/events.js" });
     ttq._t[id] = Date.now();
     ttq._o[id] = {};
     ajouterScript(`https://analytics.tiktok.com/i18n/pixel/events.js?sdkid=${encodeURIComponent(id)}&lib=ttq`);
@@ -1019,10 +1048,10 @@ export const IDS = Object.keys(FOURNISSEURS) as IdFournisseur[];
 
 ```ts
 import { pageMuette } from "./chemins";
-import { type Choix, EVENEMENT_CHOIX, lire, supprimerCookiesTiers } from "./consentement";
+import { CLE, type Choix, EVENEMENT_CHOIX, lire, supprimerCookiesTiers } from "./consentement";
 import { valider } from "./formats";
 import { FOURNISSEURS, IDS } from "./fournisseurs";
-import type { ConfigSuivi, EtapeSignalee, IdFournisseur } from "./types";
+import type { Categorie, ConfigSuivi, EtapeSignalee, IdFournisseur } from "./types";
 
 /**
  * Suivi marketing côté navigateur. Rien n'est chargé ni envoyé sans l'accord de la catégorie du fournisseur.
@@ -1047,12 +1076,17 @@ function activer(id: IdFournisseur): void {
   FOURNISSEURS[id].envoyer(config, "page", "");
 }
 
-function surChoix(nouveau: Choix): void {
+const CATEGORIES: Categorie[] = ["mesure", "publicite"];
+
+/** Nouveau choix (cet onglet ou un autre) ; null vaut refus complet. */
+function surChoix(nouveau: Choix | null): void {
+  const ancien = choix;
   choix = nouveau;
-  // Une balise chargée dont la catégorie n'est plus acceptée : on arrête tout, on efface ses cookies et on
-  // recharge la page pour retirer ses scripts de la session.
+  // Catégorie retirée : ses cookies sont effacés, même sans balise chargée (visite précédente).
+  const retirees = CATEGORIES.filter((cat) => ancien?.[cat] === true && nouveau?.[cat] !== true);
+  supprimerCookiesTiers(retirees);
+  // Une balise chargée dont la catégorie n'est plus acceptée : rechargement pour retirer ses scripts.
   if ([...charges].some((id) => !autorise(id))) {
-    supprimerCookiesTiers();
     window.location.reload();
     return;
   }
@@ -1066,6 +1100,10 @@ export function initialiser(c: ConfigSuivi): void {
   config = valider(c);
   choix = lire();
   window.addEventListener(EVENEMENT_CHOIX, (e) => surChoix((e as CustomEvent<Choix>).detail));
+  // Choix modifié dans un autre onglet (key null : stockage vidé). Valeur disparue = refus complet.
+  window.addEventListener("storage", (e) => {
+    if (e.key === CLE || e.key === null) surChoix(lire());
+  });
 }
 
 /** À chaque page affichée : chargement des balises autorisées (première fois) ou page vue, puis événements en attente. */

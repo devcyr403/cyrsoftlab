@@ -2,7 +2,8 @@ import type { Categorie } from "./types";
 
 /** À augmenter quand les catégories ou les fournisseurs changent : le choix est alors redemandé. */
 export const VERSION = 1;
-const CLE = "cs-consent";
+/** Clé du choix dans localStorage (lue aussi par index.ts pour l'évènement « storage »). */
+export const CLE = "cs-consent";
 
 /** Émis (window) à chaque enregistrement du choix ; le détail est le choix. */
 export const EVENEMENT_CHOIX = "cs-consent";
@@ -60,18 +61,25 @@ export const demanderLeChoix = (): void => {
 };
 
 /**
- * Cookies posés par les balises (noms documentés par les fournisseurs, à recontrôler si l'un d'eux change) :
- * Meta _fbp et _fbc, Google _ga, _ga_<id>, _gcl_*, TikTok _ttp et _tt_enable_cookie.
+ * Cookies posés par les balises, par catégorie (noms documentés par les fournisseurs, à recontrôler si l'un
+ * d'eux change) : mesure = Google Analytics _ga et _ga_<id> ; publicité = Meta _fbp et _fbc, Google Ads
+ * _gcl_*, TikTok _ttp et _tt_enable_cookie.
  */
-const COOKIES_TIERS = /^(_fbp|_fbc|_ga|_ga_.+|_gcl_.+|_ttp|_tt_enable_cookie)$/;
+const COOKIES_TIERS: Record<Categorie, RegExp> = {
+  mesure: /^(_ga|_ga_.+)$/,
+  publicite: /^(_fbp|_fbc|_gcl_.+|_ttp|_tt_enable_cookie)$/,
+};
 
-export function supprimerCookiesTiers(): void {
+/** Efface les cookies des balises des catégories données, sur le domaine de la page et ses domaines parents. */
+export function supprimerCookiesTiers(categories: Categorie[]): void {
+  if (categories.length === 0) return;
+  const motifs = categories.map((c) => COOKIES_TIERS[c]);
   const parties = window.location.hostname.split(".");
   const domaines: (string | null)[] = [null];
   for (let i = 0; i < parties.length - 1; i++) domaines.push(parties.slice(i).join("."));
   for (const morceau of document.cookie.split(";")) {
     const nom = morceau.split("=")[0]?.trim();
-    if (!nom || !COOKIES_TIERS.test(nom)) continue;
+    if (!nom || !motifs.some((m) => m.test(nom))) continue;
     for (const domaine of domaines) {
       document.cookie = `${nom}=; Max-Age=0; Path=/${domaine ? `; Domain=${domaine}` : ""}`;
     }

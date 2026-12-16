@@ -1,8 +1,8 @@
 import { pageMuette } from "./chemins";
-import { type Choix, EVENEMENT_CHOIX, lire, supprimerCookiesTiers } from "./consentement";
+import { CLE, type Choix, EVENEMENT_CHOIX, lire, supprimerCookiesTiers } from "./consentement";
 import { valider } from "./formats";
 import { FOURNISSEURS, IDS } from "./fournisseurs";
-import type { ConfigSuivi, EtapeSignalee, IdFournisseur } from "./types";
+import type { Categorie, ConfigSuivi, EtapeSignalee, IdFournisseur } from "./types";
 
 /**
  * Suivi marketing côté navigateur. Rien n'est chargé ni envoyé sans l'accord de la catégorie du fournisseur.
@@ -27,12 +27,17 @@ function activer(id: IdFournisseur): void {
   FOURNISSEURS[id].envoyer(config, "page", "");
 }
 
-function surChoix(nouveau: Choix): void {
+const CATEGORIES: Categorie[] = ["mesure", "publicite"];
+
+/** Nouveau choix (cet onglet ou un autre) ; null vaut refus complet. */
+function surChoix(nouveau: Choix | null): void {
+  const ancien = choix;
   choix = nouveau;
-  // Une balise chargée dont la catégorie n'est plus acceptée : on arrête tout, on efface ses cookies et on
-  // recharge la page pour retirer ses scripts de la session.
+  // Catégorie retirée : ses cookies sont effacés, même sans balise chargée (visite précédente).
+  const retirees = CATEGORIES.filter((cat) => ancien?.[cat] === true && nouveau?.[cat] !== true);
+  supprimerCookiesTiers(retirees);
+  // Une balise chargée dont la catégorie n'est plus acceptée : rechargement pour retirer ses scripts.
   if ([...charges].some((id) => !autorise(id))) {
-    supprimerCookiesTiers();
     window.location.reload();
     return;
   }
@@ -46,6 +51,10 @@ export function initialiser(c: ConfigSuivi): void {
   config = valider(c);
   choix = lire();
   window.addEventListener(EVENEMENT_CHOIX, (e) => surChoix((e as CustomEvent<Choix>).detail));
+  // Choix modifié dans un autre onglet (key null : stockage vidé). Valeur disparue = refus complet.
+  window.addEventListener("storage", (e) => {
+    if (e.key === CLE || e.key === null) surChoix(lire());
+  });
 }
 
 /** À chaque page affichée : chargement des balises autorisées (première fois) ou page vue, puis événements en attente. */

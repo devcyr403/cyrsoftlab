@@ -45,9 +45,10 @@ interface Fbq extends Appel {
   loaded: boolean;
   version: string;
   callMethod?: Appel;
+  disablePushState?: boolean;
 }
 interface Ttq extends Array<unknown> {
-  _i: Record<string, unknown[]>;
+  _i: Record<string, unknown[] & { _u?: string }>;
   _t: Record<string, number>;
   _o: Record<string, object>;
   [methode: string]: unknown;
@@ -88,6 +89,9 @@ const meta: Fournisseur = {
       fbq.push = fbq;
       fbq.loaded = true;
       fbq.version = "2.0";
+      // Pas de PageView automatique de fbevents.js à chaque navigation interne : le module les envoie
+      // lui-même. Comportement documenté par Meta, à contrôler avec Meta Pixel Helper avant l'ouverture.
+      fbq.disablePushState = true;
       w.fbq = fbq;
       w._fbq = fbq;
     }
@@ -132,16 +136,15 @@ const ga4: Fournisseur = {
     const nom = NOMS.ga4[etape];
     const gtag = fenetre().gtag;
     if (!nom || !c.ga4 || !gtag) return;
+    // send_to : sans lui, gtag envoie aussi l'événement à Google Ads quand les deux sont chargés.
+    const send_to = c.ga4.mesure_id;
     if (etape === "page") {
-      gtag("event", nom, {
-        page_path: window.location.pathname,
-        page_title: document.title,
-        page_location: window.location.origin + window.location.pathname,
-      });
+      // Adresse complète : garde les utm_* et le gclid nécessaires à l'attribution des campagnes.
+      gtag("event", nom, { send_to, page_title: document.title, page_location: window.location.href });
     } else if (etape === "solution") {
-      gtag("event", nom, { items: [{ item_id: detail, item_name: detail }] });
+      gtag("event", nom, { send_to, items: [{ item_id: detail, item_name: detail }] });
     } else {
-      gtag("event", nom);
+      gtag("event", nom, { send_to });
     }
   },
 };
@@ -153,7 +156,8 @@ const ads: Fournisseur = {
     const id = c.ads?.conversion_id;
     if (!id) return;
     initialiserGtag(id);
-    fenetre().gtag?.("config", id);
+    // Google Ads ne reçoit que la conversion (spécification) : pas de page vue automatique.
+    fenetre().gtag?.("config", id, { send_page_view: false });
   },
   envoyer(c, etape) {
     const nom = NOMS.ads[etape];
@@ -179,6 +183,9 @@ const METHODES_TIKTOK = [
   "group",
   "enableCookie",
   "disableCookie",
+  "holdConsent",
+  "revokeConsent",
+  "grantConsent",
 ];
 
 const tiktok: Fournisseur = {
@@ -190,12 +197,13 @@ const tiktok: Fournisseur = {
     const w = fenetre();
     w.TiktokAnalyticsObject = "ttq";
     // File d'attente reprise par events.js : même contrat que l'extrait de TikTok (méthodes différées,
-    // _i, _t et _o par identifiant). À recomparer à l'extrait actuel du Gestionnaire d'événements.
+    // _i, _t et _o par identifiant, _u adresse du script). À comparer à l'extrait actuel du Gestionnaire
+    // d'événements.
     const ttq = (w.ttq = w.ttq ?? (Object.assign([], { _i: {}, _t: {}, _o: {} }) as unknown as Ttq));
     for (const methode of METHODES_TIKTOK) {
       ttq[methode] = ttq[methode] ?? ((...args: unknown[]) => ttq.push([methode, ...args]));
     }
-    ttq._i[id] = [];
+    ttq._i[id] = Object.assign([], { _u: "https://analytics.tiktok.com/i18n/pixel/events.js" });
     ttq._t[id] = Date.now();
     ttq._o[id] = {};
     ajouterScript(`https://analytics.tiktok.com/i18n/pixel/events.js?sdkid=${encodeURIComponent(id)}&lib=ttq`);
