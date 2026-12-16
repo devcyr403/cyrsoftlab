@@ -193,6 +193,9 @@ def test_la_page_rappelle_une_seule_fois_l_accord_du_visiteur(client_admin):
     page = client_admin.get(_url()).content.decode()
     assert page.count("Les balises ne se chargent qu'avec l'accord du visiteur") == 1
     assert page.index("Les balises ne se chargent") < page.index("Meta Pixel (Facebook")
+    # Recommandation : les balises ne doivent pas lire les champs de formulaire du site.
+    assert page.count("la correspondance avancée automatique") == 1
+    assert "mesure améliorée" in page
 
 
 def test_le_commercial_n_a_pas_acces_au_suivi(client_commercial):

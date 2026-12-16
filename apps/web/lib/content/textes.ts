@@ -123,7 +123,7 @@ Les contenus marqués [Démo] sont des exemples construits par l’atelier pour 
 - Votre choix de mode Jour ou Nuit et le plan préparé dans l’atelier restent dans votre navigateur (stockage local). Ils ne nous sont pas envoyés tant que vous ne réservez pas.
 - Une conversation avec l’assistant est rattachée à un identifiant gardé dans l’onglet : il disparaît à sa fermeture.
 - Quand vous êtes connecté, un cookie de session et un cookie de protection des formulaires sont posés.
-- Avec votre accord seulement, le site charge des balises de mesure d’audience (Google Analytics) et de publicité (Meta, Google Ads, TikTok). Quand l’équipe en active une, un bandeau vous propose le choix à votre première visite, et le lien « Gérer mes cookies », en bas de page, permet de le modifier à tout moment. Ces balises posent leurs propres cookies et reçoivent votre adresse IP, la page consultée et les étapes de votre parcours : page vue, solution consultée, réservation commencée ou confirmée. Sans votre accord, elles ne sont pas chargées. Elles ne le sont jamais dans votre espace ni sur le lien de votre rendez-vous. Votre choix est gardé dans votre navigateur.
+- Avec votre accord seulement, le site charge des balises de mesure d’audience (Google Analytics) et de publicité (Meta, Google Ads, TikTok). Quand l’équipe en active une, un bandeau vous propose le choix à votre première visite, puis de nouveau si une catégorie de balises s’ajoute ; le lien « Gérer mes cookies », en bas de page, permet de le modifier à tout moment. Sans votre accord, elles ne sont pas chargées. Une fois acceptées, elles posent leurs propres cookies. Nous leur envoyons, selon la balise, les étapes de votre parcours : page vue (adresse et titre de la page), solution consultée, réservation commencée ou confirmée. Elles recueillent aussi d’elles-mêmes des informations de navigation : votre adresse IP, les identifiants de leurs cookies, la page d’où vous venez, votre navigateur et votre appareil. Dans votre espace et sur la page ouverte par le lien de votre rendez-vous, aucune balise n’est active : si vous y arrivez depuis une autre page du site, la page se recharge sans elles. Votre choix est gardé dans votre navigateur.
 
 ## Ce que nous enregistrons
 
@@ -132,7 +132,7 @@ Les contenus marqués [Démo] sont des exemples construits par l’atelier pour 
 - **Vos conversations avec l’assistant** : les messages échangés et le résumé transmis à l’équipe. N’y écrivez pas d’informations sensibles (santé, coordonnées bancaires, mots de passe).
 - **Nos propres statistiques de visite** : pages vues et étapes du parcours (atelier utilisé, réservation commencée), sans cookie, sans identifiant et sans adresse IP enregistrée.
 
-Ces données servent à préparer et suivre vos rendez-vous, à vous répondre et à améliorer le site. Elles ne sont pas vendues. Les données de votre compte, de vos rendez-vous et de vos conversations ne sont pas transmises aux régies publicitaires : seules les balises que vous avez acceptées reçoivent les informations décrites plus haut.
+Ces données servent à préparer et suivre vos rendez-vous, à vous répondre et à améliorer le site. Elles ne sont pas vendues. Nous ne transmettons aux régies publicitaires ni votre adresse e-mail, ni votre nom, ni le contenu de vos échanges avec l’équipe ou l’assistant. Les balises que vous avez acceptées recueillent en revanche d’elles-mêmes les informations de navigation décrites plus haut.
 
 ## Prestataires
 
