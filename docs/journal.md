@@ -425,3 +425,47 @@ Après fusion : `python manage.py migrate` crée la ligne de la neige. Activer l
 ### Ce qui reste
 
 Vérifier Firefox en CI, relancer Lighthouse CI avec l'effet actif, activer et programmer la neige dans l'admin de production.
+
+## 16 décembre 2026 (nuit) : première mise en ligne de cyrsoftlab.com
+
+Lot 7 fusionné (#20), puis deux correctifs constatés pendant la mise en ligne (#22 et #23). Le site répond sur `https://cyrsoftlab.com` depuis `main` (`83feb57`).
+
+### Inspection du serveur
+
+Faite en lecture seule avec le compte `dev` (groupe `docker`, `sudo` avec mot de passe), par `infra/inspecter-serveur.sh` et quelques lectures complémentaires. Le résultat brut n'est pas versionné : il cite les domaines d'autres projets.
+
+- Ubuntu 26.04, 2 processeurs, 7,7 Go de mémoire, pas de swap avant l'installation, 76 Go libres.
+- nginx tient les ports 80 et 443 pour quatre autres sites, avec certbot ; deux projets Docker et des applications sur des ports locaux. L'un de ces sites utilise un sous-domaine de `cyrsoftlab.com`.
+- Docker 29 et Compose 2.40 déjà installés ; port 8080 libre ; réseaux Docker dans 172.16.0.0/12 ; pare-feu `ufw` inactif ; un redémarrage système est en attente (mises à jour), non fait.
+
+Montage retenu : derrière le nginx existant (`docker-compose.nginx.yml`, Caddy sur `127.0.0.1:8080`).
+
+### Correctifs
+
+- #22 : HSTS sans `includeSubDomains`, dans Caddy et Django, à cause du sous-domaine utilisé par un autre projet. `ACME_EMAIL` facultative derrière nginx (Caddy refusait de démarrer avec une adresse vide). `127.0.0.1` ajouté à `DJANGO_ALLOWED_HOSTS` : le contrôle de santé de l'API appelle `http://127.0.0.1:8000`.
+- #23 : la commande de l'API dans les fichiers compose était un bloc YAML `>` dont les lignes plus indentées gardaient leur retour à la ligne. gunicorn démarrait sans `--bind` ni `--workers`, sur 127.0.0.1 seulement : contrôle de santé vert, mais 502 sur `/api` et `/admin`, et site retombé sur ses textes d'origine. Bug présent depuis le lot 1, jamais vu faute de démarrage réel de la pile de production. Commande passée en liste avec `exec gunicorn`.
+
+### Déroulé
+
+1. Dépôt cloné dans `~/cyrsoftlab` ; `.env` créé sur le serveur (droits 600), secrets générés sur place et jamais affichés. `SITE_SCHEME=http`, `PROXIES_DE_CONFIANCE=172.16.0.0/12`, `API_WORKERS=2`. En attendant le SMTP, `EMAIL_BACKEND` écrit les e-mails dans les journaux.
+2. Clé age des sauvegardes générée sur le Mac de Dev (format post-quantique d'age 1.4, chiffrement dans l'image du serveur et déchiffrement local essayés) ; seule la clé publique est sur le serveur.
+3. Images construites sur le serveur (`nice`, une par une), images tierces téléchargées, migrations de GlitchTip, puis `up --wait` : douze services démarrés.
+4. Dev a lancé `~/cyrsoftlab-mise-en-ligne.sh` avec `sudo` : site nginx `infra/nginx/cyrsoftlab.conf`, certificat certbot pour `cyrsoftlab.com` et `www` (jusqu'au 16 mars 2027, renouvellement automatique), swap de 4 Go. Dev a créé son compte administrateur.
+
+Vérifié depuis l'extérieur : pages publiques, `/api/health`, `robots.txt` et `sitemap.xml` en 200 ; `http://` et `www` redirigés vers `https://cyrsoftlab.com` ; `/interne/` en 404 ; en-têtes de sécurité présents, HSTS sans sous-domaines ; les autres sites du serveur répondent comme avant. Mémoire disponible après installation : 3,5 Go, swap presque inutilisé.
+
+### Écarts
+
+- Pas de déploiement automatique : l'ajout d'une clé de déploiement GitHub sur le serveur et des secrets `VPS_*` a été refusé par le contrôle des permissions de la session. Les mises à jour se font par SSH : `git pull` dans `~/cyrsoftlab`, puis `build` et `up -d --wait` avec `-f docker-compose.nginx.yml`. `deployer.sh` suppose des images sur GHCR et ne s'applique pas tel quel.
+- Les images sont construites sur le serveur, sous le nom `ghcr.io/devcyr403/cyrsoftlab-*:latest`, sans être publiées.
+- Le dépôt du serveur suit `main` ; aucune modification locale n'y est faite.
+
+### Reste
+
+- SMTP dans `.env` (codes de connexion et e-mails de rendez-vous), puis redémarrage de l'API, du worker et de beat.
+- Enregistrements DNS `stats`, `erreurs`, `etat` et `preprod`, puis `sudo certbot --nginx --expand` avec ces noms.
+- Rubrique Site de l'admin (page « À compléter »), et décision sur l'indexation (cochée par défaut).
+- Stockage S3 des sauvegardes ; ranger la clé age hors ligne.
+- Comptes Uptime Kuma et GlitchTip, `SENTRY_DSN`.
+- Redémarrage système en attente : à planifier avec les autres projets du serveur.
+- Liste complète : `docs/a-renseigner.md`.
