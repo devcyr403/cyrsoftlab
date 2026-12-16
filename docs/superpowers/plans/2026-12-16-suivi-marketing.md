@@ -1680,7 +1680,7 @@ Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
 
 Le test pilote la vraie fiche de l'admin (comme `administration.spec.ts`), intercepte les scripts des fournisseurs (aucune requête réelle ne part) et lit les files d'attente des balises (`fbq.queue`, `dataLayer`, `ttq`). Il demande `E2E_ADMIN_EMAIL` et `E2E_ADMIN_PASSWORD` (déjà fournis en CI) et Mailpit pour la réservation.
 
-- [ ] **Step 1: Partager `waitForMail`**
+- [x] **Step 1: Partager `waitForMail`**
 
 Dans `apps/web/e2e/helpers.ts`, ajouter à la fin du fichier (et `import type { Page } from "@playwright/test";` existe déjà en tête) :
 
@@ -1718,13 +1718,13 @@ Dans `apps/web/e2e/reservation.spec.ts` : supprimer la déclaration locale `inte
 Run: `pnpm --filter @cyrsoftlab/web lint && pnpm -r typecheck`
 Expected: aucune erreur.
 
-- [ ] **Step 2: Écrire le test**
+- [x] **Step 2: Écrire le test**
 
 `apps/web/e2e/suivi.spec.ts` :
 
 ```ts
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import { waitForMail } from "./helpers";
 
 /**
@@ -1732,6 +1732,8 @@ import { waitForMail } from "./helpers";
  * visiteur et elles cessent de se déclencher une fois désactivées. Les scripts des fournisseurs sont remplacés
  * par un faux fichier vide : on lit les files d'attente des balises (fbq.queue, dataLayer, ttq).
  * Demande E2E_ADMIN_EMAIL et E2E_ADMIN_PASSWORD (comme administration.spec.ts) et, pour la conversion, Mailpit.
+ * Le dernier scénario vide la fiche (et afterAll la vide si la série s'est arrêtée avant) : les autres tests
+ * tournent sans balise.
  */
 const API = process.env.API_INTERNAL_URL ?? "http://localhost:8000";
 const EMAIL = process.env.E2E_ADMIN_EMAIL ?? "";
@@ -1756,9 +1758,94 @@ const TOUT_ACTIF = {
   tiktok_actif: true,
   tiktok_pixel_id: ID.tiktok,
 };
+// Titre du bandeau quand Google Analytics est configuré (sinon « Cookies publicitaires »).
 const BANDEAU = "Cookies et mesure d’audience";
+const AUCUN_APPEL = { meta: null, google: null, tiktok: null, tiktokIds: null };
 
 type Valeurs = Record<string, string | boolean>;
+
+async function configurer(admin: Page, valeurs: Valeurs) {
+  await admin.goto(`${API}/admin/contenus/suivimarketing/`);
+  if (admin.url().includes("/login")) {
+    await admin.locator('input[name="login"]').fill(EMAIL);
+    await admin.locator('input[name="password"]').fill(PASSWORD);
+    await admin.locator('input[name="password"]').press("Enter");
+    await admin.waitForURL(/\/admin\/contenus\/suivimarketing\//);
+  }
+  // Interrupteurs d'Unfold : le dernier peut passer sous la barre d'enregistrement collante, un clic y
+  // atterrirait. La case est cochée directement, comme le ferait le clic.
+  for (const nom of ["meta_actif", "ga4_actif", "ads_actif", "tiktok_actif"]) {
+    await admin
+      .locator(`input[name="${nom}"]`)
+      .evaluate((el, coche) => ((el as HTMLInputElement).checked = coche), valeurs[nom] === true);
+  }
+  for (const nom of ["meta_pixel_id", "ga4_mesure_id", "ads_conversion_id", "ads_libelle", "tiktok_pixel_id"]) {
+    await admin.locator(`input[name="${nom}"]`).fill(String(valeurs[nom] ?? ""));
+  }
+  await admin.locator('input[name="_save"], button[name="_save"]').first().click();
+  await expect(admin.getByText("Le site est mis à jour dans quelques secondes")).toBeVisible();
+}
+
+/**
+ * Recharge la page jusqu'à ce que le site reflète la fiche (rafraîchissement par Celery, puis nouvelle lecture).
+ * Le bouton « Gérer mes cookies » du pied de page est rendu par le serveur : son absence est fiable dès le
+ * chargement, contrairement au bandeau qui n'apparaît qu'après l'hydratation.
+ */
+async function attendreSite(page: Page, actif: boolean) {
+  await expect(async () => {
+    await page.goto("/");
+    const bouton = page.getByRole("button", { name: "Gérer mes cookies" });
+    if (actif) {
+      await expect(bouton).toBeVisible({ timeout: 1_000 });
+      await expect(page.getByRole("region", { name: BANDEAU })).toBeVisible({ timeout: 2_000 });
+    } else {
+      await expect(bouton).toHaveCount(0, { timeout: 1_000 });
+    }
+  }).toPass({ timeout: 40_000 });
+}
+
+/** Faux scripts des fournisseurs, statistiques internes simulées et, au besoin, choix déjà enregistré. */
+async function preparer(page: Page, choix?: { mesure: boolean; publicite: boolean }) {
+  const requetes: string[] = [];
+  page.on("request", (r) => {
+    if (FOURNISSEURS.test(r.url())) requetes.push(r.url());
+  });
+  await page.route(FOURNISSEURS, (route) => route.fulfill({ contentType: "application/javascript", body: "/* faux */" }));
+  await page.route("**/api/statistiques/evenements", (route) => route.fulfill({ status: 204 }));
+  if (choix) {
+    // Seulement si aucun choix n'est enregistré : un choix fait pendant le test doit survivre au rechargement.
+    await page.addInitScript((c) => {
+      if (!localStorage.getItem("cs-consent")) {
+        localStorage.setItem("cs-consent", JSON.stringify({ version: 1, ...c, date: "2026-12-16T00:00:00.000Z" }));
+      }
+    }, choix);
+  }
+  return requetes;
+}
+
+/** File d'attente de chaque balise, sous forme de tableaux simples. */
+const appels = (page: Page) =>
+  page.evaluate(() => {
+    const w = window as unknown as {
+      fbq?: { queue: ArrayLike<unknown>[] };
+      dataLayer?: ArrayLike<unknown>[];
+      ttq?: ArrayLike<unknown>[] & { _i?: Record<string, unknown> };
+    };
+    const liste = (l?: ArrayLike<unknown>[]) => (l ? Array.from(l, (a) => Array.from(a)) : null);
+    return {
+      meta: liste(w.fbq?.queue),
+      google: liste(w.dataLayer),
+      tiktok: liste(w.ttq),
+      tiktokIds: w.ttq?._i ? Object.keys(w.ttq._i) : null,
+    };
+  });
+
+/** Les deux boîtes englobantes se recouvrent-elles ? */
+async function serecouvrent(a: Locator, b: Locator): Promise<boolean> {
+  const [x, y] = [await a.boundingBox(), await b.boundingBox()];
+  if (!x || !y) throw new Error("Élément sans boîte englobante");
+  return !(x.x + x.width <= y.x || y.x + y.width <= x.x || x.y + x.height <= y.y || y.y + y.height <= x.y);
+}
 
 test.describe("Suivi marketing", () => {
   // Une seule fiche partagée : un navigateur, les scénarios l'un après l'autre.
@@ -1766,74 +1853,50 @@ test.describe("Suivi marketing", () => {
   test.skip(({ browserName, isMobile }) => browserName !== "chromium" || isMobile, "Chrome ordinateur seulement");
   test.skip(!EMAIL || !PASSWORD, "E2E_ADMIN_EMAIL et E2E_ADMIN_PASSWORD absents");
 
-  async function configurer(admin: Page, valeurs: Valeurs) {
-    await admin.goto(`${API}/admin/contenus/suivimarketing/`);
-    if (admin.url().includes("/login")) {
-      await admin.locator('input[name="login"]').fill(EMAIL);
-      await admin.locator('input[name="password"]').fill(PASSWORD);
-      await admin.locator('input[name="password"]').press("Enter");
-      await admin.waitForURL(/\/admin\/contenus\/suivimarketing\//);
-    }
-    const champs = ["meta", "ga4", "ads", "tiktok"].flatMap((p) => [`${p}_actif`]);
-    for (const nom of champs) await admin.locator(`input[name="${nom}"]`).setChecked(valeurs[nom] === true, { force: true });
-    for (const nom of ["meta_pixel_id", "ga4_mesure_id", "ads_conversion_id", "ads_libelle", "tiktok_pixel_id"]) {
-      await admin.locator(`input[name="${nom}"]`).fill(String(valeurs[nom] ?? ""));
-    }
-    await admin.locator('input[name="_save"], button[name="_save"]').first().click();
-    await expect(admin.getByText("Le site est mis à jour dans quelques secondes")).toBeVisible();
-  }
+  let ficheVide = true;
 
-  /** Recharge la page jusqu'à ce que le site reflète la fiche (rafraîchissement par Celery, puis nouvelle lecture). */
-  async function attendreSite(page: Page, bandeauVisible: boolean) {
-    await expect(async () => {
-      await page.goto("/");
-      const bandeau = page.getByRole("region", { name: BANDEAU });
-      if (bandeauVisible) await expect(bandeau).toBeVisible({ timeout: 1_000 });
-      else await expect(bandeau).toHaveCount(0, { timeout: 1_000 });
-    }).toPass({ timeout: 40_000 });
-  }
-
-  async function preparer(page: Page, choix?: { mesure: boolean; publicite: boolean }) {
-    const requetes: string[] = [];
-    page.on("request", (r) => {
-      if (FOURNISSEURS.test(r.url())) requetes.push(r.url());
-    });
-    await page.route(FOURNISSEURS, (route) => route.fulfill({ contentType: "application/javascript", body: "/* faux */" }));
-    await page.route("**/api/statistiques/evenements", (route) => route.fulfill({ status: 204 }));
-    if (choix) {
-      // Seulement si aucun choix n'est enregistré : un choix fait pendant le test doit survivre au rechargement.
-      await page.addInitScript((c) => {
-        if (!localStorage.getItem("cs-consent")) {
-          localStorage.setItem("cs-consent", JSON.stringify({ version: 1, ...c, date: "2026-12-16T00:00:00.000Z" }));
-        }
-      }, choix);
-    }
-    return requetes;
-  }
-
-  /** File d'attente de chaque balise, sous forme de tableaux simples. */
-  const appels = (page: Page) =>
-    page.evaluate(() => {
-      const w = window as unknown as {
-        fbq?: { queue: ArrayLike<unknown>[] };
-        dataLayer?: ArrayLike<unknown>[];
-        ttq?: ArrayLike<unknown>[] & { _i?: Record<string, unknown> };
-      };
-      const liste = (l?: ArrayLike<unknown>[]) => (l ? Array.from(l, (a) => Array.from(a)) : null);
-      return {
-        meta: liste(w.fbq?.queue),
-        google: liste(w.dataLayer),
-        tiktok: liste(w.ttq),
-        tiktokIds: w.ttq?._i ? Object.keys(w.ttq._i) : null,
-      };
-    });
+  // Série interrompue par un échec : la fiche est vidée pour ne pas laisser les balises aux autres tests.
+  test.afterAll(async ({ browser }) => {
+    if (ficheVide) return;
+    const admin = await browser.newPage();
+    await configurer(admin, {});
+    await admin.close();
+  });
 
   test("l'administrateur enregistre les quatre intégrations", async ({ page, context }) => {
     test.setTimeout(90_000);
     const site = await context.newPage();
+    ficheVide = false;
     await configurer(page, TOUT_ACTIF);
     await attendreSite(site, true);
-    await expect(site.getByRole("button", { name: "Gérer mes cookies" })).toBeVisible();
+  });
+
+  test("sur mobile, le bandeau ne cache ni l'assistant ni la barre « Réserver »", async ({ page }) => {
+    await preparer(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    const bandeau = page.locator("section[aria-labelledby=cs-consent-titre]");
+    const assistant = page.locator(".cs-assist-launch");
+    const barre = page.locator(".cs-mobilebar");
+    await expect(bandeau).toBeVisible();
+    await expect(assistant).toBeVisible();
+    expect(await serecouvrent(bandeau, assistant)).toBe(false);
+
+    // La barre n'apparaît qu'hors de l'ouverture, de l'établi et de la conclusion.
+    await expect(async () => {
+      await page.locator("#methode").scrollIntoViewIfNeeded();
+      await page.evaluate(() => document.getElementById("methode")?.scrollIntoView({ block: "center" }));
+      await expect(barre).toBeVisible({ timeout: 1_000 });
+    }).toPass({ timeout: 15_000 });
+    await expect(bandeau).toBeVisible();
+    await expect(assistant).toBeVisible();
+    expect(await serecouvrent(bandeau, barre)).toBe(false);
+    expect(await serecouvrent(bandeau, assistant)).toBe(false);
+
+    await page.goto("/solutions/restauration");
+    await expect(bandeau).toBeVisible();
+    expect(await serecouvrent(bandeau, assistant)).toBe(false);
   });
 
   test("sans choix, rien ne se charge ; Refuser garde tout éteint", async ({ page }) => {
@@ -1842,14 +1905,16 @@ test.describe("Suivi marketing", () => {
     await expect(page.getByRole("region", { name: BANDEAU })).toBeVisible();
     await page.waitForTimeout(1_000);
     expect(requetes).toEqual([]);
-    expect(await appels(page)).toEqual({ meta: null, google: null, tiktok: null, tiktokIds: null });
+    expect(await appels(page)).toEqual(AUCUN_APPEL);
 
     await page.getByRole("button", { name: "Tout refuser" }).click();
     await expect(page.getByRole("region", { name: BANDEAU })).toHaveCount(0);
     await page.reload();
+    await expect(page.getByRole("button", { name: "Gérer mes cookies" })).toBeVisible();
     await page.waitForTimeout(1_000);
+    await expect(page.getByRole("region", { name: BANDEAU })).toHaveCount(0);
     expect(requetes).toEqual([]);
-    expect(await appels(page)).toEqual({ meta: null, google: null, tiktok: null, tiktokIds: null });
+    expect(await appels(page)).toEqual(AUCUN_APPEL);
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem("cs-consent") ?? "{}"))).toMatchObject({
       version: 1,
       mesure: false,
@@ -1861,37 +1926,109 @@ test.describe("Suivi marketing", () => {
     const requetes = await preparer(page);
     await page.goto("/");
     await page.getByRole("button", { name: "Tout accepter" }).click();
+    await expect(page.getByRole("region", { name: BANDEAU })).toHaveCount(0);
+    // GA4 et Google Ads partagent un seul gtag.js : trois scripts pour quatre balises.
     await expect.poll(() => requetes.length).toBe(3);
     expect(requetes.some((u) => u.includes("connect.facebook.net/en_US/fbevents.js"))).toBe(true);
     expect(requetes.some((u) => u.includes(`googletagmanager.com/gtag/js?id=${ID.ga4}`))).toBe(true);
     expect(requetes.some((u) => u.includes(`analytics.tiktok.com/i18n/pixel/events.js?sdkid=${ID.tiktok}`))).toBe(true);
 
     const a = await appels(page);
-    expect(a.meta).toEqual([["init", ID.meta], ["track", "PageView"]]);
-    expect(a.google?.map((x) => x.slice(0, 2))).toEqual([
+    expect(a.meta).toEqual([
+      ["init", ID.meta],
+      ["track", "PageView"],
+    ]);
+    // Pas de PageView automatique de fbevents.js aux navigations internes : le module les envoie lui-même.
+    const sansPushState = await page.evaluate(
+      () => (window as unknown as { fbq: { disablePushState?: boolean } }).fbq.disablePushState,
+    );
+    expect(sansPushState).toBe(true);
+    expect(a.google).toEqual([
       ["js", expect.anything()],
-      ["config", ID.ga4],
-      ["event", "page_view"],
-      ["config", ID.ads],
+      ["config", ID.ga4, { send_page_view: false }],
+      [
+        "event",
+        "page_view",
+        { send_to: ID.ga4, page_title: expect.any(String), page_location: "http://localhost:3200/" },
+      ],
+      ["config", ID.ads, { send_page_view: false }],
     ]);
     expect(a.tiktokIds).toEqual([ID.tiktok]);
     expect(a.tiktok).toEqual([["page"]]);
     expect(JSON.stringify(a)).not.toContain("conversion");
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem("cs-consent") ?? "{}"))).toMatchObject({
+      version: 1,
+      mesure: true,
+      publicite: true,
+    });
+  });
+
+  test("un événement émis avant le choix n'est pas rejoué à l'acceptation", async ({ page }) => {
+    const requetes = await preparer(page);
+    await page.goto("/solutions/restauration?utm_source=e2e");
+    await expect(page.getByRole("region", { name: BANDEAU })).toBeVisible();
+    await page.getByRole("button", { name: "Tout accepter" }).click();
+    await expect.poll(() => requetes.length).toBe(3);
+    const a = await appels(page);
+    // Seule la page vue de la page affichée part ; la solution consultée avant le choix est abandonnée.
+    expect(a.meta).toEqual([
+      ["init", ID.meta],
+      ["track", "PageView"],
+    ]);
+    expect(a.tiktok).toEqual([["page"]]);
+    expect(a.google?.filter((x) => x[0] === "event")).toEqual([
+      [
+        "event",
+        "page_view",
+        {
+          send_to: ID.ga4,
+          page_title: expect.any(String),
+          page_location: "http://localhost:3200/solutions/restauration?utm_source=e2e",
+        },
+      ],
+    ]);
   });
 
   test("Personnaliser : la mesure d'audience seule ne charge que Google Analytics", async ({ page }) => {
     const requetes = await preparer(page);
     await page.goto("/");
     await page.getByRole("button", { name: "Personnaliser" }).click();
-    await page.getByLabel("Mesure d’audience").check();
+    await page.getByRole("checkbox", { name: /^Mesure d’audience/ }).check();
     await page.getByRole("button", { name: "Enregistrer mon choix" }).click();
     await expect.poll(() => requetes.length).toBe(1);
     expect(requetes[0]).toContain(`gtag/js?id=${ID.ga4}`);
+    await page.waitForTimeout(500);
+    expect(requetes).toHaveLength(1);
     const a = await appels(page);
     expect(a.meta).toBeNull();
     expect(a.tiktok).toBeNull();
     // Google Ads est configuré mais relève de la publicité, non acceptée : seule la configuration GA4 est présente.
-    expect(a.google?.map((x) => x[0])).toEqual(["js", "config", "event"]);
+    expect(a.google?.map((x) => x.slice(0, 2))).toEqual([
+      ["js", expect.anything()],
+      ["config", ID.ga4],
+      ["event", "page_view"],
+    ]);
+  });
+
+  test("Personnaliser : la publicité seule charge Meta, Google Ads et TikTok", async ({ page }) => {
+    const requetes = await preparer(page);
+    await page.goto("/");
+    await page.getByRole("button", { name: "Personnaliser" }).click();
+    await page.getByRole("checkbox", { name: /^Publicité/ }).check();
+    await page.getByRole("button", { name: "Enregistrer mon choix" }).click();
+    await expect.poll(() => requetes.length).toBe(3);
+    // Le script gtag.js est alors chargé au nom de Google Ads.
+    expect(requetes.some((u) => u.includes(`googletagmanager.com/gtag/js?id=${ID.ads}`))).toBe(true);
+    const a = await appels(page);
+    expect(a.meta).toEqual([
+      ["init", ID.meta],
+      ["track", "PageView"],
+    ]);
+    expect(a.google).toEqual([
+      ["js", expect.anything()],
+      ["config", ID.ads, { send_page_view: false }],
+    ]);
+    expect(a.tiktok).toEqual([["page"]]);
   });
 
   test("la solution consultée part vers Meta, Google et TikTok", async ({ page }) => {
@@ -1900,8 +2037,13 @@ test.describe("Suivi marketing", () => {
     await expect.poll(async () => (await appels(page)).meta?.length).toBe(3);
     const a = await appels(page);
     expect(a.meta).toContainEqual(["track", "ViewContent", { content_name: "restauration" }]);
-    expect(a.google).toContainEqual(["event", "view_item", { items: [{ item_id: "restauration", item_name: "restauration" }] }]);
+    expect(a.google).toContainEqual([
+      "event",
+      "view_item",
+      { send_to: ID.ga4, items: [{ item_id: "restauration", item_name: "restauration" }] },
+    ]);
     expect(a.tiktok).toContainEqual(["track", "ViewContent", { content_name: "restauration" }]);
+    expect(JSON.stringify(a.google)).not.toContain("conversion");
   });
 
   test("retirer son accord arrête les balises après rechargement", async ({ page }) => {
@@ -1911,9 +2053,14 @@ test.describe("Suivi marketing", () => {
     await page.getByRole("button", { name: "Gérer mes cookies" }).click();
     await expect(page.getByRole("region", { name: BANDEAU })).toBeFocused();
     await page.getByRole("button", { name: "Tout refuser" }).click();
+    // Balises chargées dont l'accord est retiré : la page se recharge pour retirer leurs scripts.
     await page.waitForLoadState("load");
     await expect.poll(async () => (await appels(page)).meta).toBeNull();
-    expect(await appels(page)).toEqual({ meta: null, google: null, tiktok: null, tiktokIds: null });
+    expect(await appels(page)).toEqual(AUCUN_APPEL);
+    requetes.length = 0;
+    await page.reload();
+    await page.waitForTimeout(1_000);
+    expect(requetes).toEqual([]);
   });
 
   test("les pages privées n'envoient rien", async ({ page }) => {
@@ -1921,7 +2068,7 @@ test.describe("Suivi marketing", () => {
     await page.goto("/mon-espace");
     await page.waitForTimeout(1_000);
     expect(requetes).toEqual([]);
-    expect(await appels(page)).toEqual({ meta: null, google: null, tiktok: null, tiktokIds: null });
+    expect(await appels(page)).toEqual(AUCUN_APPEL);
   });
 
   test("le bandeau n'a pas de violation d'accessibilité, fermé ou ouvert", async ({ page }) => {
@@ -1930,8 +2077,12 @@ test.describe("Suivi marketing", () => {
     await page.goto("/");
     await expect(page.getByRole("region", { name: BANDEAU })).toBeVisible();
     const tags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
-    expect((await new AxeBuilder({ page }).withTags(tags).analyze()).violations).toEqual([]);
+    const zone = "section[aria-labelledby=cs-consent-titre]";
+    expect((await new AxeBuilder({ page }).include(zone).withTags(tags).analyze()).violations).toEqual([]);
     await page.getByRole("button", { name: "Personnaliser" }).click();
+    await expect(page.getByRole("checkbox", { name: /^Mesure d’audience/ })).toBeVisible();
+    expect((await new AxeBuilder({ page }).include(zone).withTags(tags).analyze()).violations).toEqual([]);
+    // Page entière avec le bandeau ouvert.
     expect((await new AxeBuilder({ page }).withTags(tags).analyze()).violations).toEqual([]);
   });
 
@@ -1949,7 +2100,10 @@ test.describe("Suivi marketing", () => {
 
     await expect(page.getByRole("heading", { name: "Parlez-nous de votre projet" })).toBeVisible();
     // Début de réservation : déjà parti à la demande du code.
-    expect((await appels(page)).meta).toContainEqual(["track", "InitiateCheckout"]);
+    const debut = await appels(page);
+    expect(debut.meta).toContainEqual(["track", "InitiateCheckout"]);
+    expect(debut.google).toContainEqual(["event", "begin_checkout", { send_to: ID.ga4 }]);
+    expect(debut.tiktok).toContainEqual(["track", "InitiateCheckout"]);
     await page.getByLabel("Votre nom").fill("Visiteur [DÉMO]");
     await page.getByLabel("Votre projet en quelques mots").fill("[DÉMO] Test du suivi.");
     await page.getByRole("button", { name: "Continuer" }).click();
@@ -1966,30 +2120,43 @@ test.describe("Suivi marketing", () => {
 
     const a = await appels(page);
     expect(a.meta).toContainEqual(["track", "Schedule"]);
-    expect(a.google).toContainEqual(["event", "generate_lead"]);
+    expect(a.google).toContainEqual(["event", "generate_lead", { send_to: ID.ga4 }]);
     expect(a.google).toContainEqual(["event", "conversion", { send_to: `${ID.ads}/${ID.libelle}` }]);
     expect(a.tiktok).toContainEqual(["track", "SubmitForm"]);
+    // La réservation n'est envoyée qu'une fois à chaque balise.
     expect(a.meta?.filter((x) => x[1] === "Schedule")).toHaveLength(1);
+    expect(a.google?.filter((x) => x[1] === "conversion")).toHaveLength(1);
+    expect(a.google?.filter((x) => x[1] === "generate_lead")).toHaveLength(1);
+    expect(a.tiktok?.filter((x) => x[1] === "SubmitForm")).toHaveLength(1);
   });
 
   test("une intégration désactivée cesse de se déclencher, les autres continuent", async ({ page, context }) => {
     test.setTimeout(90_000);
     const site = await context.newPage();
+    const requetes = await preparer(site, { mesure: true, publicite: true });
     await configurer(page, { ...TOUT_ACTIF, meta_actif: false });
     // Le bandeau reste affiché (d'autres intégrations sont actives) : on attend que Meta disparaisse du site.
     await expect(async () => {
       await site.goto("/solutions/restauration");
-      const a = await appels(site);
-      expect(a.meta).toBeNull();
+      await expect.poll(async () => (await appels(site)).tiktok?.length, { timeout: 3_000 }).toBeGreaterThan(0);
+      expect((await appels(site)).meta).toBeNull();
     }).toPass({ timeout: 40_000 });
 
-    const requetes = await preparer(site, { mesure: true, publicite: true });
+    requetes.length = 0;
     await site.goto("/solutions/restauration");
-    await expect.poll(async () => (await appels(site)).tiktok?.length).toBeGreaterThan(0);
+    await expect.poll(async () => (await appels(site)).tiktok?.length).toBe(2);
     const a = await appels(site);
     expect(a.meta).toBeNull();
     expect(a.google).toContainEqual(["config", ID.ga4, { send_page_view: false }]);
+    expect(a.google).toContainEqual(["config", ID.ads, { send_page_view: false }]);
+    expect(a.google).toContainEqual([
+      "event",
+      "view_item",
+      { send_to: ID.ga4, items: [{ item_id: "restauration", item_name: "restauration" }] },
+    ]);
     expect(a.tiktokIds).toEqual([ID.tiktok]);
+    expect(a.tiktok).toContainEqual(["track", "ViewContent", { content_name: "restauration" }]);
+    expect(requetes).toHaveLength(2);
     expect(requetes.some((u) => u.includes("connect.facebook.net"))).toBe(false);
   });
 
@@ -1997,37 +2164,41 @@ test.describe("Suivi marketing", () => {
     test.setTimeout(90_000);
     const site = await context.newPage();
     await configurer(page, {});
+    ficheVide = true;
     await attendreSite(site, false);
-    await expect(site.getByRole("button", { name: "Gérer mes cookies" })).toHaveCount(0);
+    // Aucun choix enregistré sur cette page : sans intégration, le bandeau ne vient pas après l'hydratation.
+    await site.waitForTimeout(1_000);
+    await expect(site.locator("section[aria-labelledby=cs-consent-titre]")).toHaveCount(0);
     const requetes = await preparer(site, { mesure: true, publicite: true });
     await site.goto("/");
     await site.waitForTimeout(1_000);
     expect(requetes).toEqual([]);
+    expect(await appels(site)).toEqual(AUCUN_APPEL);
   });
 });
 ```
 
-Note sur la dernière étape : `preparer(site, ...)` enregistre `addInitScript` après que la page `site` a déjà navigué ; le script s'applique aux navigations suivantes, ce qui suffit ici (`site.goto("/")` juste après).
+Écarts avec la première version du plan, constatés à l'exécution : les interrupteurs d'Unfold sont cochés par `evaluate` (le dernier passe sous la barre d'enregistrement collante, un clic forcé y atterrit) ; les cases du bandeau sont cherchées par rôle (`getByLabel` trouve aussi la région, nommée par le même texte) ; l'absence du site se vérifie sur le bouton « Gérer mes cookies », rendu par le serveur (le bandeau n'apparaît qu'après l'hydratation) ; les attentes suivent le code réel (`send_to` sur chaque événement GA4, page_view avec page_title et page_location, `config` avec `send_page_view: false`, un seul gtag.js pour GA4 et Ads, `fbq.disablePushState`). Scénarios ajoutés : bandeau sur mobile (390×844) sans recouvrement du bouton de l'assistant ni de la barre « Réserver », événement antérieur au choix non rejoué, publicité seule, et `afterAll` qui vide la fiche si la série s'arrête. Le test axe a révélé un vrai défaut, corrigé à part : le lien « Politique de confidentialité » du bandeau n'était pas souligné (link-in-text-block).
 
-- [ ] **Step 3: Lancer le test en local (API, Celery, Mailpit et compte admin sans 2FA requis)**
+- [x] **Step 3: Lancer le test en local (API, Celery, Mailpit et compte admin sans 2FA requis)**
 
-Prérequis : `make dev` (API, worker Celery, Mailpit), un compte administrateur sans 2FA créé comme dans `.github/workflows/ci.yml` (étape de création du superutilisateur), puis :
+Prérequis : une API à jour des migrations, son worker Celery (avec `WEB_INTERNAL_URL` et `REVALIDATION_SECRET`, comme le job `e2e` de `.github/workflows/ci.yml`), Mailpit et un compte administrateur sans 2FA créé comme dans ce job. Le site est construit et lancé avec `API_INTERNAL_URL` pointant vers cette API et le même `REVALIDATION_SECRET`, puis :
 
 ```bash
 pnpm tokens && pnpm --filter @cyrsoftlab/web build
-E2E_ADMIN_EMAIL=<email> E2E_ADMIN_PASSWORD=<mot de passe> pnpm --filter @cyrsoftlab/web exec playwright test suivi.spec.ts --project=ordinateur
+E2E_ADMIN_EMAIL=<email> E2E_ADMIN_PASSWORD=<mot de passe> API_INTERNAL_URL=<adresse de l'API> pnpm --filter @cyrsoftlab/web exec playwright test suivi.spec.ts --project=ordinateur
 ```
 
-Expected: 11 tests passent. En cas d'échec d'un scénario, lire la trace (`playwright-report/`) avant de modifier le test : un échec de lecture des files (`fbq.queue`, `dataLayer`, `ttq`) indique un écart avec le contrat des balises à corriger dans `fournisseurs.ts`, pas dans le test.
+Expected: 14 tests passent. En cas d'échec d'un scénario, lire la trace (`playwright-report/`) avant de modifier le test : un échec de lecture des files (`fbq.queue`, `dataLayer`, `ttq`) indique un écart avec le contrat des balises à corriger dans `fournisseurs.ts`, pas dans le test.
 
-- [ ] **Step 4: Vérifier que les autres tests passent avec le bandeau actif**
+- [x] **Step 4: Vérifier que les autres tests passent avec le bandeau actif**
 
-Le test de conversion et le test de désactivation laissent la fiche vide (dernier scénario). Si l'ordre d'exécution est interrompu, vider la fiche dans l'admin avant de relancer le reste.
+Le dernier scénario vide la fiche ; si la série s'arrête avant, `afterAll` la vide. Les autres fichiers tournent en parallèle, donc en partie pendant que les balises sont actives : ils doivent passer dans les deux cas.
 
 Run: `pnpm --filter @cyrsoftlab/web test:e2e --project=ordinateur`
 Expected: tous les tests passent.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add apps/web/e2e
