@@ -26,7 +26,8 @@ ENV DJANGO_SETTINGS_MODULE=config.settings.prod
 # collectstatic n'a besoin ni de la base ni de Redis : valeurs factices limitées à cette étape.
 RUN DJANGO_SECRET_KEY=construction DATABASE_URL=sqlite:////tmp/construction.db REDIS_URL=redis://localhost:6379/0 \
     python manage.py collectstatic --noinput
-RUN useradd --system --uid 1000 app && chown -R app /app
+# /app/media : images envoyées dans l'admin (volume). Créé ici pour que le volume appartienne à app.
+RUN useradd --system --uid 1000 app && mkdir -p /app/media && chown -R app /app
 USER app
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \

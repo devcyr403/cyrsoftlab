@@ -28,6 +28,8 @@ jobs:
         run: pnpm tokens
       - name: Tests des tokens
         run: pnpm --filter @cyrsoftlab/tokens test
+      - name: Textes d'origine exportés vers l'API
+        run: pnpm --filter @cyrsoftlab/web contenus:verifier
       - name: Lint
         run: pnpm --filter @cyrsoftlab/web lint
       - name: Vérification des types
@@ -127,6 +129,13 @@ jobs:
       # Six navigateurs depuis la même adresse : limites par adresse relevées pour les tests.
       ASSISTANT_CONVERSATIONS_PER_HOUR: "500"
       ACCOUNT_PREPARATIONS_PER_HOUR: "500"
+      # Rafraîchissement du site après un enregistrement dans l'admin (valeurs de test, non secrètes).
+      WEB_INTERNAL_URL: http://localhost:3200
+      REVALIDATION_SECRET: secret-de-test-e2e
+      # Administrateur de test sans 2FA pour e2e/administration.spec.ts.
+      STAFF_MFA_REQUIRED: "false"
+      E2E_ADMIN_EMAIL: admin-demo@exemple.tg
+      E2E_ADMIN_PASSWORD: motdepasse-de-test-e2e
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
@@ -139,6 +148,7 @@ jobs:
           uv run python manage.py migrate --noinput
           uv run python manage.py shell -c "from accounts.models import User; User.objects.create_user(email='equipe-demo@exemple.tg', is_staff=True)"
           uv run python manage.py horaires_par_defaut equipe-demo@exemple.tg
+          uv run python manage.py shell -c "from accounts.models import User; from allauth.account.models import EmailAddress; u = User.objects.create_superuser(email='$E2E_ADMIN_EMAIL', password='$E2E_ADMIN_PASSWORD'); EmailAddress.objects.create(user=u, email=u.email, verified=True, primary=True)"
           nohup uv run python manage.py runserver 8000 > ../../api.log 2>&1 &
           nohup uv run celery -A config worker --loglevel=INFO > ../../worker.log 2>&1 &
           for _ in $(seq 1 30); do curl -sf http://localhost:8000/api/health && break; sleep 1; done

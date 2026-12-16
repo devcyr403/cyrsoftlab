@@ -31,6 +31,9 @@ x-api-env: &api-env
   ACCOUNT_PREPARATIONS_PER_HOUR: ${ACCOUNT_PREPARATIONS_PER_HOUR:-500}
   LLM_BUDGET_MENSUEL: ${LLM_BUDGET_MENSUEL:-}
   CONTACT_WHATSAPP: ${CONTACT_WHATSAPP:-}
+  # Rafraîchissement du site après un enregistrement dans l'admin (valeur de développement).
+  WEB_INTERNAL_URL: http://web:3000
+  REVALIDATION_SECRET: ${REVALIDATION_SECRET:-dev-revalidation}
   # oauthlib refuse le HTTP sans HTTPS ; autorisé ici seulement, pour localhost.
   OAUTHLIB_INSECURE_TRANSPORT: "1"
 
@@ -128,6 +131,7 @@ services:
     environment:
       API_INTERNAL_URL: http://api:8000
       NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      REVALIDATION_SECRET: ${REVALIDATION_SECRET:-dev-revalidation}
       NEXT_TELEMETRY_DISABLED: "1"
     ports:
       - "3000:3000"

@@ -368,6 +368,31 @@ Domaine et zone DNS ; accès root au VPS et secrets SSH pour GitHub ; SMTP Hosti
 
 Mise en ligne avec Dev selon `docs/lancement.md`, dernier critère du lot.
 
+## 16 décembre 2026 : lot 7, contenus administrables et serveur partagé
+
+Lots 1 à 6 fusionnés dans `main` avec l'accord de Dev. Branche `lot-7/administration`. Spécification : `docs/lot-7-administration.md`.
+
+### Fait
+
+- Application Django `contenus`, rubrique « Site » de l'admin (administrateur seulement) : identité et images (logo, favicon, image de partage, contrôlés en type, poids et dimensions), coordonnées et réseaux, informations légales, référencement, notifications et plafond de l'assistant, textes du site (239 textes, texte d'origine en regard, longueur maximale, retour à l'original). Page « À compléter » par ordre d'importance.
+- `GET /api/site` : réglages publics et textes modifiés. Aucun secret n'y figure.
+- Site : tous les textes publics et les réglages viennent de l'API, en cache (étiquette `site`). Un enregistrement dans l'admin lance une tâche Celery qui appelle `/interne/revalider` avec un secret partagé (`REVALIDATION_SECRET`) ; la page est relue au premier affichage suivant. Sans API, le site garde les textes d'origine.
+- Pages légales en Markdown saisies dans l'admin ; `/conditions-generales` publiée seulement une fois rédigée. Métadonnées, favicon, image de partage, `robots.txt` (indexation coupée depuis l'admin), plan du site et données structurées suivent les réglages.
+- Les textes d'origine restent dans `apps/web/lib/content/` ; `pnpm contenus:export` les écrit dans `apps/api/contenus/textes_par_defaut.json`, que Django synchronise à chaque migration. La CI vérifie que l'export est à jour.
+- WhatsApp de l'assistant, adresse des alertes et plafond de l'assistant : l'admin d'abord, l'environnement en secours.
+- Infra : volume `media` servi par Caddy sous `/media/`, sauvegardé avec les bases ; `/interne/*` fermé au public ; `www` redirigé vers le domaine ; montage derrière un nginx existant (`docker-compose.nginx.yml`, `infra/nginx/cyrsoftlab.conf`, Caddy en HTTP sur `127.0.0.1:8080`) ; rafraîchissement du site après chaque déploiement ; variables `NEXT_PUBLIC_CONTACT_*` et `LEGAL_*` retirées du build. Script d'inspection en lecture seule `infra/inspecter-serveur.sh`.
+- Tests : 10 tests pytest pour `contenus` (178 au total) ; `e2e/administration.spec.ts` (modification dans l'admin visible sur le site).
+
+### Lancer
+
+`make dev` comme avant. Après `pnpm add` côté site, reconstruire l'image web de dev (`docker compose -f infra/docker-compose.dev.yml up -d --build -V web`). Après un changement de texte d'origine dans `apps/web/lib/content/`, lancer `pnpm --filter @cyrsoftlab/web contenus:export`.
+
+### Reste
+
+- Inspection du serveur : mon accès SSH `dev@189.105.37.90` est refusé (clé publique). Dev lance `infra/inspecter-serveur.sh` et partage le résultat sans secret, puis on choisit le montage.
+- Informations à fournir : `docs/a-renseigner.md`.
+- Pendant la session, la reconstruction de l'image web de dev a échoué sur un téléchargement npm (erreur 23) et Docker a signalé une couche manquante (« rw layer snapshot not found ») : les essais du site ont été faits hors Docker, contre l'API locale.
+
 ## 16 décembre 2026 : effets saisonniers (neige)
 
 Branche `effets/neige`, partie de `main`, travaillée dans un worktree séparé (`../cyrsoftlab-effets`) parce qu'une autre session préparait le lot 7 dans le dossier principal. Détail, réglages, mesures et écarts : `docs/effets-saisonniers.md`. Rien n'est fusionné dans `main`.

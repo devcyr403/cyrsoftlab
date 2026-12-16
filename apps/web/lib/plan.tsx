@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { DEFAULT_SECTOR, type Sector, type SectorId, SECTORS, sectorById, type Tool } from "@/lib/content/etabli";
+import { DEFAULT_SECTOR, type Sector, type SectorId, SECTORS, type Tool } from "@/lib/content/etabli";
 
 /** Clé localStorage du plan : reprise à la réservation (lot 3). */
 export const PLAN_STORAGE_KEY = "cs-plan";
@@ -17,7 +17,15 @@ const INITIAL: StoredPlan = {
   active: { restaurant: ["pay"], boutique: [], events: [] },
 };
 
+/** Textes de l'aperçu du plan, modifiables dans l'admin (rubrique Accueil · Établi). */
+export interface PlanLibelles {
+  planVide: string;
+  prochaineEtape: string;
+}
+
 interface PlanValue {
+  sectors: Sector[];
+  libelles: PlanLibelles;
   sector: Sector;
   activeIds: string[];
   activeTools: Tool[];
@@ -46,16 +54,34 @@ function readStored(): StoredPlan | null {
   }
 }
 
+function pick(sectors: Sector[], id: SectorId): Sector {
+  return sectors.find((s) => s.id === id) ?? sectors[0]!;
+}
+
 /** Plan enregistré dans l'établi, pour la réservation : null si le visiteur n'a rien préparé. */
-export function readStoredPlan(): { sector: Sector; tools: Tool[] } | null {
+export function readStoredPlan(sectors: Sector[] = SECTORS): { sector: Sector; tools: Tool[] } | null {
   const stored = readStored();
   if (!stored) return null;
-  const sector = sectorById(stored.sector);
+  const sector = pick(sectors, stored.sector);
   const ids = stored.active[stored.sector];
   return { sector, tools: sector.tools.filter((t) => ids.includes(t.id)) };
 }
 
-export function PlanProvider({ children }: { children: ReactNode }) {
+const LIBELLES: PlanLibelles = {
+  planVide: "Ajoutez des outils depuis l’établi : ils apparaissent ici.",
+  prochaineEtape: "Un échange avec l’équipe, à votre rythme",
+};
+
+/** `sectors` et `libelles` : textes de l'admin, passés par la page (mêmes identifiants que lib/content/etabli). */
+export function PlanProvider({
+  children,
+  sectors = SECTORS,
+  libelles = LIBELLES,
+}: {
+  children: ReactNode;
+  sectors?: Sector[];
+  libelles?: PlanLibelles;
+}) {
   const [plan, setPlan] = useState<StoredPlan>(INITIAL);
   const [loaded, setLoaded] = useState(false);
 
@@ -93,10 +119,12 @@ export function PlanProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo<PlanValue>(() => {
-    const sector = sectorById(plan.sector);
+    const sector = pick(sectors, plan.sector);
     const activeIds = plan.active[plan.sector];
     const activeTools = sector.tools.filter((t) => activeIds.includes(t.id));
     return {
+      sectors,
+      libelles,
       sector,
       activeIds,
       activeTools,
@@ -104,7 +132,7 @@ export function PlanProvider({ children }: { children: ReactNode }) {
       setSector,
       toggleTool,
     };
-  }, [plan, setSector, toggleTool]);
+  }, [plan, setSector, toggleTool, sectors, libelles]);
 
   return <PlanContext.Provider value={value}>{children}</PlanContext.Provider>;
 }

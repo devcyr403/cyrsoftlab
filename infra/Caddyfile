@@ -1,6 +1,15 @@
 # Entrée HTTPS de CyrSoftLab. Certificats automatiques (Let's Encrypt) pour {$DOMAIN}.
+#
+# Deux modes :
+# - serveur dédié (défaut) : SITE_SCHEME=https, Caddy écoute sur 80 et 443 et gère les certificats ;
+# - serveur partagé derrière un nginx existant (docker-compose.nginx.yml) : SITE_SCHEME=http, Caddy écoute
+#   en HTTP sur 127.0.0.1:8080, nginx garde 80 et 443, termine le TLS et transmet X-Forwarded-Proto.
+#   PROXIES_DE_CONFIANCE désigne alors le réseau d'où vient nginx, pour que ces en-têtes soient repris.
 {
 	email {$ACME_EMAIL}
+	servers {
+		trusted_proxies static {$PROXIES_DE_CONFIANCE:127.0.0.1/32}
+	}
 }
 
 (securite) {
@@ -18,9 +27,30 @@
 	header @cadrable X-Frame-Options "DENY"
 }
 
-{$DOMAIN} {
+# www redirige vers le domaine principal, toujours en HTTPS.
+{$SITE_SCHEME:https}://www.{$DOMAIN} {
+	redir https://{$DOMAIN}{uri} permanent
+}
+
+{$SITE_SCHEME:https}://{$DOMAIN} {
 	import securite
 	encode zstd gzip
+
+	# Route interne de rafraîchissement du cache (appelée par Django dans le réseau Docker) : jamais publique.
+	@interne path /interne/*
+	handle @interne {
+		respond 404
+	}
+
+	# Images envoyées dans l'admin : fichiers statiques du volume partagé avec l'API.
+	handle /media/* {
+		uri strip_prefix /media
+		header Cache-Control "public, max-age=3600"
+		header X-Content-Type-Options "nosniff"
+		header Content-Security-Policy "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox"
+		root * /srv/media
+		file_server
+	}
 
 	# API, admin, écrans de connexion et retour OAuth de Google Agenda : Django.
 	@django path /api/* /admin/* /comptes/* /agenda/* /static/*
@@ -52,33 +82,44 @@
 }
 
 # Mesure d'audience (Umami), sur un sous-domaine.
-stats.{$DOMAIN} {
+{$SITE_SCHEME:https}://stats.{$DOMAIN} {
 	import securite
 	encode zstd gzip
 	reverse_proxy umami:3000
 }
 
 # Suivi des erreurs (GlitchTip) : reçoit les erreurs du site et de l'API ; accès par compte.
-erreurs.{$DOMAIN} {
+{$SITE_SCHEME:https}://erreurs.{$DOMAIN} {
 	import securite
 	encode zstd gzip
 	reverse_proxy glitchtip:8000
 }
 
 # Disponibilité (Uptime Kuma) : tableau de bord protégé par son propre compte.
-etat.{$DOMAIN} {
+{$SITE_SCHEME:https}://etat.{$DOMAIN} {
 	import securite
 	encode zstd gzip
 	reverse_proxy uptime-kuma:3001
 }
 
 # Pré-production : pile séparée (infra/docker-compose.preprod.yml), protégée par mot de passe, non indexée.
-preprod.{$DOMAIN} {
+{$SITE_SCHEME:https}://preprod.{$DOMAIN} {
 	import securite
 	encode zstd gzip
 	header X-Robots-Tag "noindex, nofollow"
 	basic_auth {
 		{$PREPROD_USER:preprod} {$PREPROD_PASSWORD_HASH}
+	}
+	@interne path /interne/*
+	handle @interne {
+		respond 404
+	}
+	handle /media/* {
+		uri strip_prefix /media
+		header X-Content-Type-Options "nosniff"
+		header Content-Security-Policy "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox"
+		root * /srv/media-preprod
+		file_server
 	}
 	@django path /api/* /admin/* /comptes/* /agenda/* /static/*
 	handle @django {

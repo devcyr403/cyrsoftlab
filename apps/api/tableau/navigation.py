@@ -164,5 +164,44 @@ def sidebar() -> dict:
                     ),
                 ],
             },
+            {
+                # Lot 7 : informations et textes du site public, modifiables sans développeur.
+                "title": "Site",
+                "collapsible": True,
+                "items": [
+                    _item("À compléter", "checklist", "admin:contenus_a_completer", admin_only=True),
+                    _item(
+                        "Identité et images",
+                        "storefront",
+                        "admin:contenus_identite_changelist",
+                        admin_only=True,
+                    ),
+                    _item(
+                        "Coordonnées et réseaux",
+                        "contact_phone",
+                        "admin:contenus_coordonnees_changelist",
+                        admin_only=True,
+                    ),
+                    _item("Textes du site", "edit_note", "admin:contenus_texte_changelist", admin_only=True),
+                    _item(
+                        "Informations légales",
+                        "gavel",
+                        "admin:contenus_informationslegales_changelist",
+                        admin_only=True,
+                    ),
+                    _item(
+                        "Référencement",
+                        "travel_explore",
+                        "admin:contenus_referencement_changelist",
+                        admin_only=True,
+                    ),
+                    _item(
+                        "Notifications et assistant",
+                        "notifications",
+                        "admin:contenus_notifications_changelist",
+                        admin_only=True,
+                    ),
+                ],
+            },
         ],
     }

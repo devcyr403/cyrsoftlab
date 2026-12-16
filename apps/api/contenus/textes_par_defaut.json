@@ -1,0 +1,2392 @@
+[
+  {
+    "cle": "seo.titre_accueil",
+    "rubrique": "Référencement",
+    "libelle": "Titre accueil",
+    "defaut": "CyrSoftLab · Vous avez l'idée. Nous la forgeons.",
+    "ordre": 0,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 77
+  },
+  {
+    "cle": "seo.description",
+    "rubrique": "Référencement",
+    "libelle": "Description",
+    "defaut": "Applications, boutiques en ligne, paiements, WhatsApp et IA : CyrSoftLab construit l'outil numérique de votre entreprise, de l'idée au lancement.",
+    "ordre": 1,
+    "multiligne": true,
+    "markdown": false,
+    "longueur_max": 232
+  },
+  {
+    "cle": "seo.titre_reserver",
+    "rubrique": "Référencement",
+    "libelle": "Titre reserver",
+    "defaut": "Réserver un échange",
+    "ordre": 2,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "seo.description_reserver",
+    "rubrique": "Référencement",
+    "libelle": "Description reserver",
+    "defaut": "Choisissez un créneau pour parler de votre projet : visioconférence, appel WhatsApp, appel téléphonique ou rencontre.",
+    "ordre": 3,
+    "multiligne": true,
+    "markdown": false,
+    "longueur_max": 188
+  },
+  {
+    "cle": "seo.titre_mentions",
+    "rubrique": "Référencement",
+    "libelle": "Titre mentions",
+    "defaut": "Mentions légales",
+    "ordre": 4,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "seo.description_mentions",
+    "rubrique": "Référencement",
+    "libelle": "Description mentions",
+    "defaut": "Éditeur, hébergeur et contact du site CyrSoftLab.",
+    "ordre": 5,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 79
+  },
+  {
+    "cle": "seo.titre_confidentialite",
+    "rubrique": "Référencement",
+    "libelle": "Titre confidentialite",
+    "defaut": "Politique de confidentialité",
+    "ordre": 6,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 45
+  },
+  {
+    "cle": "seo.description_confidentialite",
+    "rubrique": "Référencement",
+    "libelle": "Description confidentialite",
+    "defaut": "Les données que le site CyrSoftLab enregistre, pourquoi, et comment exercer vos droits.",
+    "ordre": 7,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 140
+  },
+  {
+    "cle": "seo.titre_conditions",
+    "rubrique": "Référencement",
+    "libelle": "Titre conditions",
+    "defaut": "Conditions générales",
+    "ordre": 8,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "seo.description_conditions",
+    "rubrique": "Référencement",
+    "libelle": "Description conditions",
+    "defaut": "Conditions générales des prestations de CyrSoftLab.",
+    "ordre": 9,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 82
+  },
+  {
+    "cle": "entete.menu_atelier",
+    "rubrique": "En-tête (toutes les pages)",
+    "libelle": "Menu atelier",
+    "defaut": "L'atelier",
+    "ordre": 10,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "entete.menu_solutions",
+    "rubrique": "En-tête (toutes les pages)",
+    "libelle": "Menu solutions",
+    "defaut": "Solutions",
+    "ordre": 11,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "entete.menu_methode",
+    "rubrique": "En-tête (toutes les pages)",
+    "libelle": "Menu methode",
+    "defaut": "Méthode",
+    "ordre": 12,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "entete.menu_ia",
+    "rubrique": "En-tête (toutes les pages)",
+    "libelle": "Menu ia",
+    "defaut": "IA et automatisation",
+    "ordre": 13,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "entete.bouton",
+    "rubrique": "En-tête (toutes les pages)",
+    "libelle": "Bouton",
+    "defaut": "Réserver un échange",
+    "ordre": 14,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "ouverture.titre",
+    "rubrique": "Accueil · Ouverture",
+    "libelle": "Titre",
+    "defaut": "Vous avez l’idée. Nous la forgeons.",
+    "ordre": 15,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 56
+  },
+  {
+    "cle": "ouverture.introduction",
+    "rubrique": "Accueil · Ouverture",
+    "libelle": "Introduction",
+    "defaut": "Applications, boutiques, paiements, WhatsApp, IA : dites-nous ce que fait votre entreprise et regardez votre outil prendre forme, ici, en quelques secondes.",
+    "ordre": 16,
+    "multiligne": true,
+    "markdown": false,
+    "longueur_max": 250
+  },
+  {
+    "cle": "ouverture.bouton_principal",
+    "rubrique": "Accueil · Ouverture",
+    "libelle": "Bouton principal",
+    "defaut": "Construire mon prototype",
+    "ordre": 17,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "ouverture.bouton_secondaire",
+    "rubrique": "Accueil · Ouverture",
+    "libelle": "Bouton secondaire",
+    "defaut": "Voir comment on travaille",
+    "ordre": 18,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "solutions.surtitre",
+    "rubrique": "Accueil · Solutions",
+    "libelle": "Surtitre",
+    "defaut": "Solutions — étape 02",
+    "ordre": 19,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "solutions.titre",
+    "rubrique": "Accueil · Solutions",
+    "libelle": "Titre",
+    "defaut": "Vous vous reconnaissez ?",
+    "ordre": 20,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "solutions.introduction",
+    "rubrique": "Accueil · Solutions",
+    "libelle": "Introduction",
+    "defaut": "Chaque métier a ses pertes de temps et ses ventes manquées. Voici celles que nous réglons le plus souvent.",
+    "ordre": 21,
+    "multiligne": true,
+    "markdown": false,
+    "longueur_max": 170
+  },
+  {
+    "cle": "solutions.bouton_carte",
+    "rubrique": "Accueil · Solutions",
+    "libelle": "Bouton carte",
+    "defaut": "Voir la solution",
+    "ordre": 22,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "solutions.besoins_titre",
+    "rubrique": "Accueil · Solutions",
+    "libelle": "Besoins titre",
+    "defaut": "Et si votre besoin est ailleurs",
+    "ordre": 23,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 50
+  },
+  {
+    "cle": "solutions.besoins_introduction",
+    "rubrique": "Accueil · Solutions",
+    "libelle": "Besoins introduction",
+    "defaut": "Vous n’avez pas besoin de tout savoir sur le numérique : nous vous accompagnons de la première idée jusqu’à l’usage au quotidien.",
+    "ordre": 24,
+    "multiligne": true,
+    "markdown": false,
+    "longueur_max": 207
+  },
+  {
+    "cle": "solutions.besoins_bouton",
+    "rubrique": "Accueil · Solutions",
+    "libelle": "Besoins bouton",
+    "defaut": "Décrire mon besoin",
+    "ordre": 25,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "methode.surtitre",
+    "rubrique": "Accueil · Méthode",
+    "libelle": "Surtitre",
+    "defaut": "Méthode — étape 03",
+    "ordre": 26,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "methode.titre",
+    "rubrique": "Accueil · Méthode",
+    "libelle": "Titre",
+    "defaut": "De l’idée au lancement, sans zone d’ombre.",
+    "ordre": 27,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 68
+  },
+  {
+    "cle": "methode.introduction",
+    "rubrique": "Accueil · Méthode",
+    "libelle": "Introduction",
+    "defaut": "Six étapes. À chacune, vous savez ce que nous faisons et ce que vous recevez.",
+    "ordre": 28,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 124
+  },
+  {
+    "cle": "methode.conclusion",
+    "rubrique": "Accueil · Méthode",
+    "libelle": "Conclusion",
+    "defaut": "Vous validez chaque étape avant que nous passions à la suivante.",
+    "ordre": 29,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 103
+  },
+  {
+    "cle": "ia.surtitre",
+    "rubrique": "Accueil · IA et automatisation",
+    "libelle": "Surtitre",
+    "defaut": "IA et automatisation — étape 04",
+    "ordre": 30,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 50
+  },
+  {
+    "cle": "ia.titre",
+    "rubrique": "Accueil · IA et automatisation",
+    "libelle": "Titre",
+    "defaut": "Vos tâches répétitives, prises en charge.",
+    "ordre": 31,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 66
+  },
+  {
+    "cle": "ia.introduction",
+    "rubrique": "Accueil · IA et automatisation",
+    "libelle": "Introduction",
+    "defaut": "Un message arrive, l’IA le comprend, l’action se fait. Choisissez un exemple et regardez.",
+    "ordre": 32,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 143
+  },
+  {
+    "cle": "ia.garantie",
+    "rubrique": "Accueil · IA et automatisation",
+    "libelle": "Garantie",
+    "defaut": "Vous gardez la main : chaque action automatique peut être relue et validée par votre équipe avant de partir.",
+    "ordre": 33,
+    "multiligne": true,
+    "markdown": false,
+    "longueur_max": 173
+  },
+  {
+    "cle": "prototypes.surtitre",
+    "rubrique": "Accueil · Prototypes",
+    "libelle": "Surtitre",
+    "defaut": "Prototypes de l’atelier — étape 05",
+    "ordre": 34,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 55
+  },
+  {
+    "cle": "prototypes.titre",
+    "rubrique": "Accueil · Prototypes",
+    "libelle": "Titre",
+    "defaut": "Ce que nous pouvons construire, à essayer.",
+    "ordre": 35,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 68
+  },
+  {
+    "cle": "prototypes.introduction",
+    "rubrique": "Accueil · Prototypes",
+    "libelle": "Introduction",
+    "defaut": "Nos réalisations clients prendront place ici. En attendant, voici des prototypes de démonstration, clairement identifiés comme tels.",
+    "ordre": 36,
+    "multiligne": true,
+    "markdown": false,
+    "longueur_max": 212
+  },
+  {
+    "cle": "prototypes.encart_titre",
+    "rubrique": "Accueil · Prototypes",
+    "libelle": "Encart titre",
+    "defaut": "Votre projet ici ?",
+    "ordre": 37,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "prototypes.encart_texte",
+    "rubrique": "Accueil · Prototypes",
+    "libelle": "Encart texte",
+    "defaut": "Racontez-nous votre idée : nous en faisons le prochain prototype de l’atelier.",
+    "ordre": 38,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 125
+  },
+  {
+    "cle": "prototypes.encart_bouton",
+    "rubrique": "Accueil · Prototypes",
+    "libelle": "Encart bouton",
+    "defaut": "Réserver un échange",
+    "ordre": 39,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "conclusion.titre",
+    "rubrique": "Accueil · Conclusion",
+    "libelle": "Titre",
+    "defaut": "Votre idée mérite d’exister.",
+    "ordre": 40,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 45
+  },
+  {
+    "cle": "conclusion.introduction",
+    "rubrique": "Accueil · Conclusion",
+    "libelle": "Introduction",
+    "defaut": "Un premier échange pour comprendre votre projet et vous dire franchement ce que nous ferions.",
+    "ordre": 41,
+    "multiligne": true,
+    "markdown": false,
+    "longueur_max": 149
+  },
+  {
+    "cle": "conclusion.bouton_reserver",
+    "rubrique": "Accueil · Conclusion",
+    "libelle": "Bouton reserver",
+    "defaut": "Réserver un échange",
+    "ordre": 42,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "conclusion.bouton_assistant",
+    "rubrique": "Accueil · Conclusion",
+    "libelle": "Bouton assistant",
+    "defaut": "Parler à l’assistant",
+    "ordre": 43,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "conclusion.bouton_whatsapp",
+    "rubrique": "Accueil · Conclusion",
+    "libelle": "Bouton whatsapp",
+    "defaut": "Écrire sur WhatsApp",
+    "ordre": 44,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "barre_mobile.bouton",
+    "rubrique": "Accueil · Barre mobile",
+    "libelle": "Bouton",
+    "defaut": "Réserver un échange",
+    "ordre": 45,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "page_solution.outils_titre",
+    "rubrique": "Pages solutions",
+    "libelle": "Outils titre",
+    "defaut": "Ce que nous pouvons construire",
+    "ordre": 46,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 48
+  },
+  {
+    "cle": "page_solution.etapes_titre",
+    "rubrique": "Pages solutions",
+    "libelle": "Etapes titre",
+    "defaut": "Comment se passe le projet",
+    "ordre": 47,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 42
+  },
+  {
+    "cle": "page_solution.appel_titre",
+    "rubrique": "Pages solutions",
+    "libelle": "Appel titre",
+    "defaut": "Parlons de votre projet.",
+    "ordre": 48,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "page_solution.appel_bouton",
+    "rubrique": "Pages solutions",
+    "libelle": "Appel bouton",
+    "defaut": "Réserver un échange",
+    "ordre": 49,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "pied.solutions",
+    "rubrique": "Pied de page (toutes les pages)",
+    "libelle": "Solutions",
+    "defaut": "Solutions",
+    "ordre": 50,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "pied.contact",
+    "rubrique": "Pied de page (toutes les pages)",
+    "libelle": "Contact",
+    "defaut": "Contact",
+    "ordre": 51,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "pied.reserver",
+    "rubrique": "Pied de page (toutes les pages)",
+    "libelle": "Reserver",
+    "defaut": "Réserver un échange",
+    "ordre": 52,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "pied.mention_demo",
+    "rubrique": "Pied de page (toutes les pages)",
+    "libelle": "Mention demo",
+    "defaut": "Les exemples marqués [Démo] sont des démonstrations.",
+    "ordre": 53,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 84
+  },
+  {
+    "cle": "mentions.surtitre",
+    "rubrique": "Mentions légales",
+    "libelle": "Surtitre",
+    "defaut": "Informations légales",
+    "ordre": 54,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "mentions.titre",
+    "rubrique": "Mentions légales",
+    "libelle": "Titre",
+    "defaut": "Mentions légales",
+    "ordre": 55,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "mentions.en_attente",
+    "rubrique": "Mentions légales",
+    "libelle": "En attente",
+    "defaut": "Les informations sur l’éditeur et l’hébergeur du site sont en cours de publication.",
+    "ordre": 56,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 133
+  },
+  {
+    "cle": "mentions.corps",
+    "rubrique": "Mentions légales",
+    "libelle": "Corps",
+    "defaut": "## Propriété intellectuelle\n\nLes textes, visuels et éléments graphiques de {nom} sont protégés. Toute reproduction demande un accord écrit préalable.\n\n## Exemples de démonstration\n\nLes contenus marqués [Démo] sont des exemples construits par l’atelier pour illustrer nos services. Ils ne décrivent pas des projets réalisés pour des clients.",
+    "ordre": 57,
+    "multiligne": true,
+    "markdown": true,
+    "longueur_max": 20000
+  },
+  {
+    "cle": "confidentialite.surtitre",
+    "rubrique": "Politique de confidentialité",
+    "libelle": "Surtitre",
+    "defaut": "Vos données",
+    "ordre": 58,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "confidentialite.titre",
+    "rubrique": "Politique de confidentialité",
+    "libelle": "Titre",
+    "defaut": "Politique de confidentialité",
+    "ordre": 59,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 45
+  },
+  {
+    "cle": "confidentialite.avertissement",
+    "rubrique": "Politique de confidentialité",
+    "libelle": "Avertissement",
+    "defaut": "Projet à faire valider par un juriste",
+    "ordre": 60,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 60
+  },
+  {
+    "cle": "confidentialite.corps",
+    "rubrique": "Politique de confidentialité",
+    "libelle": "Corps",
+    "defaut": "## Dans votre navigateur\n\n- Votre choix de mode Jour ou Nuit et le plan préparé dans l’atelier restent dans votre navigateur (stockage local). Ils ne nous sont pas envoyés tant que vous ne réservez pas.\n- Une conversation avec l’assistant est rattachée à un identifiant gardé dans l’onglet : il disparaît à sa fermeture.\n- Quand vous êtes connecté, un cookie de session et un cookie de protection des formulaires sont posés. Le site n’utilise aucun cookie publicitaire ni de mesure d’audience.\n\n## Ce que nous enregistrons\n\n- **Votre compte** : adresse e-mail, et si vous les donnez, prénom, nom, entreprise et téléphone.\n- **Vos rendez-vous et vos demandes** : format, date, description du projet, plan de l’atelier, et le suivi de l’équipe (statut, notes internes).\n- **Vos conversations avec l’assistant** : les messages échangés et le résumé transmis à l’équipe. N’y écrivez pas d’informations sensibles (santé, coordonnées bancaires, mots de passe).\n- **Des statistiques de visite** : pages vues et étapes du parcours (atelier utilisé, réservation commencée), sans cookie, sans identifiant et sans adresse IP enregistrée.\n\nCes données servent à préparer et suivre vos rendez-vous, à vous répondre et à améliorer le site. Elles ne sont ni vendues ni utilisées pour de la publicité.\n\n## Prestataires\n\n- Hostinger : hébergement du site, de la base de données et de la messagerie qui envoie nos e-mails.\n- Google : l’agenda de l’équipe et les liens de visioconférence Meet. L’invitation contient votre nom, votre adresse e-mail et le format du rendez-vous.\n- Anthropic : le modèle de langage qui rédige les réponses de l’assistant et le résumé de la conversation. Les messages lui sont transmis pour produire la réponse ; nous ne lui confions pas vos données pour entraîner un modèle.\n- Un service de stockage chiffré, situé hors de notre serveur, pour les sauvegardes.\n\nGoogle et Anthropic traitent ces données hors du Togo.\n\n## Durées de conservation\n\n- Compte créé sans que le code de connexion soit saisi : supprimé au bout de 24 heures.\n- Conversations avec l’assistant : 12 mois.\n- Demandes restées sans suite : 24 mois après la dernière modification, puis suppression de la demande et du compte s’il ne sert plus.\n- Sauvegardes : 30 jours. Une donnée supprimée disparaît des sauvegardes dans ce délai.\n\n## Vos droits\n\nDepuis [votre espace](/mon-espace), vous pouvez télécharger vos données et demander la suppression de votre compte. L’équipe traite la demande et vous la confirme par e-mail. Pour corriger une information ou poser une question, écrivez à {email}. Pour effacer ce que garde votre navigateur, videz les données du site dans ses réglages.",
+    "ordre": 61,
+    "multiligne": true,
+    "markdown": true,
+    "longueur_max": 20000
+  },
+  {
+    "cle": "conditions.surtitre",
+    "rubrique": "Conditions générales",
+    "libelle": "Surtitre",
+    "defaut": "Informations légales",
+    "ordre": 62,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "conditions.titre",
+    "rubrique": "Conditions générales",
+    "libelle": "Titre",
+    "defaut": "Conditions générales",
+    "ordre": 63,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "conditions.corps",
+    "rubrique": "Conditions générales",
+    "libelle": "Corps",
+    "defaut": "",
+    "ordre": 64,
+    "multiligne": true,
+    "markdown": true,
+    "longueur_max": 20000
+  },
+  {
+    "cle": "cartes_solutions.0.sector",
+    "rubrique": "Accueil · Solutions : cartes et pages",
+    "libelle": "1. Restauration · Métier",
+    "defaut": "Restauration",
+    "ordre": 65,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "cartes_solutions.0.title",
+    "rubrique": "Accueil · Solutions : cartes et pages",
+    "libelle": "1. Restauration · Titre",
+    "defaut": "Commande et paiement",
+    "ordre": 66,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "cartes_solutions.0.benefit",
+    "rubrique": "Accueil · Solutions : cartes et pages",
+    "libelle": "1. Restauration · Bénéfice",
+    "defaut": "Vos clients commandent depuis leur téléphone et paient par mobile money, sans appeler.",
+    "ordre": 67,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 138
+  },
+  {
+    "cle": "cartes_solutions.1.sector",
+    "rubrique": "Accueil · Solutions : cartes et pages",
+    "libelle": "2. Événementiel · Métier",
+    "defaut": "Événementiel",
+    "ordre": 68,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "cartes_solutions.1.title",
+    "rubrique": "Accueil · Solutions : cartes et pages",
+    "libelle": "2. Événementiel · Titre",
+    "defaut": "Billets en un scan",
+    "ordre": 69,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "cartes_solutions.1.benefit",
+    "rubrique": "Accueil · Solutions : cartes et pages",
+    "libelle": "2. Événementiel · Bénéfice",
+    "defaut": "Vendez vos places en ligne et contrôlez les entrées au QR code, même hors connexion.",
+    "ordre": 70,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 135
+  },
+  {
+    "cle": "cartes_solutions.2.sector",
+    "rubrique": "Accueil · Solutions : cartes et pages",
+    "libelle": "3. Commerce · Métier",
+    "defaut": "Commerce",
+    "ordre": 71,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "cartes_solutions.2.title",
+    "rubrique": "Accueil · Solutions : cartes et pages",
+    "libelle": "3. Commerce · Titre",
+    "defaut": "Boutique ouverte la nuit",
+    "ordre": 72,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "cartes_solutions.2.benefit",
+    "rubrique": "Accueil · Solutions : cartes et pages",
+    "libelle": "3. Commerce · Bénéfice",
+    "defaut": "Votre catalogue en ligne, vos commandes WhatsApp et vos paiements au même endroit.",
+    "ordre": 73,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 132
+  },
+  {
+    "cle": "cartes_solutions.3.sector",
+    "rubrique": "Accueil · Solutions : cartes et pages",
+    "libelle": "4. Services · Métier",
+    "defaut": "Services",
+    "ordre": 74,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "cartes_solutions.3.title",
+    "rubrique": "Accueil · Solutions : cartes et pages",
+    "libelle": "4. Services · Titre",
+    "defaut": "Rendez-vous sans appels",
+    "ordre": 75,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "cartes_solutions.3.benefit",
+    "rubrique": "Accueil · Solutions : cartes et pages",
+    "libelle": "4. Services · Bénéfice",
+    "defaut": "Vos clients choisissent un créneau en ligne et reçoivent un rappel automatique la veille.",
+    "ordre": 76,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 143
+  },
+  {
+    "cle": "cartes_solutions.3.tools.0.title",
+    "rubrique": "Accueil · Solutions : cartes et pages",
+    "libelle": "4. Services · Outil 1 · Titre",
+    "defaut": "Prise de rendez-vous en ligne",
+    "ordre": 77,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 47
+  },
+  {
+    "cle": "cartes_solutions.3.tools.0.benefit",
+    "rubrique": "Accueil · Solutions : cartes et pages",
+    "libelle": "4. Services · Outil 1 · Bénéfice",
+    "defaut": "Vos clients voient vos créneaux libres et réservent eux-mêmes, à toute heure.",
+    "ordre": 78,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 124
+  },
+  {
+    "cle": "cartes_solutions.3.tools.1.title",
+    "rubrique": "Accueil · Solutions : cartes et pages",
+    "libelle": "4. Services · Outil 2 · Titre",
+    "defaut": "Rappels automatiques",
+    "ordre": 79,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "cartes_solutions.3.tools.1.benefit",
+    "rubrique": "Accueil · Solutions : cartes et pages",
+    "libelle": "4. Services · Outil 2 · Bénéfice",
+    "defaut": "Un rappel part la veille par e-mail ou WhatsApp, pour limiter les rendez-vous oubliés.",
+    "ordre": 80,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 138
+  },
+  {
+    "cle": "cartes_solutions.3.tools.2.title",
+    "rubrique": "Accueil · Solutions : cartes et pages",
+    "libelle": "4. Services · Outil 3 · Titre",
+    "defaut": "Agenda de l’équipe",
+    "ordre": 81,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "cartes_solutions.3.tools.2.benefit",
+    "rubrique": "Accueil · Solutions : cartes et pages",
+    "libelle": "4. Services · Outil 3 · Bénéfice",
+    "defaut": "Chaque rendez-vous arrive dans le bon agenda, avec les informations du client.",
+    "ordre": 82,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 125
+  },
+  {
+    "cle": "besoins.0.q",
+    "rubrique": "Accueil · Solutions : besoins",
+    "libelle": "1. Site vitrine · Question",
+    "defaut": "Personne ne vous trouve en ligne ?",
+    "ordre": 83,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 55
+  },
+  {
+    "cle": "besoins.0.a",
+    "rubrique": "Accueil · Solutions : besoins",
+    "libelle": "1. Site vitrine · Réponse",
+    "defaut": "Un site vitrine rapide, clair et bien référencé, qui donne envie de vous contacter.",
+    "ordre": 84,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 133
+  },
+  {
+    "cle": "besoins.0.tag",
+    "rubrique": "Accueil · Solutions : besoins",
+    "libelle": "1. Site vitrine · Étiquette",
+    "defaut": "Site vitrine",
+    "ordre": 85,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "besoins.1.q",
+    "rubrique": "Accueil · Solutions : besoins",
+    "libelle": "2. Application sur mesure · Question",
+    "defaut": "Votre idée d’application tourne en rond ?",
+    "ordre": 86,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 66
+  },
+  {
+    "cle": "besoins.1.a",
+    "rubrique": "Accueil · Solutions : besoins",
+    "libelle": "2. Application sur mesure · Réponse",
+    "defaut": "Nous la transformons en application web ou mobile sur mesure, étape par étape.",
+    "ordre": 87,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 125
+  },
+  {
+    "cle": "besoins.1.tag",
+    "rubrique": "Accueil · Solutions : besoins",
+    "libelle": "2. Application sur mesure · Étiquette",
+    "defaut": "Application sur mesure",
+    "ordre": 88,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "besoins.2.q",
+    "rubrique": "Accueil · Solutions : besoins",
+    "libelle": "3. Solutions WhatsApp · Question",
+    "defaut": "Vos clients écrivent surtout sur WhatsApp ?",
+    "ordre": 89,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 69
+  },
+  {
+    "cle": "besoins.2.a",
+    "rubrique": "Accueil · Solutions : besoins",
+    "libelle": "3. Solutions WhatsApp · Réponse",
+    "defaut": "Commandes, réponses et suivi arrivent dans WhatsApp, et dans votre tableau de bord.",
+    "ordre": 90,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 133
+  },
+  {
+    "cle": "besoins.2.tag",
+    "rubrique": "Accueil · Solutions : besoins",
+    "libelle": "3. Solutions WhatsApp · Étiquette",
+    "defaut": "Solutions WhatsApp",
+    "ordre": 91,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "besoins.3.q",
+    "rubrique": "Accueil · Solutions : besoins",
+    "libelle": "4. Paiement · Question",
+    "defaut": "Les paiements vous font perdre du temps ?",
+    "ordre": 92,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 66
+  },
+  {
+    "cle": "besoins.3.a",
+    "rubrique": "Accueil · Solutions : besoins",
+    "libelle": "4. Paiement · Réponse",
+    "defaut": "Paiement mobile et carte intégrés, avec chaque transaction visible au même endroit.",
+    "ordre": 93,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 133
+  },
+  {
+    "cle": "besoins.3.tag",
+    "rubrique": "Accueil · Solutions : besoins",
+    "libelle": "4. Paiement · Étiquette",
+    "defaut": "Paiement",
+    "ordre": 94,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "besoins.4.q",
+    "rubrique": "Accueil · Solutions : besoins",
+    "libelle": "5. Tunnel de vente · Question",
+    "defaut": "Vos visiteurs repartent sans acheter ?",
+    "ordre": 95,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 61
+  },
+  {
+    "cle": "besoins.4.a",
+    "rubrique": "Accueil · Solutions : besoins",
+    "libelle": "5. Tunnel de vente · Réponse",
+    "defaut": "Un parcours de vente qui guide chaque visiteur jusqu’à l’achat ou au rendez-vous.",
+    "ordre": 96,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 130
+  },
+  {
+    "cle": "besoins.4.tag",
+    "rubrique": "Accueil · Solutions : besoins",
+    "libelle": "5. Tunnel de vente · Étiquette",
+    "defaut": "Tunnel de vente",
+    "ordre": 97,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "besoins.5.q",
+    "rubrique": "Accueil · Solutions : besoins",
+    "libelle": "6. Contenus numériques · Question",
+    "defaut": "Il vous manque des visuels et des contenus ?",
+    "ordre": 98,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 71
+  },
+  {
+    "cle": "besoins.5.a",
+    "rubrique": "Accueil · Solutions : besoins",
+    "libelle": "6. Contenus numériques · Réponse",
+    "defaut": "Visuels, vidéos courtes et textes pour vos réseaux et votre site.",
+    "ordre": 99,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 104
+  },
+  {
+    "cle": "besoins.5.tag",
+    "rubrique": "Accueil · Solutions : besoins",
+    "libelle": "6. Contenus numériques · Étiquette",
+    "defaut": "Contenus numériques",
+    "ordre": 100,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "besoins.6.q",
+    "rubrique": "Accueil · Solutions : besoins",
+    "libelle": "7. Automatisation IA · Question",
+    "defaut": "Les mêmes tâches reviennent chaque jour ?",
+    "ordre": 101,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 66
+  },
+  {
+    "cle": "besoins.6.a",
+    "rubrique": "Accueil · Solutions : besoins",
+    "libelle": "7. Automatisation IA · Réponse",
+    "defaut": "Relances, tri des demandes, réponses : l’IA s’en charge, vous gardez la main.",
+    "ordre": 102,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 124
+  },
+  {
+    "cle": "besoins.6.tag",
+    "rubrique": "Accueil · Solutions : besoins",
+    "libelle": "7. Automatisation IA · Étiquette",
+    "defaut": "Automatisation IA",
+    "ordre": 103,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "besoins.7.q",
+    "rubrique": "Accueil · Solutions : besoins",
+    "libelle": "8. Expérience 3D · Question",
+    "defaut": "Vous voulez montrer votre produit autrement ?",
+    "ordre": 104,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 72
+  },
+  {
+    "cle": "besoins.7.a",
+    "rubrique": "Accueil · Solutions : besoins",
+    "libelle": "8. Expérience 3D · Réponse",
+    "defaut": "Une expérience 3D ou interactive que vos clients manipulent eux-mêmes.",
+    "ordre": 105,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 112
+  },
+  {
+    "cle": "besoins.7.tag",
+    "rubrique": "Accueil · Solutions : besoins",
+    "libelle": "8. Expérience 3D · Étiquette",
+    "defaut": "Expérience 3D",
+    "ordre": 106,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "etapes_methode.0.name",
+    "rubrique": "Accueil · Méthode : étapes",
+    "libelle": "1. Idée · Nom",
+    "defaut": "Idée",
+    "ordre": 107,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "etapes_methode.0.when",
+    "rubrique": "Accueil · Méthode : étapes",
+    "libelle": "1. Idée · Moment",
+    "defaut": "On écoute",
+    "ordre": 108,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "etapes_methode.0.does",
+    "rubrique": "Accueil · Méthode : étapes",
+    "libelle": "1. Idée · Ce que nous faisons",
+    "defaut": "Un échange pour comprendre votre activité, vos clients et ce qui vous fait perdre du temps.",
+    "ordre": 109,
+    "multiligne": true,
+    "markdown": false,
+    "longueur_max": 146
+  },
+  {
+    "cle": "etapes_methode.0.gets",
+    "rubrique": "Accueil · Méthode : étapes",
+    "libelle": "1. Idée · Ce que vous recevez",
+    "defaut": "Un résumé de votre besoin et nos premières pistes",
+    "ordre": 110,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 79
+  },
+  {
+    "cle": "etapes_methode.1.name",
+    "rubrique": "Accueil · Méthode : étapes",
+    "libelle": "2. Plan · Nom",
+    "defaut": "Plan",
+    "ordre": 111,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "etapes_methode.1.when",
+    "rubrique": "Accueil · Méthode : étapes",
+    "libelle": "2. Plan · Moment",
+    "defaut": "On cadre",
+    "ordre": 112,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "etapes_methode.1.does",
+    "rubrique": "Accueil · Méthode : étapes",
+    "libelle": "2. Plan · Ce que nous faisons",
+    "defaut": "Nous traduisons le besoin en fonctionnalités, en priorités et en calendrier.",
+    "ordre": 113,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 122
+  },
+  {
+    "cle": "etapes_methode.1.gets",
+    "rubrique": "Accueil · Méthode : étapes",
+    "libelle": "2. Plan · Ce que vous recevez",
+    "defaut": "Un plan clair et un devis détaillé",
+    "ordre": 114,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 55
+  },
+  {
+    "cle": "etapes_methode.2.name",
+    "rubrique": "Accueil · Méthode : étapes",
+    "libelle": "3. Maquette · Nom",
+    "defaut": "Maquette",
+    "ordre": 115,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "etapes_methode.2.when",
+    "rubrique": "Accueil · Méthode : étapes",
+    "libelle": "3. Maquette · Moment",
+    "defaut": "On montre",
+    "ordre": 116,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "etapes_methode.2.does",
+    "rubrique": "Accueil · Méthode : étapes",
+    "libelle": "3. Maquette · Ce que nous faisons",
+    "defaut": "Vous voyez et testez votre outil avant qu’une ligne de code soit écrite.",
+    "ordre": 117,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 116
+  },
+  {
+    "cle": "etapes_methode.2.gets",
+    "rubrique": "Accueil · Méthode : étapes",
+    "libelle": "3. Maquette · Ce que vous recevez",
+    "defaut": "Une maquette interactive à tester",
+    "ordre": 118,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 53
+  },
+  {
+    "cle": "etapes_methode.3.name",
+    "rubrique": "Accueil · Méthode : étapes",
+    "libelle": "4. Construction · Nom",
+    "defaut": "Construction",
+    "ordre": 119,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "etapes_methode.3.when",
+    "rubrique": "Accueil · Méthode : étapes",
+    "libelle": "4. Construction · Moment",
+    "defaut": "On fabrique",
+    "ordre": 120,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "etapes_methode.3.does",
+    "rubrique": "Accueil · Méthode : étapes",
+    "libelle": "4. Construction · Ce que nous faisons",
+    "defaut": "Nous développons par étapes et vous montrons chaque avancée.",
+    "ordre": 121,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 96
+  },
+  {
+    "cle": "etapes_methode.3.gets",
+    "rubrique": "Accueil · Méthode : étapes",
+    "libelle": "4. Construction · Ce que vous recevez",
+    "defaut": "Des versions testables tout au long du chantier",
+    "ordre": 122,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 76
+  },
+  {
+    "cle": "etapes_methode.4.name",
+    "rubrique": "Accueil · Méthode : étapes",
+    "libelle": "5. Mise en service · Nom",
+    "defaut": "Mise en service",
+    "ordre": 123,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "etapes_methode.4.when",
+    "rubrique": "Accueil · Méthode : étapes",
+    "libelle": "5. Mise en service · Moment",
+    "defaut": "On lance",
+    "ordre": 124,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "etapes_methode.4.does",
+    "rubrique": "Accueil · Méthode : étapes",
+    "libelle": "5. Mise en service · Ce que nous faisons",
+    "defaut": "Mise en ligne, paiements activés, votre équipe prend la main.",
+    "ordre": 125,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 98
+  },
+  {
+    "cle": "etapes_methode.4.gets",
+    "rubrique": "Accueil · Méthode : étapes",
+    "libelle": "5. Mise en service · Ce que vous recevez",
+    "defaut": "Votre outil en ligne et une prise en main guidée",
+    "ordre": 126,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 77
+  },
+  {
+    "cle": "etapes_methode.5.name",
+    "rubrique": "Accueil · Méthode : étapes",
+    "libelle": "6. Suivi · Nom",
+    "defaut": "Suivi",
+    "ordre": 127,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "etapes_methode.5.when",
+    "rubrique": "Accueil · Méthode : étapes",
+    "libelle": "6. Suivi · Moment",
+    "defaut": "On reste là",
+    "ordre": 128,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "etapes_methode.5.does",
+    "rubrique": "Accueil · Méthode : étapes",
+    "libelle": "6. Suivi · Ce que nous faisons",
+    "defaut": "Nous surveillons, corrigeons et faisons évoluer l’outil avec vous.",
+    "ordre": 129,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 106
+  },
+  {
+    "cle": "etapes_methode.5.gets",
+    "rubrique": "Accueil · Méthode : étapes",
+    "libelle": "6. Suivi · Ce que vous recevez",
+    "defaut": "Maintenance et améliorations",
+    "ordre": 130,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 45
+  },
+  {
+    "cle": "cartes_prototypes.0.t",
+    "rubrique": "Accueil · Prototypes : cartes",
+    "libelle": "1. Maquis en ligne · Titre",
+    "defaut": "Maquis en ligne",
+    "ordre": 131,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "cartes_prototypes.0.d",
+    "rubrique": "Accueil · Prototypes : cartes",
+    "libelle": "1. Maquis en ligne · Description",
+    "defaut": "Menu, commande et paiement mobile pour un restaurant, avec suivi de la livraison.",
+    "ordre": 132,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 130
+  },
+  {
+    "cle": "cartes_prototypes.1.t",
+    "rubrique": "Accueil · Prototypes : cartes",
+    "libelle": "2. Billetterie de concert · Titre",
+    "defaut": "Billetterie de concert",
+    "ordre": 133,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "cartes_prototypes.1.d",
+    "rubrique": "Accueil · Prototypes : cartes",
+    "libelle": "2. Billetterie de concert · Description",
+    "defaut": "Vente de billets, QR code par acheteur et contrôle des entrées hors connexion.",
+    "ordre": 134,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 125
+  },
+  {
+    "cle": "cartes_prototypes.2.t",
+    "rubrique": "Accueil · Prototypes : cartes",
+    "libelle": "3. Assistant WhatsApp de boutique · Titre",
+    "defaut": "Assistant WhatsApp de boutique",
+    "ordre": 135,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 48
+  },
+  {
+    "cle": "cartes_prototypes.2.d",
+    "rubrique": "Accueil · Prototypes : cartes",
+    "libelle": "3. Assistant WhatsApp de boutique · Description",
+    "defaut": "Réponses aux questions, prise de commande et relance des paniers oubliés.",
+    "ordre": 136,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 117
+  },
+  {
+    "cle": "scenarios_ia.0.label",
+    "rubrique": "Accueil · IA : exemples",
+    "libelle": "1. Une commande · Libellé",
+    "defaut": "Une commande",
+    "ordre": 137,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "scenarios_ia.0.time",
+    "rubrique": "Accueil · IA : exemples",
+    "libelle": "1. Une commande · Heure",
+    "defaut": "19:12",
+    "ordre": 138,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "scenarios_ia.0.message",
+    "rubrique": "Accueil · IA : exemples",
+    "libelle": "1. Une commande · Message",
+    "defaut": "Bonsoir, je veux 2 attiéké poisson livrés à Bè vers 20 h. Je paie par mobile money.",
+    "ordre": 139,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 133
+  },
+  {
+    "cle": "scenarios_ia.0.fields.0.k",
+    "rubrique": "Accueil · IA : exemples",
+    "libelle": "1. Une commande · Information 1 · Intitulé",
+    "defaut": "Demande",
+    "ordre": 140,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "scenarios_ia.0.fields.0.v",
+    "rubrique": "Accueil · IA : exemples",
+    "libelle": "1. Une commande · Information 1 · Valeur",
+    "defaut": "Commande",
+    "ordre": 141,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "scenarios_ia.0.fields.1.k",
+    "rubrique": "Accueil · IA : exemples",
+    "libelle": "1. Une commande · Information 2 · Intitulé",
+    "defaut": "Produits",
+    "ordre": 142,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "scenarios_ia.0.fields.1.v",
+    "rubrique": "Accueil · IA : exemples",
+    "libelle": "1. Une commande · Information 2 · Valeur",
+    "defaut": "2 × attiéké poisson",
+    "ordre": 143,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "scenarios_ia.0.fields.2.k",
+    "rubrique": "Accueil · IA : exemples",
+    "libelle": "1. Une commande · Information 3 · Intitulé",
+    "defaut": "Livraison",
+    "ordre": 144,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "scenarios_ia.0.fields.2.v",
+    "rubrique": "Accueil · IA : exemples",
+    "libelle": "1. Une commande · Information 3 · Valeur",
+    "defaut": "Bè, vers 20 h",
+    "ordre": 145,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "scenarios_ia.0.fields.3.k",
+    "rubrique": "Accueil · IA : exemples",
+    "libelle": "1. Une commande · Information 4 · Intitulé",
+    "defaut": "Paiement",
+    "ordre": 146,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "scenarios_ia.0.fields.3.v",
+    "rubrique": "Accueil · IA : exemples",
+    "libelle": "1. Une commande · Information 4 · Valeur",
+    "defaut": "Mobile money",
+    "ordre": 147,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "scenarios_ia.0.actions.0",
+    "rubrique": "Accueil · IA : exemples",
+    "libelle": "1. Une commande · Action 1",
+    "defaut": "Commande créée",
+    "ordre": 148,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "scenarios_ia.0.actions.1",
+    "rubrique": "Accueil · IA : exemples",
+    "libelle": "1. Une commande · Action 2",
+    "defaut": "Lien de paiement envoyé",
+    "ordre": 149,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "scenarios_ia.0.actions.2",
+    "rubrique": "Accueil · IA : exemples",
+    "libelle": "1. Une commande · Action 3",
+    "defaut": "Cuisine prévenue",
+    "ordre": 150,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "scenarios_ia.0.actions.3",
+    "rubrique": "Accueil · IA : exemples",
+    "libelle": "1. Une commande · Action 4",
+    "defaut": "Confirmation envoyée au client",
+    "ordre": 151,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 48
+  },
+  {
+    "cle": "scenarios_ia.1.label",
+    "rubrique": "Accueil · IA : exemples",
+    "libelle": "2. Une question · Libellé",
+    "defaut": "Une question",
+    "ordre": 152,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "scenarios_ia.1.time",
+    "rubrique": "Accueil · IA : exemples",
+    "libelle": "2. Une question · Heure",
+    "defaut": "07:45",
+    "ordre": 153,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "scenarios_ia.1.message",
+    "rubrique": "Accueil · IA : exemples",
+    "libelle": "2. Une question · Message",
+    "defaut": "Vous êtes ouverts le dimanche ?",
+    "ordre": 154,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 50
+  },
+  {
+    "cle": "scenarios_ia.1.fields.0.k",
+    "rubrique": "Accueil · IA : exemples",
+    "libelle": "2. Une question · Information 1 · Intitulé",
+    "defaut": "Demande",
+    "ordre": 155,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "scenarios_ia.1.fields.0.v",
+    "rubrique": "Accueil · IA : exemples",
+    "libelle": "2. Une question · Information 1 · Valeur",
+    "defaut": "Question fréquente",
+    "ordre": 156,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "scenarios_ia.1.fields.1.k",
+    "rubrique": "Accueil · IA : exemples",
+    "libelle": "2. Une question · Information 2 · Intitulé",
+    "defaut": "Sujet",
+    "ordre": 157,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "scenarios_ia.1.fields.1.v",
+    "rubrique": "Accueil · IA : exemples",
+    "libelle": "2. Une question · Information 2 · Valeur",
+    "defaut": "Horaires",
+    "ordre": 158,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "scenarios_ia.1.fields.2.k",
+    "rubrique": "Accueil · IA : exemples",
+    "libelle": "2. Une question · Information 3 · Intitulé",
+    "defaut": "Urgence",
+    "ordre": 159,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "scenarios_ia.1.fields.2.v",
+    "rubrique": "Accueil · IA : exemples",
+    "libelle": "2. Une question · Information 3 · Valeur",
+    "defaut": "Faible",
+    "ordre": 160,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "scenarios_ia.1.actions.0",
+    "rubrique": "Accueil · IA : exemples",
+    "libelle": "2. Une question · Action 1",
+    "defaut": "Réponse envoyée avec vos horaires",
+    "ordre": 161,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 53
+  },
+  {
+    "cle": "scenarios_ia.1.actions.1",
+    "rubrique": "Accueil · IA : exemples",
+    "libelle": "2. Une question · Action 2",
+    "defaut": "Conversation classée",
+    "ordre": 162,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "scenarios_ia.1.actions.2",
+    "rubrique": "Accueil · IA : exemples",
+    "libelle": "2. Une question · Action 3",
+    "defaut": "Aucune intervention de l’équipe",
+    "ordre": 163,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 50
+  },
+  {
+    "cle": "scenarios_ia.2.label",
+    "rubrique": "Accueil · IA : exemples",
+    "libelle": "3. Un rendez-vous · Libellé",
+    "defaut": "Un rendez-vous",
+    "ordre": 164,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "scenarios_ia.2.time",
+    "rubrique": "Accueil · IA : exemples",
+    "libelle": "3. Un rendez-vous · Heure",
+    "defaut": "14:30",
+    "ordre": 165,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "scenarios_ia.2.message",
+    "rubrique": "Accueil · IA : exemples",
+    "libelle": "3. Un rendez-vous · Message",
+    "defaut": "Bonjour, j’aimerais un devis pour le site de ma boutique. On peut en parler cette semaine ?",
+    "ordre": 166,
+    "multiligne": true,
+    "markdown": false,
+    "longueur_max": 146
+  },
+  {
+    "cle": "scenarios_ia.2.fields.0.k",
+    "rubrique": "Accueil · IA : exemples",
+    "libelle": "3. Un rendez-vous · Information 1 · Intitulé",
+    "defaut": "Demande",
+    "ordre": 167,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "scenarios_ia.2.fields.0.v",
+    "rubrique": "Accueil · IA : exemples",
+    "libelle": "3. Un rendez-vous · Information 1 · Valeur",
+    "defaut": "Rendez-vous",
+    "ordre": 168,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "scenarios_ia.2.fields.1.k",
+    "rubrique": "Accueil · IA : exemples",
+    "libelle": "3. Un rendez-vous · Information 2 · Intitulé",
+    "defaut": "Besoin",
+    "ordre": 169,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "scenarios_ia.2.fields.1.v",
+    "rubrique": "Accueil · IA : exemples",
+    "libelle": "3. Un rendez-vous · Information 2 · Valeur",
+    "defaut": "Site pour une boutique",
+    "ordre": 170,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "scenarios_ia.2.fields.2.k",
+    "rubrique": "Accueil · IA : exemples",
+    "libelle": "3. Un rendez-vous · Information 3 · Intitulé",
+    "defaut": "Délai souhaité",
+    "ordre": 171,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "scenarios_ia.2.fields.2.v",
+    "rubrique": "Accueil · IA : exemples",
+    "libelle": "3. Un rendez-vous · Information 3 · Valeur",
+    "defaut": "Cette semaine",
+    "ordre": 172,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "scenarios_ia.2.actions.0",
+    "rubrique": "Accueil · IA : exemples",
+    "libelle": "3. Un rendez-vous · Action 1",
+    "defaut": "Trois créneaux proposés",
+    "ordre": 173,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "scenarios_ia.2.actions.1",
+    "rubrique": "Accueil · IA : exemples",
+    "libelle": "3. Un rendez-vous · Action 2",
+    "defaut": "Fiche prospect créée",
+    "ordre": 174,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "scenarios_ia.2.actions.2",
+    "rubrique": "Accueil · IA : exemples",
+    "libelle": "3. Un rendez-vous · Action 3",
+    "defaut": "Résumé transmis à l’équipe",
+    "ordre": 175,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 42
+  },
+  {
+    "cle": "capacites_ia.0.t",
+    "rubrique": "Accueil · IA : savoir-faire",
+    "libelle": "1. Chatbots et agents IA · Titre",
+    "defaut": "Chatbots et agents IA",
+    "ordre": 176,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "capacites_ia.0.d",
+    "rubrique": "Accueil · IA : savoir-faire",
+    "libelle": "1. Chatbots et agents IA · Description",
+    "defaut": "Un assistant à vos couleurs qui accueille, répond et qualifie vos clients sur votre site et WhatsApp.",
+    "ordre": 177,
+    "multiligne": true,
+    "markdown": false,
+    "longueur_max": 162
+  },
+  {
+    "cle": "capacites_ia.1.t",
+    "rubrique": "Accueil · IA : savoir-faire",
+    "libelle": "2. Automatisation marketing · Titre",
+    "defaut": "Automatisation marketing",
+    "ordre": 178,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "capacites_ia.1.d",
+    "rubrique": "Accueil · IA : savoir-faire",
+    "libelle": "2. Automatisation marketing · Description",
+    "defaut": "Relances, campagnes et messages de suivi qui partent au bon moment, sans copier-coller.",
+    "ordre": 179,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 140
+  },
+  {
+    "cle": "capacites_ia.2.t",
+    "rubrique": "Accueil · IA : savoir-faire",
+    "libelle": "3. Tri et suivi des demandes · Titre",
+    "defaut": "Tri et suivi des demandes",
+    "ordre": 180,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "capacites_ia.2.d",
+    "rubrique": "Accueil · IA : savoir-faire",
+    "libelle": "3. Tri et suivi des demandes · Description",
+    "defaut": "Chaque demande est classée, résumée et confiée à la bonne personne de votre équipe.",
+    "ordre": 181,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 133
+  },
+  {
+    "cle": "metiers_etabli.0.label",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "1. Restaurant · Libellé",
+    "defaut": "Restaurant",
+    "ordre": 182,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "metiers_etabli.0.appTitle",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "1. Restaurant · Titre de l'écran",
+    "defaut": "Commande et paiement",
+    "ordre": 183,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "metiers_etabli.0.appAction",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "1. Restaurant · Bouton de l'écran",
+    "defaut": "Commander",
+    "ordre": 184,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "metiers_etabli.0.planTitle",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "1. Restaurant · Titre du plan",
+    "defaut": "Votre restaurant",
+    "ordre": 185,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "metiers_etabli.0.items.0.name",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "1. Restaurant · Article 1 · Nom",
+    "defaut": "Attiéké poisson",
+    "ordre": 186,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "metiers_etabli.0.items.0.meta",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "1. Restaurant · Article 1 · Prix ou détail",
+    "defaut": "2 500 F",
+    "ordre": 187,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "metiers_etabli.0.items.1.name",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "1. Restaurant · Article 2 · Nom",
+    "defaut": "Poulet braisé",
+    "ordre": 188,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "metiers_etabli.0.items.1.meta",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "1. Restaurant · Article 2 · Prix ou détail",
+    "defaut": "4 000 F",
+    "ordre": 189,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "metiers_etabli.0.items.2.name",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "1. Restaurant · Article 3 · Nom",
+    "defaut": "Jus de bissap",
+    "ordre": 190,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "metiers_etabli.0.items.2.meta",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "1. Restaurant · Article 3 · Prix ou détail",
+    "defaut": "500 F",
+    "ordre": 191,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "metiers_etabli.0.tools.0.title",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "1. Restaurant · Outil 1 · Titre",
+    "defaut": "Commande et paiement",
+    "ordre": 192,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "metiers_etabli.0.tools.0.benefit",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "1. Restaurant · Outil 1 · Bénéfice",
+    "defaut": "Vos clients commandent et paient depuis leur téléphone, sans appeler.",
+    "ordre": 193,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 111
+  },
+  {
+    "cle": "metiers_etabli.0.tools.0.adds",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "1. Restaurant · Outil 1 · Ajout au plan",
+    "defaut": "Paiement mobile",
+    "ordre": 194,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "metiers_etabli.0.tools.1.title",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "1. Restaurant · Outil 2 · Titre",
+    "defaut": "Réponses WhatsApp",
+    "ordre": 195,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "metiers_etabli.0.tools.1.benefit",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "1. Restaurant · Outil 2 · Bénéfice",
+    "defaut": "Menu, horaires, livraison : les questions fréquentes reçoivent une réponse, même la nuit.",
+    "ordre": 196,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 143
+  },
+  {
+    "cle": "metiers_etabli.0.tools.1.adds",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "1. Restaurant · Outil 2 · Ajout au plan",
+    "defaut": "Assistant WhatsApp",
+    "ordre": 197,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "metiers_etabli.0.tools.2.title",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "1. Restaurant · Outil 3 · Titre",
+    "defaut": "Réservation de tables",
+    "ordre": 198,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "metiers_etabli.0.tools.2.benefit",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "1. Restaurant · Outil 3 · Bénéfice",
+    "defaut": "Vos clients réservent en ligne et reçoivent un rappel la veille.",
+    "ordre": 199,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 103
+  },
+  {
+    "cle": "metiers_etabli.0.tools.2.adds",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "1. Restaurant · Outil 3 · Ajout au plan",
+    "defaut": "Réservations",
+    "ordre": 200,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "metiers_etabli.1.label",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "2. Boutique · Libellé",
+    "defaut": "Boutique",
+    "ordre": 201,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "metiers_etabli.1.appTitle",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "2. Boutique · Titre de l'écran",
+    "defaut": "Votre boutique en ligne",
+    "ordre": 202,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "metiers_etabli.1.appAction",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "2. Boutique · Bouton de l'écran",
+    "defaut": "Ajouter au panier",
+    "ordre": 203,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "metiers_etabli.1.planTitle",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "2. Boutique · Titre du plan",
+    "defaut": "Votre boutique",
+    "ordre": 204,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "metiers_etabli.1.items.0.name",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "2. Boutique · Article 1 · Nom",
+    "defaut": "Robe en wax",
+    "ordre": 205,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "metiers_etabli.1.items.0.meta",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "2. Boutique · Article 1 · Prix ou détail",
+    "defaut": "15 000 F",
+    "ordre": 206,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "metiers_etabli.1.items.1.name",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "2. Boutique · Article 2 · Nom",
+    "defaut": "Sac en raphia",
+    "ordre": 207,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "metiers_etabli.1.items.1.meta",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "2. Boutique · Article 2 · Prix ou détail",
+    "defaut": "9 000 F",
+    "ordre": 208,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "metiers_etabli.1.items.2.name",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "2. Boutique · Article 3 · Nom",
+    "defaut": "Sandales en cuir",
+    "ordre": 209,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "metiers_etabli.1.items.2.meta",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "2. Boutique · Article 3 · Prix ou détail",
+    "defaut": "12 000 F",
+    "ordre": 210,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "metiers_etabli.1.tools.0.title",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "2. Boutique · Outil 1 · Titre",
+    "defaut": "Boutique en ligne",
+    "ordre": 211,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "metiers_etabli.1.tools.0.benefit",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "2. Boutique · Outil 1 · Bénéfice",
+    "defaut": "Votre catalogue ouvert jour et nuit, avec panier et suivi de commande.",
+    "ordre": 212,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 112
+  },
+  {
+    "cle": "metiers_etabli.1.tools.0.adds",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "2. Boutique · Outil 1 · Ajout au plan",
+    "defaut": "Catalogue et panier",
+    "ordre": 213,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "metiers_etabli.1.tools.1.title",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "2. Boutique · Outil 2 · Titre",
+    "defaut": "Paiement mobile",
+    "ordre": 214,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "metiers_etabli.1.tools.1.benefit",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "2. Boutique · Outil 2 · Bénéfice",
+    "defaut": "Vos clients paient comme ils en ont l’habitude, et vous voyez chaque paiement.",
+    "ordre": 215,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 125
+  },
+  {
+    "cle": "metiers_etabli.1.tools.1.adds",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "2. Boutique · Outil 2 · Ajout au plan",
+    "defaut": "Paiement mobile",
+    "ordre": 216,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "metiers_etabli.1.tools.2.title",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "2. Boutique · Outil 3 · Titre",
+    "defaut": "Commandes WhatsApp",
+    "ordre": 217,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "metiers_etabli.1.tools.2.benefit",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "2. Boutique · Outil 3 · Bénéfice",
+    "defaut": "Une commande passée sur WhatsApp arrive directement dans votre tableau de bord.",
+    "ordre": 218,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 127
+  },
+  {
+    "cle": "metiers_etabli.1.tools.2.adds",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "2. Boutique · Outil 3 · Ajout au plan",
+    "defaut": "Commandes WhatsApp",
+    "ordre": 219,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "metiers_etabli.2.label",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "3. Événements · Libellé",
+    "defaut": "Événements",
+    "ordre": 220,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "metiers_etabli.2.appTitle",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "3. Événements · Titre de l'écran",
+    "defaut": "Billets en un scan",
+    "ordre": 221,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "metiers_etabli.2.appAction",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "3. Événements · Bouton de l'écran",
+    "defaut": "Acheter un billet",
+    "ordre": 222,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "metiers_etabli.2.planTitle",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "3. Événements · Titre du plan",
+    "defaut": "Votre événement",
+    "ordre": 223,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "metiers_etabli.2.items.0.name",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "3. Événements · Article 1 · Nom",
+    "defaut": "Pass standard",
+    "ordre": 224,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "metiers_etabli.2.items.0.meta",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "3. Événements · Article 1 · Prix ou détail",
+    "defaut": "5 000 F",
+    "ordre": 225,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "metiers_etabli.2.items.1.name",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "3. Événements · Article 2 · Nom",
+    "defaut": "Pass VIP",
+    "ordre": 226,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "metiers_etabli.2.items.1.meta",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "3. Événements · Article 2 · Prix ou détail",
+    "defaut": "20 000 F",
+    "ordre": 227,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "metiers_etabli.2.items.2.name",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "3. Événements · Article 3 · Nom",
+    "defaut": "Table de 6",
+    "ordre": 228,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "metiers_etabli.2.items.2.meta",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "3. Événements · Article 3 · Prix ou détail",
+    "defaut": "90 000 F",
+    "ordre": 229,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "metiers_etabli.2.tools.0.title",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "3. Événements · Outil 1 · Titre",
+    "defaut": "Billetterie",
+    "ordre": 230,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "metiers_etabli.2.tools.0.benefit",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "3. Événements · Outil 1 · Bénéfice",
+    "defaut": "Vendez vos places en ligne et suivez les ventes en direct.",
+    "ordre": 231,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 93
+  },
+  {
+    "cle": "metiers_etabli.2.tools.0.adds",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "3. Événements · Outil 1 · Ajout au plan",
+    "defaut": "Billets QR",
+    "ordre": 232,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "metiers_etabli.2.tools.1.title",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "3. Événements · Outil 2 · Titre",
+    "defaut": "Contrôle des entrées",
+    "ordre": 233,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "metiers_etabli.2.tools.1.benefit",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "3. Événements · Outil 2 · Bénéfice",
+    "defaut": "Chaque billet est scanné à l’entrée, même sans connexion.",
+    "ordre": 234,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 92
+  },
+  {
+    "cle": "metiers_etabli.2.tools.1.adds",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "3. Événements · Outil 2 · Ajout au plan",
+    "defaut": "Scan hors ligne",
+    "ordre": 235,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "metiers_etabli.2.tools.2.title",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "3. Événements · Outil 3 · Titre",
+    "defaut": "Rappels automatiques",
+    "ordre": 236,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  },
+  {
+    "cle": "metiers_etabli.2.tools.2.benefit",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "3. Événements · Outil 3 · Bénéfice",
+    "defaut": "Les acheteurs reçoivent l’adresse et l’heure la veille, par e-mail et WhatsApp.",
+    "ordre": 237,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 127
+  },
+  {
+    "cle": "metiers_etabli.2.tools.2.adds",
+    "rubrique": "Accueil · Établi : métiers et outils",
+    "libelle": "3. Événements · Outil 3 · Ajout au plan",
+    "defaut": "Rappels",
+    "ordre": 238,
+    "multiligne": false,
+    "markdown": false,
+    "longueur_max": 40
+  }
+]

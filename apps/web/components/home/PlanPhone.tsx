@@ -8,7 +8,7 @@ import { usePlan } from "@/lib/plan";
  * Il s'ouvre à mesure que des outils sont posés (`openness`). Sert aussi de version légère de l'ouverture.
  */
 export function PlanPhone({ forceOpen = false, label }: { forceOpen?: boolean; label?: string }) {
-  const { sector, activeTools, openness } = usePlan();
+  const { sector, activeTools, openness, libelles } = usePlan();
   const open = forceOpen ? 1 : openness;
   return (
     <figure
@@ -36,7 +36,7 @@ export function PlanPhone({ forceOpen = false, label }: { forceOpen?: boolean; l
           <p className="label m-0 text-ink-muted">Votre plan</p>
           <p className="heading-3 m-0">{sector.planTitle}</p>
           {activeTools.length === 0 ? (
-            <p className="body-s m-0 text-ink-muted">Ajoutez des outils depuis l’établi : ils apparaissent ici.</p>
+            <p className="body-s m-0 text-ink-muted">{libelles.planVide}</p>
           ) : (
             activeTools.map((t) => (
               <div key={t.id} className="cs-screen__item">
@@ -46,7 +46,7 @@ export function PlanPhone({ forceOpen = false, label }: { forceOpen?: boolean; l
           )}
           <div className="mt-auto flex flex-col gap-1">
             <p className="label m-0 text-ink-muted">Prochaine étape</p>
-            <p className="body-s m-0 font-semibold">Un échange avec l’équipe, à votre rythme</p>
+            <p className="body-s m-0 font-semibold">{libelles.prochaineEtape}</p>
           </div>
         </div>
       </div>

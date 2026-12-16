@@ -1,4 +1,6 @@
 from allauth.account.decorators import secure_admin_login
+from django.conf import settings
+from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
@@ -21,3 +23,7 @@ urlpatterns = [
     # Écrans allauth (connexion par code, 2FA) ; habillés dans un lot suivant.
     path("comptes/", include("allauth.urls")),
 ]
+
+# En local, Django sert les images envoyées dans l'admin ; en production, Caddy les sert depuis le volume.
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

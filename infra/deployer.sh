@@ -18,12 +18,18 @@ if [ "$TARGET" = "preprod" ]; then
   compose="docker compose --env-file ../.env.preprod -f docker-compose.preprod.yml"
   $compose pull
   $compose up -d --wait --wait-timeout 300 --remove-orphans
+  $compose exec -T preprod-api python manage.py shell -c \
+    "from contenus.tasks import rafraichir_site; rafraichir_site()" || true
   echo "Pré-production à jour ($TAG)."
   exit 0
 fi
 
 [ "$TARGET" = "prod" ] || { echo "Cible inconnue : $TARGET"; exit 2; }
 compose="docker compose --env-file ../.env -f docker-compose.prod.yml"
+# Serveur partagé avec un nginx existant (SITE_SCHEME=http dans .env) : Caddy sur 127.0.0.1:8080.
+if grep -qx 'SITE_SCHEME=http' ../.env 2>/dev/null; then
+  compose="$compose -f docker-compose.nginx.yml"
+fi
 STATE=../.version-prod
 PREVIOUS="$(cat "$STATE" 2>/dev/null || echo latest)"
 
@@ -39,6 +45,10 @@ $compose build sauvegarde
 $compose run --rm glitchtip-migrate || echo "Attention : migrations de GlitchTip en échec."
 if $compose up -d --wait --wait-timeout 300 --remove-orphans; then
   echo "$TAG" > "$STATE"
+  # Les pages construites en CI portent les textes d'origine : on les fait relire depuis l'admin.
+  $compose exec -T api python manage.py shell -c \
+    "from contenus.tasks import rafraichir_site; print('Site rafraîchi.' if rafraichir_site() else 'Rafraîchissement non configuré.')" \
+    || echo "Attention : rafraîchissement du site en échec (les pages se mettent à jour d'elles-mêmes sous 5 minutes)."
   echo "Production à jour ($TAG, précédente : $PREVIOUS)."
   docker image prune -f > /dev/null
   exit 0

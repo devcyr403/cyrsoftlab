@@ -25,6 +25,10 @@ x-api: &api
     SITE_URL: https://${DOMAIN:?DOMAIN manquant}
     DATABASE_URL: postgres://${POSTGRES_USER:-cyrsoftlab}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manquant}@postgres:5432/${POSTGRES_DB:-cyrsoftlab}
     REDIS_URL: redis://redis:6379/0
+    # Rafraîchissement du site après un enregistrement dans l'admin (REVALIDATION_SECRET dans .env).
+    WEB_INTERNAL_URL: http://web:3000
+  volumes:
+    - media:/app/media
   depends_on:
     postgres:
       condition: service_healthy
@@ -43,12 +47,17 @@ services:
       # Empreinte bcrypt : docker run --rm caddy:2-alpine caddy hash-password.
       # Par défaut, l'empreinte d'un mot de passe aléatoire jeté : la pré-production reste fermée.
       PREPROD_PASSWORD_HASH: ${PREPROD_PASSWORD_HASH:-$$2a$$14$$mGE1YRGMEkoF7Ok0QHyvT.XyJrzexMqJ23uW0GBe2M8LfUlqMFCue}
+      # Serveur partagé derrière un nginx existant : voir docker-compose.nginx.yml.
+      SITE_SCHEME: ${SITE_SCHEME:-https}
+      PROXIES_DE_CONFIANCE: ${PROXIES_DE_CONFIANCE:-127.0.0.1/32}
     ports:
       - "80:80"
       - "443:443"
       - "443:443/udp"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - media:/srv/media:ro
+      - media-preprod:/srv/media-preprod:ro
       - caddy-data:/data
       - caddy-config:/config
     depends_on:
@@ -73,6 +82,7 @@ services:
     environment:
       API_INTERNAL_URL: http://api:8000
       NEXT_PUBLIC_SITE_URL: https://${DOMAIN}
+      REVALIDATION_SECRET: ${REVALIDATION_SECRET:?REVALIDATION_SECRET manquant}
     depends_on:
       api:
         condition: service_healthy
@@ -187,8 +197,10 @@ services:
       RCLONE_CONFIG_S3_ACCESS_KEY_ID: ${BACKUP_S3_ACCESS_KEY_ID:-}
       RCLONE_CONFIG_S3_SECRET_ACCESS_KEY: ${BACKUP_S3_SECRET_ACCESS_KEY:-}
       RCLONE_CONFIG_S3_NO_CHECK_BUCKET: "true"
+      BACKUP_MEDIA_DIR: /media
     volumes:
       - sauvegardes:/sauvegardes
+      - media:/media:ro
     depends_on:
       postgres:
         condition: service_healthy
@@ -246,6 +258,9 @@ services:
       - uptime-kuma:/app/data
 
 volumes:
+  # Images envoyées dans l'admin (logo, favicon, image de partage) ; servies par Caddy sous /media/.
+  media:
+  media-preprod:
   sauvegardes:
   uptime-kuma:
   caddy-data:

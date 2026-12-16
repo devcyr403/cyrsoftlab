@@ -1,0 +1,30 @@
+{% extends "tableau/_page.html" %}
+{% comment %}Liste de ce qui manque avant le lancement (contenus/a_completer.py).{% endcomment %}
+
+{% block subtitle %}
+<p class="cs-dash__sub">
+  {% if manquants_obligatoires %}{{ manquants_obligatoires }} point{{ manquants_obligatoires|pluralize }} obligatoire{{ manquants_obligatoires|pluralize }} à régler{% else %}Tous les points obligatoires sont réglés{% endif %}
+  {% if manquants_recommandes %} · {{ manquants_recommandes }} recommandé{{ manquants_recommandes|pluralize }}{% endif %}.
+</p>
+{% endblock %}
+
+{% block body %}
+{% for categorie, points in categories.items %}
+<section class="cs-card" aria-labelledby="cat-{{ forloop.counter }}">
+  <h2 id="cat-{{ forloop.counter }}">{{ categorie }}</h2>
+  <ul class="cs-check">
+    {% for p in points %}
+    <li class="cs-check__item">
+      <span class="cs-check__etat {% if p.fait %}cs-check__etat--fait{% elif p.niveau == 'obligatoire' %}cs-check__etat--obligatoire{% else %}cs-check__etat--recommande{% endif %}">
+        {% if p.fait %}Fait{% elif p.niveau == 'obligatoire' %}Obligatoire{% else %}Recommandé{% endif %}
+      </span>
+      <span>
+        {% if p.lien %}<a href="{{ p.lien }}">{{ p.libelle }}</a>{% else %}{{ p.libelle }}{% endif %}
+        {% if p.aide %}<span class="cs-check__aide">{{ p.aide }}</span>{% endif %}
+      </span>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endfor %}
+{% endblock %}

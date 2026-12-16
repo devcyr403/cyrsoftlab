@@ -1,0 +1,11 @@
+# Serveur partagé : un nginx déjà en place garde les ports 80 et 443 pour les autres sites.
+# Caddy passe en HTTP sur 127.0.0.1:8080 ; nginx termine le TLS (certbot) et lui transmet les requêtes
+# des domaines CyrSoftLab (modèle : infra/nginx/cyrsoftlab.conf).
+#
+# Lancement (depuis infra/) :
+#   docker compose --env-file ../.env -f docker-compose.prod.yml -f docker-compose.nginx.yml up -d
+# Dans ../.env : SITE_SCHEME=http et PROXIES_DE_CONFIANCE=172.16.0.0/12 (réseaux Docker d'où arrive nginx).
+services:
+  caddy:
+    ports: !override
+      - "127.0.0.1:8080:80"

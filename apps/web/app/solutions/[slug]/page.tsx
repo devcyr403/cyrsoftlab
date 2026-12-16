@@ -5,23 +5,33 @@ import { Button, Tag } from "@/components/ds";
 import { JsonLd } from "@/components/JsonLd";
 import { PageIntro, PageShell } from "@/components/PageShell";
 import { Track } from "@/components/stats/Track";
-import { sectorById } from "@/lib/content/etabli";
-import { METHOD_STEPS } from "@/lib/content/methode";
-import { SOLUTIONS, solutionBySlug } from "@/lib/content/solutions";
+import { SOLUTIONS } from "@/lib/content/solutions";
+import { getSite } from "@/lib/site-data";
 import { serviceLd } from "@/lib/structured";
+
+async function solution(slug: string) {
+  const site = await getSite();
+  const s = site.contenus.cartes_solutions.find((x) => x.slug === slug);
+  return s ? { s, site } : null;
+}
 
 export function generateStaticParams() {
   return SOLUTIONS.map((s) => ({ slug: s.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/solutions/[slug]">): Promise<Metadata> {
-  const s = solutionBySlug((await params).slug);
-  if (!s) return {};
+  const found = await solution((await params).slug);
+  if (!found) return {};
+  const { s, site } = found;
   return {
     title: `${s.title} · ${s.sector}`,
     description: s.benefit,
     alternates: { canonical: `/solutions/${s.slug}` },
-    openGraph: { title: `${s.title} · CyrSoftLab`, description: s.benefit, url: `/solutions/${s.slug}` },
+    openGraph: {
+      title: `${s.title} · ${site.parametres.identite.nom}`,
+      description: s.benefit,
+      url: `/solutions/${s.slug}`,
+    },
   };
 }
 
@@ -38,12 +48,16 @@ export default function SolutionPage({ params }: PageProps<"/solutions/[slug]">)
 }
 
 async function SolutionContent({ params }: { params: Promise<{ slug: string }> }) {
-  const s = solutionBySlug((await params).slug);
-  if (!s) notFound();
-  const tools = s.etabli ? sectorById(s.etabli).tools : (s.tools ?? []);
+  const found = await solution((await params).slug);
+  if (!found) notFound();
+  const { s, site } = found;
+  const { contenus } = site;
+  const t = contenus.page_solution;
+  const metier = s.etabli ? contenus.metiers_etabli.find((m) => m.id === s.etabli) : undefined;
+  const tools = metier ? metier.tools : (s.tools ?? []);
   return (
     <>
-      <JsonLd data={serviceLd(s.title, s.benefit, `/solutions/${s.slug}`)} />
+      <JsonLd data={serviceLd(s.title, s.benefit, `/solutions/${s.slug}`, site.parametres.identite.nom)} />
       <Track name="solution" detail={s.slug} />
       <div className="cs-stage">
         <PageIntro kicker={`Solutions · ${s.sector}`} title={s.title}>
@@ -53,7 +67,7 @@ async function SolutionContent({ params }: { params: Promise<{ slug: string }> }
       <section aria-labelledby="outils-titre" className="cs-chapter">
         <div className="flex flex-wrap items-center gap-4">
           <h2 id="outils-titre" className="heading-1 m-0 text-ink">
-            Ce que nous pouvons construire
+            {t.outils_titre}
           </h2>
           <Tag kind="demo" />
         </div>
@@ -69,10 +83,10 @@ async function SolutionContent({ params }: { params: Promise<{ slug: string }> }
       <section aria-labelledby="etapes-titre" className="bg-bg-sunken">
         <div className="cs-chapter">
           <h2 id="etapes-titre" className="heading-1 m-0 text-ink">
-            Comment se passe le projet
+            {t.etapes_titre}
           </h2>
           <ol className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
-            {METHOD_STEPS.map((m, i) => (
+            {contenus.etapes_methode.map((m, i) => (
               <li key={m.name} className="flex gap-4">
                 <span className="stat w-8 flex-none text-ember-text" aria-hidden="true">
                   {i + 1}
@@ -92,10 +106,10 @@ async function SolutionContent({ params }: { params: Promise<{ slug: string }> }
       <section aria-labelledby="echange-titre" className="cs-stage">
         <div className="cs-chapter items-start">
           <h2 id="echange-titre" className="display-l m-0 max-w-[16ch] text-ink">
-            Parlons de votre projet.
+            {t.appel_titre}
           </h2>
           <Button href="/reserver" arrow>
-            Réserver un échange
+            {t.appel_bouton}
           </Button>
         </div>
       </section>

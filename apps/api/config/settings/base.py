@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     "tableau",
     "assistant",
     "effets",
+    "contenus",
 ]
 
 MIDDLEWARE = [
@@ -234,8 +235,13 @@ LLM_BUDGET_MENSUEL = env("LLM_BUDGET_MENSUEL", default="")
 ACCOUNT_PREPARATIONS_PER_HOUR = env.int("ACCOUNT_PREPARATIONS_PER_HOUR", default=20)
 # Conversations ouvertes par heure et par adresse IP (relevé seulement pour les tests de bout en bout).
 ASSISTANT_CONVERSATIONS_PER_HOUR = env.int("ASSISTANT_CONVERSATIONS_PER_HOUR", default=10)
-# Numéro WhatsApp de l'équipe (format international) pour « Parler à l'équipe ».
+# Numéro WhatsApp de l'équipe (format international). Le réglage de l'admin (Site > Coordonnées) le remplace.
 CONTACT_WHATSAPP = env("CONTACT_WHATSAPP", default="")
+
+# Rafraîchissement du site après une modification dans l'admin (rubrique Site) : adresse interne du conteneur
+# Next.js et secret partagé avec lui. Vides : le site relit réglages et textes toutes les 5 minutes.
+WEB_INTERNAL_URL = env("WEB_INTERNAL_URL", default="")
+REVALIDATION_SECRET = env("REVALIDATION_SECRET", default="")
 
 # Suivi des erreurs (GlitchTip, compatible Sentry). Vide : désactivé.
 SENTRY_DSN = env("SENTRY_DSN", default="")

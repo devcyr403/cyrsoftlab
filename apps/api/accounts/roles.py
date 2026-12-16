@@ -29,6 +29,7 @@ ADMIN_APPS = [
     "analytics",
     "assistant",
     "effets",
+    "contenus",
     "admin",
     "mfa",
     "account",

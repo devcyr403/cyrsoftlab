@@ -2,7 +2,6 @@
 
 from decimal import Decimal
 
-from django.conf import settings
 from django.db.models import Sum
 from django.utils import timezone
 
@@ -34,11 +33,10 @@ def month_spend(now=None) -> Decimal:
 
 
 def limit() -> Decimal | None:
-    raw = (settings.LLM_BUDGET_MENSUEL or "").strip().replace(",", ".")
-    try:
-        return Decimal(raw) if raw else None
-    except ArithmeticError:
-        return None
+    """Plafond du mois : réglage de l'admin (Site > Notifications et assistant), sinon LLM_BUDGET_MENSUEL."""
+    from contenus.reglages import budget_assistant
+
+    return budget_assistant()
 
 
 def over_budget(now=None) -> bool:
