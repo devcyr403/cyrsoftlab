@@ -7,8 +7,10 @@ import { waitForMail } from "./helpers";
  * visiteur et elles cessent de se déclencher une fois désactivées. Les scripts des fournisseurs sont remplacés
  * par un faux fichier vide : on lit les files d'attente des balises (fbq.queue, dataLayer, ttq).
  * Demande E2E_ADMIN_EMAIL et E2E_ADMIN_PASSWORD (comme administration.spec.ts) et, pour la conversion, Mailpit.
- * Le dernier scénario vide la fiche (et afterAll la vide si la série s'est arrêtée avant) : les autres tests
- * tournent sans balise.
+ * La fiche est unique et lue par toutes les pages : ce fichier tourne seul, dans le projet « suivi » de
+ * playwright.config.ts (Chrome ordinateur), après tous les autres projets. Pour le lancer sans eux :
+ * `pnpm --filter @cyrsoftlab/web exec playwright test --project=suivi --no-deps`.
+ * Le dernier scénario vide la fiche (et afterAll la vide si la série s'est arrêtée avant).
  */
 const API = process.env.API_INTERNAL_URL ?? "http://localhost:8000";
 const EMAIL = process.env.E2E_ADMIN_EMAIL ?? "";
@@ -124,9 +126,8 @@ async function serecouvrent(a: Locator, b: Locator): Promise<boolean> {
 }
 
 test.describe("Suivi marketing", () => {
-  // Une seule fiche partagée : un navigateur, les scénarios l'un après l'autre.
+  // Une seule fiche partagée : les scénarios l'un après l'autre (projet « suivi », Chrome ordinateur).
   test.describe.configure({ mode: "serial" });
-  test.skip(({ browserName, isMobile }) => browserName !== "chromium" || isMobile, "Chrome ordinateur seulement");
   test.skip(!EMAIL || !PASSWORD, "E2E_ADMIN_EMAIL et E2E_ADMIN_PASSWORD absents");
 
   let ficheVide = true;

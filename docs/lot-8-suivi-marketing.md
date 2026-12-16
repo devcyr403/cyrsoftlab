@@ -96,7 +96,7 @@ Ces formats sont plus larges que ceux des fournisseurs, qui ne les garantissent 
 Il n'y a pas de page de test dans l'admin. Le déclenchement est prouvé par des tests automatiques, et l'aide de chaque champ cite l'outil du fournisseur pour un contrôle en conditions réelles (Meta Pixel Helper, GA4 DebugView, TikTok Pixel Helper, diagnostic des balises Google).
 
 - Tests pytest (`apps/api/contenus/tests/`) : validation des formats, exposition limitée aux intégrations actives et complètes, avertissement d'une intégration incomplète, accès refusé au commercial, rafraîchissement du site à l'enregistrement, une fiche vide n'expose rien.
-- Tests Playwright (`apps/web/e2e/suivi.spec.ts`) : les scripts des fournisseurs sont interceptés et remplacés par de faux scripts qui enregistrent leurs appels. Un enregistrement de l'API simulée active chaque intégration.
+- Tests Playwright (`apps/web/e2e/suivi.spec.ts`) : les scripts des fournisseurs sont interceptés et remplacés par de faux scripts qui enregistrent leurs appels. Un enregistrement de la fiche dans l'admin active chaque intégration. La fiche étant lue par toutes les pages, ce fichier tourne seul dans le projet Playwright « suivi », après les autres projets (`playwright test --project=suivi --no-deps` pour le lancer sans eux).
   - Sans choix de consentement, ou après « Refuser » : aucune requête vers un domaine de fournisseur, aucun appel.
   - Après « Accepter » : chaque balise est chargée avec l'identifiant saisi et reçoit les bons événements de la table ci-dessus.
   - Avec « Personnaliser » : mesure d'audience seule charge GA4 et rien d'autre ; publicité seule charge les trois autres.

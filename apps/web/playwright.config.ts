@@ -1,5 +1,14 @@
 import { defineConfig, devices } from "@playwright/test";
 
+const NAVIGATEURS = [
+  { name: "ordinateur", device: "Desktop Chrome" },
+  { name: "mobile", device: "Pixel 7" },
+  { name: "firefox", device: "Desktop Firefox" },
+  { name: "safari", device: "Desktop Safari" },
+  { name: "iphone", device: "iPhone 15" },
+  { name: "tablette", device: "iPad (gen 11)" },
+];
+
 /** Tests de bout en bout du site, sur le build de production (`pnpm build` avant). */
 export default defineConfig({
   testDir: "./e2e",
@@ -9,13 +18,17 @@ export default defineConfig({
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   use: { baseURL: "http://localhost:3200", trace: "retain-on-failure" },
   // Chrome, Firefox et Safari (WebKit) sur ordinateur ; Android, iPhone et iPad.
+  // suivi.spec.ts modifie la fiche unique « Suivi marketing » de l'admin, lue par toutes les pages : il tourne
+  // seul, dans le projet « suivi », après tous les autres (dependencies). Pour le lancer sans eux :
+  // `playwright test --project=suivi --no-deps`.
   projects: [
-    { name: "ordinateur", use: { ...devices["Desktop Chrome"] } },
-    { name: "mobile", use: { ...devices["Pixel 7"] } },
-    { name: "firefox", use: { ...devices["Desktop Firefox"] } },
-    { name: "safari", use: { ...devices["Desktop Safari"] } },
-    { name: "iphone", use: { ...devices["iPhone 15"] } },
-    { name: "tablette", use: { ...devices["iPad (gen 11)"] } },
+    ...NAVIGATEURS.map(({ name, device }) => ({ name, use: { ...devices[device] }, testIgnore: /suivi\.spec/ })),
+    {
+      name: "suivi",
+      use: { ...devices["Desktop Chrome"] },
+      testMatch: /suivi\.spec\.ts/,
+      dependencies: NAVIGATEURS.map((n) => n.name),
+    },
   ],
   webServer: {
     command: "pnpm exec next start --port 3200",

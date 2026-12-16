@@ -48,7 +48,7 @@
 | `apps/web/lib/content/textes.ts`, `apps/api/contenus/textes_par_defaut.json` (modifiés) | Texte de la page Confidentialité |
 | `infra/Caddyfile` (modifié) | CSP du site |
 | `apps/web/scripts/verifier-csp.ts` (créé), `apps/web/package.json`, `.github/workflows/ci.yml` (modifiés) | Contrôle des domaines de la CSP en CI |
-| `apps/web/e2e/suivi.spec.ts` (créé), `apps/web/e2e/helpers.ts`, `apps/web/e2e/reservation.spec.ts` (modifiés) | Tests Playwright |
+| `apps/web/e2e/suivi.spec.ts` (créé), `apps/web/e2e/helpers.ts`, `apps/web/e2e/reservation.spec.ts`, `apps/web/playwright.config.ts` (modifiés) | Tests Playwright (projet « suivi » isolé, lancé après les autres) |
 | `docs/journal.md`, `docs/lot-8-suivi-marketing.md` (modifiés) | Journal et cases cochées |
 
 ---
@@ -2186,16 +2186,16 @@ Prérequis : une API à jour des migrations, son worker Celery (avec `WEB_INTERN
 
 ```bash
 pnpm tokens && pnpm --filter @cyrsoftlab/web build
-E2E_ADMIN_EMAIL=<email> E2E_ADMIN_PASSWORD=<mot de passe> API_INTERNAL_URL=<adresse de l'API> pnpm --filter @cyrsoftlab/web exec playwright test suivi.spec.ts --project=ordinateur
+E2E_ADMIN_EMAIL=<email> E2E_ADMIN_PASSWORD=<mot de passe> API_INTERNAL_URL=<adresse de l'API> pnpm --filter @cyrsoftlab/web exec playwright test --project=suivi --no-deps
 ```
 
-Expected: 14 tests passent. En cas d'échec d'un scénario, lire la trace (`playwright-report/`) avant de modifier le test : un échec de lecture des files (`fbq.queue`, `dataLayer`, `ttq`) indique un écart avec le contrat des balises à corriger dans `fournisseurs.ts`, pas dans le test.
+`suivi.spec.ts` ne tourne que dans le projet « suivi » de `playwright.config.ts` (Chrome ordinateur), qui dépend des six autres : sans `--no-deps`, Playwright les lance d'abord. Expected: 17 tests passent. En cas d'échec d'un scénario, lire la trace (`playwright-report/`) avant de modifier le test : un échec de lecture des files (`fbq.queue`, `dataLayer`, `ttq`) indique un écart avec le contrat des balises à corriger dans `fournisseurs.ts`, pas dans le test.
 
 - [x] **Step 4: Vérifier que les autres tests passent avec le bandeau actif**
 
-Le dernier scénario vide la fiche ; si la série s'arrête avant, `afterAll` la vide. Les autres fichiers tournent en parallèle, donc en partie pendant que les balises sont actives : ils doivent passer dans les deux cas.
+La fiche est unique et lue par toutes les pages : `playwright.config.ts` exclut `suivi.spec.ts` des six projets (`testIgnore`) et le lance dans un projet « suivi » qui dépend d'eux (`dependencies`), donc après eux, une fois tous les autres fichiers terminés. Le dernier scénario vide la fiche ; si la série s'arrête avant, `afterAll` la vide.
 
-Run: `pnpm --filter @cyrsoftlab/web test:e2e --project=ordinateur`
+Run: `pnpm --filter @cyrsoftlab/web test:e2e --project=ordinateur` (puis `--project=suivi --no-deps`). En CI, `test:e2e` lance tous les projets, « suivi » en dernier.
 Expected: tous les tests passent.
 
 - [x] **Step 5: Commit**
