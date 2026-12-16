@@ -30,6 +30,8 @@ jobs:
         run: pnpm --filter @cyrsoftlab/tokens test
       - name: Textes d'origine exportés vers l'API
         run: pnpm --filter @cyrsoftlab/web contenus:verifier
+      - name: CSP de Caddy et domaines des balises de suivi
+        run: pnpm --filter @cyrsoftlab/web suivi:verifier-csp
       - name: Lint
         run: pnpm --filter @cyrsoftlab/web lint
       - name: Vérification des types

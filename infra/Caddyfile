@@ -77,7 +77,11 @@
 	handle {
 		# Next.js injecte des scripts en ligne (données RSC). Des nonces imposeraient un rendu dynamique de
 		# chaque page (fin du préchargement partiel) : 'unsafe-inline' gardé, voir docs/journal.md (lot 6).
-		header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests"
+		# Balises de suivi (lot 8) : domaines de Meta, Google (Analytics et Ads) et TikTok, uniquement pour les
+		# scripts, les requêtes et les pixels. Liste tenue dans apps/web/lib/suivi/fournisseurs.ts ;
+		# `pnpm --filter @cyrsoftlab/web suivi:verifier-csp` vérifie qu'elles correspondent. Les balises ne se
+		# chargent qu'avec le consentement du visiteur et si l'équipe les a activées dans l'admin.
+		header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://connect.facebook.net https://www.googletagmanager.com https://analytics.tiktok.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://www.facebook.com https://*.google-analytics.com https://*.googletagmanager.com https://*.g.doubleclick.net https://www.google.com https://analytics.tiktok.com; font-src 'self' data:; connect-src 'self' https://www.facebook.com https://connect.facebook.net https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net https://www.google.com https://analytics.tiktok.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests"
 		reverse_proxy web:3000
 	}
 }
