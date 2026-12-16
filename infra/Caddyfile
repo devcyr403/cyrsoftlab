@@ -7,13 +7,15 @@
 	header {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
 		X-Content-Type-Options "nosniff"
-		X-Frame-Options "DENY"
 		Referrer-Policy "strict-origin-when-cross-origin"
 		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
 		Cross-Origin-Opener-Policy "same-origin"
 		-Server
 		-X-Powered-By
 	}
+	# Aucun site ne peut être encadré, sauf l'aperçu des effets saisonniers (voir plus bas).
+	@cadrable not path /apercu-effets
+	header @cadrable X-Frame-Options "DENY"
 }
 
 {$DOMAIN} {
@@ -29,6 +31,15 @@
 		@hors_admin not path /admin/*
 		header @hors_admin Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
 		reverse_proxy api:8000
+	}
+
+	# Aperçu des effets saisonniers : la page est affichée dans un cadre de l'admin (même origine), seul
+	# endroit du site qui peut être encadré.
+	@apercu path /apercu-effets
+	handle @apercu {
+		header X-Frame-Options "SAMEORIGIN"
+		header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests"
+		reverse_proxy web:3000
 	}
 
 	# Tout le reste : le site Next.js.
