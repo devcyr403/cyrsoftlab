@@ -43,7 +43,7 @@ Branche : `lot-7/administration`, partie de `main` (lots 1 à 6 fusionnés).
 - [x] Le commercial n'a pas accès à la rubrique « Site » (pytest).
 - [x] La page « À compléter » liste ce qui manque avant le lancement (pytest).
 - [x] Le site fonctionne avec l'API arrêtée : textes d'origine, pages en 200 (essai local avec une API injoignable ; le build de la CI se fait sans API).
-- [ ] Inspection du serveur faite et montage choisi avec Dev. En attente : l'accès SSH `dev@189.105.37.90` m'est refusé (clé publique). `docs/lancement.md` décrit les deux montages.
+- [x] Inspection du serveur faite le 16 décembre (lecture seule, compte `dev` sans `sudo`) et montage choisi avec Dev : derrière le nginx existant. Production en ligne le 16 décembre (voir `docs/journal.md`).
 - [x] Tests (pytest, Playwright, axe) et CI passent : run 49687195267 vert (API, site, Playwright sur six navigateurs dont Firefox, axe, Lighthouse, images Docker, sauvegarde et restauration).
 
 ## Écarts et limites
