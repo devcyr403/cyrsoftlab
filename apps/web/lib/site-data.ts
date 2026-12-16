@@ -8,6 +8,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { fetchInterne } from "./api-interne";
 import { appliquer, type Contenus, DEFAUTS } from "./contenus";
+import type { ConfigSuivi } from "./suivi/types";
 
 export interface Parametres {
   identite: { nom: string; slogan: string; logo: string; favicon: string; image_partage: string };
@@ -31,6 +32,7 @@ export interface Parametres {
     hebergeur: string;
   };
   referencement: { indexation: boolean; google_verification: string; bing_verification: string };
+  suivi: ConfigSuivi;
 }
 
 export type Reseau = "facebook" | "instagram" | "linkedin" | "tiktok" | "youtube" | "x";
@@ -64,6 +66,7 @@ export const PARAMETRES_VIDES: Parametres = {
     hebergeur: "",
   },
   referencement: { indexation: true, google_verification: "", bing_verification: "" },
+  suivi: {},
 };
 
 export interface Site {
@@ -80,6 +83,7 @@ function fusion(base: Parametres, recu: Partial<Parametres> | undefined): Parame
     coordonnees: { ...base.coordonnees, ...recu.coordonnees, reseaux: recu.coordonnees?.reseaux ?? {} },
     legal: { ...base.legal, ...recu.legal },
     referencement: { ...base.referencement, ...recu.referencement },
+    suivi: recu.suivi ?? {},
   };
 }
 
