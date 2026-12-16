@@ -30,8 +30,8 @@ Modèle : `.env.example` à la racine du dépôt.
 | Variable | Valeur attendue | Obligatoire |
 | --- | --- | --- |
 | `DOMAIN` | `cyrsoftlab.com` | oui |
-| `ACME_EMAIL` | adresse qui reçoit les avis Let's Encrypt (montage Caddy seul) | oui |
-| `DJANGO_ALLOWED_HOSTS` | `cyrsoftlab.com,api,localhost` | oui |
+| `ACME_EMAIL` | adresse qui reçoit les avis Let's Encrypt ; inutile derrière nginx | montage Caddy seul |
+| `DJANGO_ALLOWED_HOSTS` | `cyrsoftlab.com,api,localhost,127.0.0.1` | oui |
 | `DJANGO_CSRF_TRUSTED_ORIGINS` | `https://cyrsoftlab.com` | oui |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | boîte d'envoi de la messagerie pro Hostinger | oui |
 | `DEFAULT_FROM_EMAIL` | par exemple `CyrSoftLab <ne-pas-repondre@cyrsoftlab.com>` (adresse à créer) | oui |
