@@ -5,7 +5,6 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ds";
 import { surPageApercu } from "@/lib/effets/apercu";
 import { abonner, analyser, brut, enregistrer, EVENEMENT_OUVRIR } from "@/lib/suivi/consentement";
-import { valider } from "@/lib/suivi/formats";
 import type { ConfigSuivi } from "@/lib/suivi/types";
 import "./suivi.css";
 
@@ -27,10 +26,9 @@ export function Bandeau({ config }: { config: ConfigSuivi }) {
   // Élément qui avait le focus avant la réouverture, pour le lui rendre après le choix.
   const precedent = useRef<HTMLElement | null>(null);
 
-  // Seules les intégrations valides sont proposées (mêmes formats que le module de suivi).
-  const valide = valider(config);
-  const aMesure = Boolean(valide.ga4);
-  const aPublicite = Boolean(valide.meta ?? valide.ads ?? valide.tiktok);
+  // Configuration déjà validée par getSite() (lib/site-data.ts) : seules les intégrations valides y figurent.
+  const aMesure = Boolean(config.ga4);
+  const aPublicite = Boolean(config.meta ?? config.ads ?? config.tiktok);
   const choix = stocke === null ? null : analyser(stocke);
 
   useEffect(() => {
@@ -56,6 +54,7 @@ export function Bandeau({ config }: { config: ConfigSuivi }) {
   }, [rouvert]);
 
   const visible = stocke !== null && (choix === null || rouvert);
+  if (!aMesure && !aPublicite) return null;
   if (!visible || masque || surPageApercu()) return null;
 
   function choisir(m: boolean, p: boolean) {

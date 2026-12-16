@@ -8,6 +8,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { fetchInterne } from "./api-interne";
 import { appliquer, type Contenus, DEFAUTS } from "./contenus";
+import { valider } from "./suivi/formats";
 import type { ConfigSuivi } from "./suivi/types";
 
 export interface Parametres {
@@ -83,7 +84,8 @@ function fusion(base: Parametres, recu: Partial<Parametres> | undefined): Parame
     coordonnees: { ...base.coordonnees, ...recu.coordonnees, reseaux: recu.coordonnees?.reseaux ?? {} },
     legal: { ...base.legal, ...recu.legal },
     referencement: { ...base.referencement, ...recu.referencement },
-    suivi: recu.suivi ?? {},
+    // Seules les intégrations aux formats valides sont gardées : bandeau, pied de page et balises en dépendent.
+    suivi: valider(recu.suivi),
   };
 }
 
