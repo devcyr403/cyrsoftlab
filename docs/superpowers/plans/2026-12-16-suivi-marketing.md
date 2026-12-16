@@ -2257,6 +2257,18 @@ Ne pas fusionner dans `main` : la fusion attend la validation de Dev. Ne pas dé
 
 ---
 
+## Corrections après la revue finale
+
+Le code final diffère des blocs des tâches ci-dessus sur les points suivants (les blocs n'ont pas été réécrits) :
+
+- Tâche 4 : `fusion()` de `apps/web/lib/site-data.ts` passe `recu.suivi` par `valider()`. Le bandeau, `Suivi.tsx` et le bouton « Gérer mes cookies » du pied de page lisent donc une configuration déjà validée ; `Bandeau.tsx` n'appelle plus `valider()` et ne s'affiche pas sans catégorie à proposer.
+- Tâche 5, `consentement.ts` : la valeur `cs-consent` porte `offre` (catégories proposées au moment du choix) ; `enregistrer(mesure, publicite, offre)` ; `incomplet(choix, proposees)` dit si une catégorie proposée aujourd'hui ne l'était pas. Une valeur sans `offre` est lue avec `offre` à `false` partout, donc redemandée. `VERSION` reste à 1.
+- Tâche 5, `index.ts` : `pageAffichee()` sur une page muette recharge la page si des balises sont chargées (`charges.size > 0`), sinon vide la file d'attente.
+- Tâche 5, `fournisseurs.ts` et tâche 9, `Caddyfile` : `https://www.googleadservices.com` ajouté à Google Ads (script, connect, img) et à la CSP du bloc du site.
+- Tâche 7, `Bandeau.tsx` : visible aussi quand le choix enregistré est incomplet ; « Personnaliser » coche les réponses déjà données.
+- Tâche 8 : texte de la page Confidentialité réécrit (ce que le site envoie aux balises, ce qu'elles recueillent d'elles-mêmes, pages sans balise, promesse limitée à ce que nous transmettons) ; l'aide de l'admin (`suivi_intro.html`) recommande de désactiver la correspondance avancée automatique (Meta, TikTok) et la mesure améliorée liée à l'historique et aux formulaires (GA4).
+- Tâche 10 : projet Playwright « suivi » isolé (voir Step 3 et 4) ; scénarios ajoutés : bandeau redemandé après l'ajout d'une catégorie, choix sans `offre` redemandé, page vue à la navigation interne, lien d'un rendez-vous muet, lien « votre espace » après la réservation (rechargement sans balise). 17 tests.
+
 ## Auto-relecture du plan contre la spécification
 
 | Exigence de la spécification | Tâche |
