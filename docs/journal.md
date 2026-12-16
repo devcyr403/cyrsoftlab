@@ -556,6 +556,31 @@ Serveur passé sur `e45cdb7`, image web reconstruite avec `--build-arg NEXT_PUBL
 
 ### Reste
 
-- Vérifier à l'écran que les textes saisis dans la rubrique Site de l'admin s'affichent.
+- ~~Vérifier à l'écran que les textes saisis dans la rubrique Site de l'admin s'affichent.~~ Fait, voir l'entrée suivante.
 - Un test qui couvrirait ce cas en CI : l'e2e tourne sans `SECURE_SSL_REDIRECT`, il ne pouvait pas voir le défaut.
 - Points encore ouverts de l'entrée précédente : `args` du service `web` dans le compose, aperçu de l'admin, Firefox et Lighthouse CI avec l'effet actif.
+
+## 16 décembre 2026 : contenus de l'admin vérifiés sur le site
+
+### État de l'admin en production
+
+La rubrique Site n'a encore jamais été remplie. Les fiches Identité, Coordonnées, Informations légales et Référencement ont été créées automatiquement vers 2 h 14 (UTC) et n'ont pas été modifiées. Les 239 textes du site ont leur valeur d'origine : `GET /api/site` n'envoie que les textes modifiés et n'en renvoie aucun. Seuls le nom et le slogan sont renseignés ; coordonnées, mentions légales et codes de vérification sont vides.
+
+Le site affiche ce qui correspond : nom et slogan dans l'en-tête et le pied de page, aucune coordonnée dans le pied de page, « Les informations sur l'éditeur et l'hébergeur du site sont en cours de publication. » sur les mentions légales, `/conditions-generales` en 404, indexation ouverte.
+
+Ces valeurs sont identiques aux valeurs de repli du site : la lecture seule ne permettait pas de savoir si le site lisait vraiment l'admin.
+
+### Essai de bout en bout
+
+Avec l'accord de Dev, modification temporaire du slogan en production (fiche Identité, enregistrée par le shell Django, donc avec les mêmes signaux que l'admin) :
+
+1. 13:57:28 UTC : slogan d'essai enregistré ; la tâche `contenus.tasks.rafraichir_site` est reçue et réussit en 0,05 s.
+2. 13:57:35 UTC : le slogan d'essai s'affiche sur `/mentions-legales`, sans redémarrage.
+3. Slogan d'origine remis aussitôt ; `/`, `/mentions-legales` et `GET /api/site` le renvoient, plus aucune trace de l'essai.
+
+Le slogan d'essai est resté visible environ une minute.
+
+### Reste
+
+- Remplir la rubrique Site de l'admin : coordonnées (e-mail, téléphone, WhatsApp), mentions légales (raison sociale, siège, hébergeur, directeur de la publication), codes de vérification Google et Bing si besoin.
+- Le test en CI du cas `SECURE_SSL_REDIRECT` et les points ouverts des entrées précédentes restent à faire.
