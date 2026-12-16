@@ -1,0 +1,79 @@
+import type { Categorie } from "./types";
+
+/** À augmenter quand les catégories ou les fournisseurs changent : le choix est alors redemandé. */
+export const VERSION = 1;
+const CLE = "cs-consent";
+
+/** Émis (window) à chaque enregistrement du choix ; le détail est le choix. */
+export const EVENEMENT_CHOIX = "cs-consent";
+/** Émis (window) par « Gérer mes cookies » pour rouvrir le bandeau. */
+export const EVENEMENT_OUVRIR = "cs-consent-ouvrir";
+
+export type Choix = Record<Categorie, boolean> & { version: number; date: string };
+
+/** Lecture d'une valeur brute du stockage ; null si absente, illisible ou d'une autre version. */
+export function analyser(brut: string): Choix | null {
+  if (!brut) return null;
+  try {
+    const c = JSON.parse(brut) as Partial<Choix>;
+    if (c.version !== VERSION || typeof c.mesure !== "boolean" || typeof c.publicite !== "boolean") return null;
+    return { version: c.version, mesure: c.mesure, publicite: c.publicite, date: String(c.date ?? "") };
+  } catch {
+    return null;
+  }
+}
+
+export function brut(): string {
+  try {
+    return localStorage.getItem(CLE) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+export const lire = (): Choix | null => analyser(brut());
+
+export function enregistrer(mesure: boolean, publicite: boolean): Choix {
+  // Date en UTC (ISO 8601), comme toutes les dates du projet.
+  const choix: Choix = { version: VERSION, mesure, publicite, date: new Date().toISOString() };
+  try {
+    localStorage.setItem(CLE, JSON.stringify(choix));
+  } catch {
+    // Stockage bloqué : le choix vaut pour la page affichée seulement.
+  }
+  window.dispatchEvent(new CustomEvent<Choix>(EVENEMENT_CHOIX, { detail: choix }));
+  return choix;
+}
+
+/** Abonnement pour useSyncExternalStore : le choix change dans cet onglet ou dans un autre. */
+export function abonner(rappel: () => void): () => void {
+  window.addEventListener(EVENEMENT_CHOIX, rappel);
+  window.addEventListener("storage", rappel);
+  return () => {
+    window.removeEventListener(EVENEMENT_CHOIX, rappel);
+    window.removeEventListener("storage", rappel);
+  };
+}
+
+export const demanderLeChoix = (): void => {
+  window.dispatchEvent(new Event(EVENEMENT_OUVRIR));
+};
+
+/**
+ * Cookies posés par les balises (noms documentés par les fournisseurs, à recontrôler si l'un d'eux change) :
+ * Meta _fbp et _fbc, Google _ga, _ga_<id>, _gcl_*, TikTok _ttp et _tt_enable_cookie.
+ */
+const COOKIES_TIERS = /^(_fbp|_fbc|_ga|_ga_.+|_gcl_.+|_ttp|_tt_enable_cookie)$/;
+
+export function supprimerCookiesTiers(): void {
+  const parties = window.location.hostname.split(".");
+  const domaines: (string | null)[] = [null];
+  for (let i = 0; i < parties.length - 1; i++) domaines.push(parties.slice(i).join("."));
+  for (const morceau of document.cookie.split(";")) {
+    const nom = morceau.split("=")[0]?.trim();
+    if (!nom || !COOKIES_TIERS.test(nom)) continue;
+    for (const domaine of domaines) {
+      document.cookie = `${nom}=; Max-Age=0; Path=/${domaine ? `; Domain=${domaine}` : ""}`;
+    }
+  }
+}
