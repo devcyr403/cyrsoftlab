@@ -6,6 +6,7 @@
  */
 
 import { cacheLife, cacheTag } from "next/cache";
+import { fetchInterne } from "./api-interne";
 import { appliquer, type Contenus, DEFAUTS } from "./contenus";
 
 export interface Parametres {
@@ -72,8 +73,6 @@ export interface Site {
   enLigne: boolean;
 }
 
-const API_URL = (process.env.API_INTERNAL_URL || "http://localhost:8000").replace(/\/$/, "");
-
 function fusion(base: Parametres, recu: Partial<Parametres> | undefined): Parametres {
   if (!recu) return base;
   return {
@@ -89,7 +88,7 @@ export async function getSite(): Promise<Site> {
   cacheTag("site");
   // Un seul cacheLife par appel : 5 minutes si l'API répond, 30 secondes sinon.
   try {
-    const res = await fetch(`${API_URL}/api/site`, { signal: AbortSignal.timeout(3000) });
+    const res = await fetchInterne("/api/site", { signal: AbortSignal.timeout(3000) });
     if (!res.ok) throw new Error(`API ${res.status}`);
     const data = (await res.json()) as { parametres?: Partial<Parametres>; textes?: Record<string, string> };
     cacheLife({ stale: 60, revalidate: 300, expire: 86400 });
