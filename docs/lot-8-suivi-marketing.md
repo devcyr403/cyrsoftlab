@@ -108,15 +108,15 @@ Il n'y a pas de page de test dans l'admin. Le déclenchement est prouvé par des
 
 ## Critères de validation
 
-- [ ] L'administrateur enregistre, modifie, active et désactive chaque intégration séparément ; le site change sans redéploiement (pytest et Playwright).
-- [ ] Chaque champ affiche son aide, et seuls les champs listés existent.
-- [ ] Un identifiant mal formé est refusé à l'enregistrement.
-- [ ] Sans consentement, aucune balise ne charge, aucun appel ne part (Playwright).
-- [ ] Avec consentement, chaque balise se charge avec le bon identifiant et reçoit les événements prévus (Playwright).
-- [ ] Une intégration désactivée cesse de se déclencher ; les autres continuent (Playwright).
-- [ ] Le retrait du consentement coupe les envois (Playwright).
-- [ ] La page Confidentialité décrit les balises réellement possibles et leurs catégories.
-- [ ] La CSP du `Caddyfile` contient les domaines nécessaires (test de CI).
+- [x] L'administrateur enregistre, modifie, active et désactive chaque intégration séparément ; le site change sans redéploiement. Vérifié par `test_suivi.py` (admin, signal de rafraîchissement) et `e2e/suivi.spec.ts` (fiche remplie dans l'admin, site relu après la tâche Celery).
+- [x] Chaque champ affiche son aide (pytest). Les champs de la fiche sont ceux du tableau de la spec ; aucun test ne vérifie qu'il n'y en a pas d'autres, les `fieldsets` de `admin.py` les listent explicitement.
+- [x] Un identifiant mal formé est refusé à l'enregistrement (pytest : modèle et admin, dont chiffres Unicode, saut de ligne final et caractères de sortie de chaîne).
+- [x] Sans consentement, aucune balise ne charge, aucun appel ne part (Playwright, sans choix puis après « Tout refuser »).
+- [x] Avec consentement, chaque balise se charge avec le bon identifiant et reçoit les événements prévus (Playwright, contre de faux scripts qui laissent lire les files d'attente des balises). Le contrat réel de chaque fournisseur reste à confirmer en production.
+- [x] Une intégration désactivée cesse de se déclencher ; les autres continuent (Playwright).
+- [x] Le retrait du consentement coupe les envois (Playwright : rechargement, aucune requête de fournisseur). La suppression des cookies n'est vérifiée que par un script jetable, pas par un test.
+- [x] La page Confidentialité décrit les balises possibles, leurs catégories et ce qu'elles reçoivent. Texte relu par des agents, pas par un juriste.
+- [x] La CSP du `Caddyfile` contient les domaines de la liste interne (`suivi:verifier-csp`, étape de CI). Complétude réelle à relever en navigateur après déploiement.
 - [ ] Tests (pytest, Playwright, axe, lint, typecheck, build) et CI passent.
 - [ ] Essai en production avec les outils des fournisseurs, après accord de Dev, dont le relevé des violations CSP.
 

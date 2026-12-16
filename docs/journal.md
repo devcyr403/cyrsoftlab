@@ -605,3 +605,48 @@ Le défaut de la PR #26 ne se voyait qu'en production : l'e2e tourne avec les r�
 ### Limite
 
 Le relais des erreurs (`POST /api/erreurs`) n'est pas couvert : il faudrait provoquer une erreur serveur dans le site.
+
+## 16 décembre 2026 : suivi marketing administrable (lot 8)
+
+Branche `lot-8/suivi-marketing`, partie de `main`. Spécification : `docs/lot-8-suivi-marketing.md`. Plan d'exécution : `docs/superpowers/plans/2026-12-16-suivi-marketing.md`.
+
+### Fait
+
+- **Admin** : rubrique Site > Suivi marketing, réservée à l'administrateur. Une fiche unique avec, par intégration, un interrupteur et seulement les champs utiles : Meta (identifiant du pixel), GA4 (identifiant de mesure), Google Ads (identifiant et libellé de conversion), TikTok (identifiant du pixel). Chaque champ a une aide qui dit où trouver la valeur. Une intégration active sans identifiant est refusée à l'enregistrement. Les identifiants sont contrôlés par format, parce qu'ils entrent dans des adresses de script.
+- **API** : `GET /api/site` envoie un bloc `suivi` qui ne contient que les intégrations actives et complètes. Un enregistrement rafraîchit le site comme les autres réglages. Les migrations `0003` (table) et `0004` (permissions de l'administrateur) sont ajoutées.
+- **Site** : bandeau de consentement (Tout refuser, Tout accepter, Personnaliser), deux catégories (mesure d'audience, publicité), choix gardé dans le navigateur sous la clé `cs-consent` avec les catégories proposées et la date en UTC, bouton « Gérer mes cookies » dans le pied de page. Le bandeau n'existe que si une intégration est active ; sans intégration, le site est inchangé.
+- **Balises** : le module `apps/web/lib/suivi/` ajoute les scripts des fournisseurs après accord, sans script en ligne. Une page vue part à chaque page affichée ; les étapes `solution`, `reservation_debut` et la confirmation de réservation sont traduites en événements de chaque fournisseur (table dans la spec, code dans `lib/suivi/evenements.ts`). Aucun e-mail, nom ni jeton n'est transmis par le site.
+- **Pages muettes** : `/rendez-vous/…`, `/mon-espace`, `/interne` et `/apercu-effets` ne chargent aucune balise ; si des balises sont déjà chargées, l'arrivée sur l'une d'elles recharge la page.
+- **CSP** : `infra/Caddyfile`, bloc du site seulement, autorise les domaines des quatre fournisseurs. `pnpm --filter @cyrsoftlab/web suivi:verifier-csp` (étape de CI) contrôle que la liste de `lib/suivi/fournisseurs.ts` figure dans le fichier.
+- **Page Confidentialité** : réécrite pour décrire les balises, leurs catégories et ce qu'elles reçoivent.
+
+### Comment lancer
+
+- API : `make lint` et `make test`.
+- Site : `pnpm --filter @cyrsoftlab/web lint`, `pnpm -r typecheck`, `pnpm tokens && pnpm --filter @cyrsoftlab/web build`, `pnpm --filter @cyrsoftlab/web contenus:verifier`, `pnpm --filter @cyrsoftlab/web suivi:verifier-csp`.
+- Playwright : `pnpm --filter @cyrsoftlab/web test:e2e`. Le fichier `suivi.spec.ts` pilote la vraie fiche de l'admin : il demande `E2E_ADMIN_EMAIL`, `E2E_ADMIN_PASSWORD`, l'API, Celery et Mailpit, comme `administration.spec.ts`. Il forme un projet à part, « suivi », qui s'exécute après tous les autres, parce qu'il modifie une fiche partagée. En local, `--project=suivi --no-deps` le lance seul.
+
+### Vérifié
+
+- `make lint` propre ; pytest : 247 tests passés (relancés à la fin de la session).
+- `contenus:verifier` et `suivi:verifier-csp` passent. Le Caddyfile est validé par `caddy validate` (image Docker `caddy:2`) ; rien n'a été rechargé.
+- Playwright, sur une base, une API (port 8010), un worker Celery et un site jetables : projet « suivi », 17 tests passés ; projet « ordinateur » (Chrome), 40 passés ; projet « mobile » limité à `site.spec.ts` et `reservation.spec.ts`, 8 passés et 1 ignoré (navigation au clavier, prévu par le test).
+- Un test e2e a révélé un défaut du bandeau : le lien « Politique de confidentialité » n'était pas souligné (contraste de 1,37:1 avec le texte voisin). Corrigé. Un autre test échoue quand on remet l'ancien code qui laissait les balises actives après un lien interne vers une page muette.
+
+### Pas vérifié
+
+- Les scripts réels des fournisseurs : les tests les remplacent par un faux fichier et lisent les files d'attente des balises (`fbq.queue`, `dataLayer`, `ttq`). Le contrat de chaque balise, surtout celui de TikTok (écrit d'après l'extrait du fournisseur tel qu'on s'en souvenait), est à comparer à l'extrait actuel du Gestionnaire d'événements.
+- Les projets Playwright firefox, safari, iphone et tablette, et le passage complet de `test:e2e` avec dépendances, qui est celui de la CI. La CI n'a pas encore tourné sur cette branche.
+- Le rendu du bandeau sur de vrais appareils, au-delà des mesures du test mobile (390 × 844).
+- La suppression des cookies au retrait du consentement : contrôlée par un script jetable, sans test dans le dépôt. Les noms de cookies sont à revérifier chez chaque fournisseur (`ttcsid` de TikTok n'est pas couvert).
+
+### Reste
+
+- Déploiement : recharger Caddy pour la nouvelle CSP (accord de Dev requis), appliquer les migrations `0003` et `0004`.
+- L'administrateur saisit les identifiants réels dans Site > Suivi marketing.
+- Essai en production avec Meta Pixel Helper, GA4 DebugView et TikTok Pixel Helper, et relevé des violations de CSP dans la console. Domaine à vérifier en premier : ceux de Google Ads (`googleadservices.com` ajouté ; un `frame-src` pour `td.doubleclick.net` n'est pas prévu).
+- Dans les comptes des fournisseurs : désactiver la correspondance avancée automatique de Meta et de TikTok, et la mesure améliorée (historique, formulaires) de GA4. Le site ne le fait pas lui-même ; `fbq.disablePushState` est posé mais son effet est à confirmer avec Meta Pixel Helper.
+- Page Confidentialité : relecture par un juriste. La ligne existante « Google et Anthropic traitent ces données hors du Togo » ne mentionne ni Meta ni TikTok ; à compléter ou confirmer par Dev.
+- En production, un texte de confidentialité déjà modifié dans l'admin ne suit pas le nouveau texte par défaut : vérifier la page avant d'activer une balise.
+- Décision de Dev : une demande de rencontre qui attend validation de l'équipe compte comme conversion (c'est le cas dans le code). Les noms d'événements de la table de la spec sont à confirmer.
+- Les statistiques internes restent hors consentement (sans cookie ni identifiant).
