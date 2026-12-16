@@ -72,18 +72,9 @@ jobs:
           file: infra/docker/${{ matrix.app }}.Dockerfile
           target: prod
           push: true
-          # Coordonnées et informations légales du site : variables du dépôt (Settings > Variables).
+          # Adresse publique du site (variables du dépôt) ; le reste se règle dans l'admin.
           build-args: |
             NEXT_PUBLIC_SITE_URL=${{ needs.preflight.outputs.target == 'prod' && vars.SITE_URL || vars.PREPROD_SITE_URL }}
-            NEXT_PUBLIC_CONTACT_EMAIL=${{ vars.CONTACT_EMAIL }}
-            NEXT_PUBLIC_CONTACT_WHATSAPP=${{ vars.CONTACT_WHATSAPP }}
-            NEXT_PUBLIC_CONTACT_PHONE=${{ vars.CONTACT_PHONE }}
-            NEXT_PUBLIC_CONTACT_CITY=${{ vars.CONTACT_CITY }}
-            NEXT_PUBLIC_LEGAL_NAME=${{ vars.LEGAL_NAME }}
-            NEXT_PUBLIC_LEGAL_ADDRESS=${{ vars.LEGAL_ADDRESS }}
-            NEXT_PUBLIC_LEGAL_ID=${{ vars.LEGAL_ID }}
-            NEXT_PUBLIC_PUBLISHER=${{ vars.PUBLISHER }}
-            NEXT_PUBLIC_HOST_NAME=${{ vars.HOST_NAME }}
           # « latest » ne désigne que la production.
           tags: |
             ghcr.io/${{ github.repository }}-${{ matrix.app }}:${{ github.sha }}

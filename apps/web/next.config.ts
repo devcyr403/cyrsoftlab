@@ -18,6 +18,8 @@ const nextConfig: NextConfig = {
   rewrites: async () => [
     { source: "/api/:path*", destination: `${API_URL}/api/:path*` },
     { source: "/comptes/:path*", destination: `${API_URL}/comptes/:path*` },
+    // Images envoyées dans l'admin (logo, favicon, partage) ; en production Caddy les sert directement.
+    { source: "/media/:path*", destination: `${API_URL}/media/:path*` },
   ],
   turbopack: {
     rules: {

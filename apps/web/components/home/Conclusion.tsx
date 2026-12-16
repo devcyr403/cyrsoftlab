@@ -1,26 +1,30 @@
 import { AssistantButton } from "@/components/assistant/AssistantButton";
 import { Button } from "@/components/ds";
-import { CONTACT, whatsappLink } from "@/lib/site";
+import { whatsappLink } from "@/lib/site";
+import { getSite } from "@/lib/site-data";
 
 /** Chapitre 7, la conclusion : un appel clair à un premier échange. */
-export function Conclusion() {
+export async function Conclusion() {
+  const { contenus, parametres } = await getSite();
+  const t = contenus.conclusion;
+  const whatsapp = parametres.coordonnees.whatsapp;
   return (
     <section id="conclusion" aria-labelledby="conclusion-titre" className="cs-stage scroll-mt-8">
       <div className="cs-chapter items-start">
         <h2 id="conclusion-titre" className="display-xl m-0 max-w-[14ch] text-ink">
-          Votre idée mérite d’exister.
+          {t.titre}
         </h2>
         <p className="lead m-0 max-w-[52ch] text-ink-muted">
-          Un premier échange pour comprendre votre projet et vous dire franchement ce que nous ferions.
+          {t.introduction}
         </p>
         <div className="flex flex-wrap gap-4">
           <Button href="/reserver" arrow>
-            Réserver un échange
+            {t.bouton_reserver}
           </Button>
-          <AssistantButton variant="glass">Parler à l’assistant</AssistantButton>
-          {CONTACT.whatsapp ? (
-            <Button variant="glass" href={whatsappLink(CONTACT.whatsapp)}>
-              Écrire sur WhatsApp
+          <AssistantButton variant="glass">{t.bouton_assistant}</AssistantButton>
+          {whatsapp ? (
+            <Button variant="glass" href={whatsappLink(whatsapp)}>
+              {t.bouton_whatsapp}
             </Button>
           ) : null}
         </div>

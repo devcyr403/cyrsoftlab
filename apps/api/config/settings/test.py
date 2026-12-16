@@ -21,3 +21,7 @@ STORAGES = {
 LLM_API_KEY = ""
 LLM_BUDGET_MENSUEL = ""
 CONTACT_WHATSAPP = ""
+
+# Pas de rafraîchissement réel du site pendant les tests (le test dédié simule l'appel).
+WEB_INTERNAL_URL = ""
+REVALIDATION_SECRET = ""

@@ -12,28 +12,33 @@ import { JsonLd } from "@/components/JsonLd";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { PlanProvider } from "@/lib/plan";
+import { getSite } from "@/lib/site-data";
 import { organizationLd } from "@/lib/structured";
 
 /** Accueil : sept chapitres, de l'ouverture à la conclusion (docs/lot-2-site-vitrine.md). */
-export default function HomePage() {
+export default async function HomePage() {
+  const { contenus, parametres } = await getSite();
   return (
-    <PlanProvider>
-      <JsonLd data={organizationLd()} />
+    <PlanProvider
+      sectors={contenus.metiers_etabli}
+      libelles={{ planVide: contenus.etabli.plan_vide, prochaineEtape: contenus.etabli.prochaine_etape }}
+    >
+      <JsonLd data={organizationLd(parametres, contenus.seo.description)} />
       <div className="relative">
         <div className="absolute inset-x-0 top-0 z-20">
           <SiteHeader />
         </div>
         <main id="contenu">
           <Hero />
-          <Etabli />
+          <Etabli textes={contenus.etabli} assistant={`Assistant ${parametres.identite.nom}`} />
           <Solutions />
           <Methode />
-          <IaChapter />
+          <IaChapter textes={contenus.ia} scenarios={contenus.scenarios_ia} capacites={contenus.capacites_ia} />
           <Prototypes />
           <Conclusion />
         </main>
         <SiteFooter />
-        <MobileBar />
+        <MobileBar label={contenus.barre_mobile.bouton} />
         <Motion />
       </div>
     </PlanProvider>

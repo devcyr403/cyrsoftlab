@@ -2,15 +2,15 @@
 
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { AssistantMessage, Button, Tag, ToolCard, type AssistantChoice } from "@/components/ds";
-import { SECTORS } from "@/lib/content/etabli";
+import type { Contenus } from "@/lib/contenus";
 import { useFinePointer, useReducedMotion } from "@/lib/motion";
 import { usePlan } from "@/lib/plan";
 import { trackOnce } from "@/lib/track";
 import { PlanPhone } from "./PlanPhone";
 
 /** Chapitre 2, l'établi : le visiteur choisit son métier, pose des outils et voit son prototype se remplir. */
-export function Etabli() {
-  const { sector, activeIds, activeTools, setSector, toggleTool } = usePlan();
+export function Etabli({ textes, assistant }: { textes: Contenus["etabli"]; assistant: string }) {
+  const { sectors, sector, activeIds, activeTools, setSector, toggleTool } = usePlan();
   const reduced = useReducedMotion();
   const fine = useFinePointer();
   const [announce, setAnnounce] = useState("");
@@ -66,30 +66,30 @@ export function Etabli() {
   const next = sector.tools.find((t) => !activeIds.includes(t.id));
   const choices: AssistantChoice[] = [];
   if (next) choices.push({ label: `Ajouter : ${next.title}`, onChoose: () => onTool(next.id, next.adds, next.title) });
-  choices.push({ label: "Emporter mon plan", href: "/reserver" });
+  choices.push({ label: textes.bouton_plan, href: "/reserver" });
 
   const n = activeTools.length;
   // Textes de la maquette (maquettes/project/Main.dc.html) : messages fixes, pas d'IA.
   const message =
     n === 0
-      ? "Ajoutez un premier outil : je vous montre ce qu’il change pour vos clients."
+      ? textes.message_vide
       : `Avec ${n} outil${n > 1 ? "s" : ""}, ${sector.planTitle.toLowerCase()} prend forme. On en parle avec l’équipe ?`;
 
   return (
     <section id="etabli" aria-labelledby="etabli-titre" className="scroll-mt-8">
       <div className="cs-chapter">
         <div className="cs-chapter__head">
-          <p className="label cs-kicker m-0">L’établi — étape 01</p>
+          <p className="label cs-kicker m-0">{textes.surtitre}</p>
           <h2 id="etabli-titre" className="display-l m-0 text-ink">
-            Que fait votre entreprise ?
+            {textes.titre}
           </h2>
           <p className="lead m-0 text-ink-muted">
-            Choisissez votre métier, puis ajoutez les outils qui vous manquent. Le téléphone se construit avec vous.
+            {textes.introduction}
           </p>
         </div>
 
         <div className="cs-seg" role="group" aria-label="Votre métier">
-          {SECTORS.map((s) => (
+          {sectors.map((s) => (
             <button
               key={s.id}
               type="button"
@@ -119,7 +119,7 @@ export function Etabli() {
                   </div>
                 ))}
               </div>
-              <AssistantMessage name="Assistant CyrSoftLab" choices={choices}>
+              <AssistantMessage name={assistant} choices={choices}>
                 {message}
               </AssistantMessage>
             </div>
@@ -144,7 +144,7 @@ export function Etabli() {
               DÉMO
             </Tag>
             <Button href="/reserver" size="sm" arrow>
-              Emporter mon plan
+              {textes.bouton_plan}
             </Button>
           </div>
         </div>

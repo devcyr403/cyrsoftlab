@@ -3,6 +3,7 @@ import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
 import { Launcher } from "@/components/assistant/Launcher";
 import { Track } from "@/components/stats/Track";
 import { SITE } from "@/lib/site";
+import { getSite } from "@/lib/site-data";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
@@ -16,14 +17,32 @@ const display = Bricolage_Grotesque({
 const sans = Geist({ variable: "--cs-font-sans", subsets: ["latin"], display: "swap" });
 const mono = Geist_Mono({ variable: "--cs-font-mono", subsets: ["latin"], display: "swap" });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE.url),
-  title: { default: "CyrSoftLab · Vous avez l'idée. Nous la forgeons.", template: "%s · CyrSoftLab" },
-  description: SITE.description,
-  applicationName: SITE.name,
-  alternates: { canonical: "/" },
-  openGraph: { type: "website", locale: "fr_FR", siteName: SITE.name, url: "/" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { parametres: p, contenus } = await getSite();
+  const { identite, referencement: r } = p;
+  const verification: Metadata["verification"] = {
+    ...(r.google_verification ? { google: r.google_verification } : {}),
+    ...(r.bing_verification ? { other: { "msvalidate.01": r.bing_verification } } : {}),
+  };
+  return {
+    metadataBase: new URL(SITE.url),
+    title: { default: contenus.seo.titre_accueil, template: `%s · ${identite.nom}` },
+    description: contenus.seo.description,
+    applicationName: identite.nom,
+    alternates: { canonical: "/" },
+    openGraph: {
+      type: "website",
+      locale: "fr_FR",
+      siteName: identite.nom,
+      url: "/",
+      ...(identite.image_partage ? { images: [{ url: identite.image_partage, width: 1200, height: 630 }] } : {}),
+    },
+    ...(identite.image_partage ? { twitter: { card: "summary_large_image", images: [identite.image_partage] } } : {}),
+    ...(identite.favicon ? { icons: { icon: identite.favicon, apple: identite.favicon } } : {}),
+    robots: r.indexation ? { index: true, follow: true } : { index: false, follow: false },
+    verification,
+  };
+}
 
 export const viewport: Viewport = {
   colorScheme: "dark light",

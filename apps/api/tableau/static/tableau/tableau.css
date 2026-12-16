@@ -95,3 +95,13 @@
 /* Thème Unfold en Jour : texte discret et lien actif du menu relevés au contraste AA (4,5:1). */
 html:not(.dark) .text-subtle { color: var(--ink-muted); }
 html:not(.dark) a.active.text-primary-600 { color: var(--ink); }
+
+/* Page « À compléter » (rubrique Site). */
+.cs-check { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.cs-check__item { display: flex; align-items: baseline; gap: var(--space-3); font-size: 15px; line-height: 1.5; }
+.cs-check__item a { text-decoration: underline; }
+.cs-check__etat { flex: none; min-width: 104px; text-align: center; padding: 2px 10px; border-radius: var(--radius-pill); font-family: var(--font-mono); font-size: 12px; border: 1px solid var(--line-strong); color: var(--ink); }
+.cs-check__etat--fait { background: var(--live-wash); }
+.cs-check__etat--obligatoire { background: var(--ember); border-color: var(--ember); color: var(--on-ember); }
+.cs-check__etat--recommande { border-style: dashed; color: var(--ink-muted); }
+.cs-check__aide { display: block; font-size: 13px; color: var(--ink-muted); }

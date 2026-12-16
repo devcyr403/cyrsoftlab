@@ -7,7 +7,6 @@ import re
 from dataclasses import dataclass, field
 from zoneinfo import ZoneInfo
 
-from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
@@ -100,7 +99,9 @@ class ToolOutcome:
 
 
 def team_card() -> dict:
-    number = re.sub(r"\D", "", settings.CONTACT_WHATSAPP or "")
+    from contenus.reglages import whatsapp
+
+    number = re.sub(r"\D", "", whatsapp())
     return {
         "type": "equipe",
         "title": "Parler à l'équipe",

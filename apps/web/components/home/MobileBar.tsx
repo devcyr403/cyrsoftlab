@@ -7,7 +7,7 @@ import { Button } from "@/components/ds";
  * Barre d'action collante sur mobile. Masquée dans l'ouverture, l'atelier (qui a son propre dock)
  * et la conclusion, pour ne jamais doubler un appel déjà visible.
  */
-export function MobileBar() {
+export function MobileBar({ label }: { label: string }) {
   const [hidden, setHidden] = useState(true);
   useEffect(() => {
     const ids = ["top", "etabli", "conclusion"];
@@ -27,7 +27,7 @@ export function MobileBar() {
   return (
     <div className="cs-mobilebar cs-glass">
       <Button href="/reserver" size="sm" arrow>
-        Réserver un échange
+        {label}
       </Button>
     </div>
   );
