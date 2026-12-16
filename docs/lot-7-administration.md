@@ -38,10 +38,16 @@ Branche : `lot-7/administration`, partie de `main` (lots 1 à 6 fusionnés).
 
 ## Critères de validation
 
-- [ ] L'administrateur modifie nom, coordonnées, réseaux, informations légales, SEO, logo et favicon ; le site public change sans redéploiement.
-- [ ] Chaque texte des pages publiques se modifie dans l'admin et revient à l'original en un clic ; un texte trop long est refusé.
-- [ ] Le commercial n'a pas accès à la rubrique « Site ».
-- [ ] La page « À compléter » liste ce qui manque avant le lancement.
-- [ ] Le site fonctionne avec l'API arrêtée (textes d'origine).
-- [ ] Inspection du serveur faite et montage choisi avec Dev ; `docs/lancement.md` à jour.
-- [ ] Tests (pytest, Playwright, axe) et CI passent.
+- [x] L'administrateur modifie nom, coordonnées, réseaux, informations légales, SEO, logo et favicon ; le site public change sans redéploiement. Vérifié par `e2e/administration.spec.ts` (enregistrement dans l'admin, tâche Celery, page relue) et à la main sur l'accueil, le pied de page, les mentions légales, la confidentialité et le plan du site.
+- [x] Chaque texte des pages publiques se modifie dans l'admin et revient à l'original en un clic ; un texte trop long est refusé (tests pytest de `contenus`).
+- [x] Le commercial n'a pas accès à la rubrique « Site » (pytest).
+- [x] La page « À compléter » liste ce qui manque avant le lancement (pytest).
+- [x] Le site fonctionne avec l'API arrêtée : textes d'origine, pages en 200 (essai local avec une API injoignable ; le build de la CI se fait sans API).
+- [ ] Inspection du serveur faite et montage choisi avec Dev. En attente : l'accès SSH `dev@189.105.37.90` m'est refusé (clé publique). `docs/lancement.md` décrit les deux montages.
+- [ ] Tests (pytest, Playwright, axe) et CI passent. En local : 178 tests pytest, Playwright et axe sur Chrome, Chrome mobile, WebKit, iPhone et iPad. Firefox ne démarre pas sur la machine locale ; la CI le couvre.
+
+## Écarts et limites
+
+- Après un enregistrement, la page est relue au premier affichage suivant (expiration immédiate du cache). Si la tâche de rafraîchissement échoue, le site se met à jour seul en 5 minutes au plus.
+- Les images de l'admin sont servies par Caddy depuis un volume Docker, sauvegardées chaque nuit avec les bases.
+- Restent dans le code : la structure des pages (nombre d'éléments), les messages des parcours interactifs (réservation, assistant, espace visiteur), le nom de la marque dans les consignes de l'assistant et les e-mails. Liste complète dans `docs/a-renseigner.md`.

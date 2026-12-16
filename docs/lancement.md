@@ -1,38 +1,67 @@
 # Mise en ligne de CyrSoftLab
 
-Liste de contrôle pour la première mise en ligne sur le VPS Hostinger. Les étapes se font dans l'ordre ; chacune indique ce qu'il faut vérifier avant de passer à la suivante. Les fichiers cités sont dans le dépôt.
+Liste de contrôle pour la première mise en ligne de `cyrsoftlab.com` sur le VPS Hostinger (189.105.37.90). Les étapes se font dans l'ordre ; chacune indique ce qu'il faut vérifier avant de passer à la suivante. Les fichiers cités sont dans le dépôt.
+
+Le serveur héberge déjà d'autres services derrière nginx. Rien n'y est modifié avant l'inspection en lecture seule de l'étape 3. Les informations du site (nom, logo, coordonnées, réseaux, mentions légales, textes, référencement) ne passent plus par des variables : elles se saisissent dans l'admin après le premier déploiement (étape 8). La liste complète de ce qui reste à fournir est dans `docs/a-renseigner.md`.
 
 ## 1. À réunir avant de commencer
 
 | Élément | Où il sert | Qui le fournit |
 | --- | --- | --- |
-| Nom de domaine et accès à sa zone DNS | `DOMAIN`, Caddy, e-mails | Dev |
-| Accès root au VPS (console Hostinger) et son adresse IP | `preparer-vps.sh`, secrets GitHub | Dev |
+| Accès à la zone DNS de `cyrsoftlab.com` (hPanel Hostinger) | DNS, DKIM | Dev |
+| Accès SSH au VPS avec `sudo` (compte `dev`) | inspection, installation, secrets GitHub | Dev |
 | Boîte mail pro Hostinger : serveur SMTP, identifiant, mot de passe, adresse d'expéditeur | `SMTP_*`, `DEFAULT_FROM_EMAIL` | Dev |
 | Projet Google Cloud avec l'API Google Agenda, identifiants OAuth | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_CALENDAR_ID` | Dev |
 | Clé de l'API Anthropic et budget mensuel | `LLM_API_KEY`, `LLM_BUDGET_MENSUEL` | Dev |
-| Numéro WhatsApp au format international | `CONTACT_WHATSAPP` et variable GitHub `CONTACT_WHATSAPP` | Dev |
 | Stockage compatible S3 (Backblaze B2 ou Cloudflare R2) : compartiment, point d'accès, clés | `BACKUP_S3_*` | Dev |
-| Informations légales : raison sociale, adresse, identifiant, éditeur, hébergeur | variables GitHub `LEGAL_*`, `PUBLISHER`, `HOST_NAME` | Dev |
-| Adresse de l'équipe qui reçoit les alertes | `TEAM_ALERT_EMAIL` | Dev |
+| Nom, logo, favicon, coordonnées, WhatsApp, réseaux, informations légales, adresse d'alerte | admin, rubrique Site (étape 8) | Dev |
 
 La politique de confidentialité et les mentions légales doivent être relues par un juriste avant l'ouverture au public.
 
 ## 2. DNS
 
-Dans la zone du domaine, créer des enregistrements A (et AAAA si le VPS a une adresse IPv6) vers le VPS pour :
+État relevé le 16 décembre 2026 : `cyrsoftlab.com` a un enregistrement A vers 189.105.37.90 et `www` un CNAME vers le domaine ; la messagerie a ses MX Hostinger, un SPF (`include:_spf.mail.hostinger.com`), un DMARC en `p=none` et un TXT `facebook-domain-verification` à garder. Aucun DKIM n'a été trouvé (sélecteurs `hostingermail1` à `3` et `default` testés) et les sous-domaines ci-dessous n'existent pas.
 
-- le domaine lui-même ;
+Dans la zone du domaine, créer des enregistrements A (et AAAA si le VPS a une adresse IPv6) vers 189.105.37.90 pour :
+
 - `stats` (Umami) ;
 - `erreurs` (GlitchTip) ;
 - `etat` (Uptime Kuma) ;
 - `preprod` (pré-production).
 
-Pour les e-mails envoyés par le site, ajouter les enregistrements SPF, DKIM et DMARC donnés par Hostinger pour la messagerie du domaine. Commencer DMARC en `p=none` avec une adresse de rapport, puis passer en `quarantine` après deux semaines sans échec. Vérifier le plafond d'envoi quotidien de l'offre Hostinger (à confirmer auprès de Hostinger).
+Pour les e-mails envoyés par le site, activer DKIM dans hPanel (Emails, Authentification) et publier l'enregistrement proposé. Le SPF existant convient. Commencer DMARC en `p=none` avec une adresse de rapport, puis passer en `quarantine` après deux semaines sans échec. Vérifier le plafond d'envoi quotidien de l'offre Hostinger (à confirmer auprès de Hostinger).
 
-Vérification : `dig +short <domaine>` renvoie l'adresse du VPS pour chacun des cinq noms.
+Vérification : `dig +short <nom>` renvoie 189.105.37.90 pour le domaine, `www` et les quatre sous-domaines.
 
 ## 3. Préparer le VPS
+
+### 3.1 Inspecter le serveur (obligatoire, lecture seule)
+
+```sh
+scp infra/inspecter-serveur.sh dev@189.105.37.90:
+ssh dev@189.105.37.90 'sudo sh inspecter-serveur.sh > inspection.txt'
+```
+
+Le script ne modifie rien. Il relève le système, les ports ouverts, les services, les sites et certificats nginx, Docker, les bases, le pare-feu, les réglages SSH et les tâches planifiées. Relire `inspection.txt` (il ne contient pas de mot de passe, mais peut contenir des noms de domaines d'autres clients : ne pas le publier) et décider avec Dev :
+
+- **Serveur partagé** (cas attendu : nginx occupe déjà 80 et 443) : suivre 3.2.
+- **Serveur neuf**, sans autre service : suivre 3.3.
+
+Points à vérifier dans l'inspection : le port 8080 est libre sur 127.0.0.1 ; Docker est présent ou peut être installé ; les réseaux Docker existants sont bien dans 172.16.0.0/12 (sinon adapter `PROXIES_DE_CONFIANCE`) ; l'espace disque libre dépasse 15 Go.
+
+### 3.2 Serveur partagé, derrière le nginx existant
+
+Le pare-feu, le port SSH et la configuration des autres sites ne changent pas.
+
+1. Installer Docker s'il manque (paquet officiel `docker-ce` et le plugin compose), et ajouter le compte de déploiement au groupe `docker`.
+2. Créer `~/cyrsoftlab` pour le compte de déploiement (le workflow y copie `infra/`).
+3. Dans `.env` (étape 4) : `SITE_SCHEME=http` et `PROXIES_DE_CONFIANCE=172.16.0.0/12`. `deployer.sh` ajoute alors `docker-compose.nginx.yml` : Caddy écoute seulement sur `127.0.0.1:8080`, sans certificat.
+4. Copier `infra/nginx/cyrsoftlab.conf` dans `/etc/nginx/sites-available/`, le lier dans `sites-enabled`, puis `sudo nginx -t` et `sudo systemctl reload nginx`. Ce fichier ne concerne que les noms de `cyrsoftlab.com`.
+5. Certificats : `sudo certbot --nginx -d cyrsoftlab.com -d www.cyrsoftlab.com -d stats.cyrsoftlab.com -d erreurs.cyrsoftlab.com -d etat.cyrsoftlab.com -d preprod.cyrsoftlab.com`. certbot ajoute le port 443 et la redirection depuis le port 80, et renouvelle seul.
+
+Vérification : `curl -I https://cyrsoftlab.com` répond (502 tant que la pile n'est pas lancée) avec un certificat valide, et les autres sites du serveur répondent comme avant.
+
+### 3.3 Serveur neuf
 
 Depuis la console Hostinger, en root (pas depuis une session SSH, qui peut se couper au changement de port) :
 
@@ -46,10 +75,10 @@ Vérification : depuis un autre terminal, `ssh -p 2222 deploy@<ip>` fonctionne, 
 
 ## 4. Fichier `.env` de production
 
-Sur le VPS, dans `/home/deploy/cyrsoftlab`, copier `.env.example` en `.env` et remplir chaque variable marquée « À fournir ». Les secrets se génèrent sur place :
+Sur le VPS, dans `~/cyrsoftlab`, copier `.env.example` en `.env` et remplir chaque variable marquée « À fournir ». Les secrets se génèrent sur place :
 
 ```sh
-python3 -c "import secrets; print(secrets.token_urlsafe(64))"   # DJANGO_SECRET_KEY, GLITCHTIP_SECRET_KEY, UMAMI_APP_SECRET
+python3 -c "import secrets; print(secrets.token_urlsafe(64))"   # DJANGO_SECRET_KEY, GLITCHTIP_SECRET_KEY, UMAMI_APP_SECRET, REVALIDATION_SECRET
 openssl rand -hex 24                                             # mots de passe des bases
 ```
 
@@ -70,7 +99,7 @@ Les sauvegardes sont chiffrées avec [age](https://github.com/FiloSottile/age). 
 Dans les réglages du dépôt :
 
 - Secrets : `VPS_HOST`, `VPS_USER` (`deploy`), `VPS_PORT` (le port SSH choisi), `VPS_SSH_KEY` (clé privée correspondant à `DEPLOY_KEY`).
-- Variables : `SITE_URL`, `PREPROD_SITE_URL`, `CONTACT_EMAIL`, `CONTACT_WHATSAPP`, `CONTACT_PHONE`, `CONTACT_CITY`, `LEGAL_NAME`, `LEGAL_ADDRESS`, `LEGAL_ID`, `PUBLISHER`, `HOST_NAME`.
+- Variables : `SITE_URL` (`https://cyrsoftlab.com`) et `PREPROD_SITE_URL` (`https://preprod.cyrsoftlab.com`). Les anciennes variables `CONTACT_*`, `LEGAL_*`, `PUBLISHER` et `HOST_NAME` ne servent plus et peuvent être supprimées.
 - Environnements `production` et `preprod`. Sur `production`, ajouter Dev comme relecteur obligatoire : chaque mise en production attend son accord.
 
 Le dépôt étant public, ne jamais coller une valeur secrète dans une issue, une PR ou un journal d'Actions.
@@ -83,7 +112,11 @@ Vérifications :
 
 - `https://<domaine>/api/health` répond `200` ;
 - le site s'affiche en Jour et en Nuit, le certificat est valide ;
-- `docker compose -f docker-compose.prod.yml ps` montre tous les services « healthy ».
+- `docker compose -f docker-compose.prod.yml ps` montre tous les services « healthy » ;
+- `https://www.cyrsoftlab.com/reserver` redirige vers `https://cyrsoftlab.com/reserver` ;
+- `curl -X POST https://cyrsoftlab.com/interne/revalider` répond 404 (route interne fermée au public).
+
+Sur un serveur partagé, chaque commande `docker compose` de ce guide prend aussi `-f docker-compose.nginx.yml`.
 
 ## 8. Comptes de l'équipe
 
@@ -95,7 +128,13 @@ docker compose --env-file ../.env -f docker-compose.prod.yml exec api python man
 
 À la première connexion sur `/admin/`, l'activation de la double authentification est imposée. Les commerciaux sont créés ensuite depuis l'admin et rattachés au groupe Commercial.
 
-Puis, dans l'admin : connecter Google Agenda (Réglages), vérifier les horaires et les formats de rendez-vous, et relire les connaissances de l'assistant.
+Puis, dans l'admin :
+
+- rubrique **Site** : remplir Identité et images, Coordonnées et réseaux, Informations légales, Référencement, Notifications et assistant. La page « À compléter » liste ce qui manque, par ordre d'importance. Chaque enregistrement met le site à jour en quelques secondes ;
+- Textes du site : relire les textes d'origine, rédiger les conditions générales si besoin (la page `/conditions-generales` n'est publiée qu'une fois ce texte rempli) ;
+- connecter Google Agenda (Réglages), vérifier les horaires et les formats de rendez-vous, et relire les connaissances de l'assistant.
+
+Tant que le contenu n'est pas validé, décocher « Visible dans les moteurs de recherche » (Référencement) : le site demande alors aux moteurs de ne pas l'indexer. La case est cochée par défaut.
 
 ## 9. GlitchTip (suivi des erreurs)
 
@@ -141,6 +180,13 @@ docker compose --env-file ../.env -f docker-compose.prod.yml exec sauvegarde rm 
 
 Vérifier quelques comptes et rendez-vous dans `essai_restauration`, puis supprimer cette base. Refaire cet essai une fois par trimestre.
 
+Les images envoyées dans l'admin (logo, favicon, image de partage) sont sauvegardées en même temps, dans `media-<date>.tar.age`. Pour les restaurer dans le volume :
+
+```sh
+docker run --rm -v cyrsoftlab_media:/media -v "$PWD":/sauv alpine sh -c \
+  "apk add -q age && age --decrypt --identity /sauv/cyrsoftlab-sauvegardes.key /sauv/media-<date>.tar.age | tar -C /media -xf -"
+```
+
 ## 12. Pré-production
 
 `preprod.<domaine>` est protégée par mot de passe et non indexée. Elle utilise sa propre base et la messagerie de test (aucun e-mail réel n'est envoyé).
@@ -154,7 +200,7 @@ Vérifier quelques comptes et rendez-vous dans `essai_restauration`, puis suppri
    ```
 
    Même chose pour GlitchTip (`glitchtip` / `GLITCHTIP_DB_PASSWORD`) si la base de production existait avant le lot 6.
-3. Créer `/home/deploy/cyrsoftlab/.env.preprod` à partir de `.env`, avec `DJANGO_SECRET_KEY` différente, la base `cyrsoftlab_preprod` et `PREPROD_DB_PASSWORD`.
+3. Créer `~/cyrsoftlab/.env.preprod` à partir de `.env`, avec `DJANGO_SECRET_KEY` différente, la base `cyrsoftlab_preprod` et `PREPROD_DB_PASSWORD`.
 4. Lancer le workflow « Déploiement » avec la cible `preprod` depuis la branche voulue.
 
 ## 13. Après l'ouverture
