@@ -22,6 +22,16 @@ const NEIGE = {
 const envoyer = (page: Page, config: unknown, theme = "nuit") =>
   page.evaluate(([c, t]) => window.postMessage({ type: "cs-effet-apercu", config: c, theme: t }, "*"), [config, theme] as const);
 
+/**
+ * Envoie les réglages et attend le canvas. L'envoi est répété : sur un runner lent (WebKit en CI), la page peut
+ * être « load » avant que React ait attaché son écouteur de messages ; l'admin, lui, attend le message « prêt ».
+ */
+const afficher = (page: Page, config: unknown, theme = "nuit") =>
+  expect(async () => {
+    await envoyer(page, config, theme);
+    await expect(page.locator("canvas[data-effet]")).toHaveCount(1, { timeout: 1000 });
+  }).toPass({ timeout: 20_000 });
+
 /** Empreinte du canvas : nombre de pixels allumés et somme pondérée, pour détecter un mouvement. */
 const empreinte = (page: Page) =>
   page.evaluate(() => {
@@ -52,7 +62,7 @@ test("aperçu : la neige tombe, ne bloque aucun clic et suit le thème", async (
   const erreurs: string[] = [];
   page.on("pageerror", (e) => erreurs.push(e.message));
   await page.goto("/apercu-effets");
-  await envoyer(page, NEIGE);
+  await afficher(page, NEIGE);
   const canvas = page.locator("canvas[data-effet='neige']");
   await expect(canvas).toHaveCount(1);
   await expect(canvas).toHaveAttribute("aria-hidden", "true");
@@ -75,8 +85,7 @@ test("aperçu : des réglages hors limites sont ramenés dans les bornes", async
   const erreurs: string[] = [];
   page.on("pageerror", (e) => erreurs.push(e.message));
   await page.goto("/apercu-effets");
-  await envoyer(page, { ...NEIGE, maxParticles: 1e9, densityPct: 1e6, sizeMax: 1e6, speedPct: -5, windPct: 1e9 });
-  await expect(page.locator("canvas[data-effet]")).toHaveCount(1);
+  await afficher(page, { ...NEIGE, maxParticles: 1e9, densityPct: 1e6, sizeMax: 1e6, speedPct: -5, windPct: 1e9 });
   // 600 flocons au plus, quelle que soit la valeur reçue : le canvas reste léger.
   await expect.poll(async () => (await empreinte(page))?.n ?? 0).toBeGreaterThan(0);
   await envoyer(page, { kind: "inconnu" });
@@ -86,7 +95,7 @@ test("aperçu : des réglages hors limites sont ramenés dans les bornes", async
 
 test("aperçu : l'animation s'arrête quand l'onglet est caché et reprend au retour", async ({ page }) => {
   await page.goto("/apercu-effets");
-  await envoyer(page, NEIGE);
+  await afficher(page, NEIGE);
   await expect.poll(async () => (await empreinte(page))?.n ?? 0).toBeGreaterThan(50);
   const basculer = (cache: boolean) =>
     page.evaluate((h) => {
