@@ -1,7 +1,7 @@
 # API Django. Contexte de construction : racine du dépôt.
 # Cible « dev » : runserver avec rechargement (code monté). Cible « prod » : Gunicorn + Uvicorn.
 
-FROM python:3.13-slim AS base
+FROM python:3.15-slim AS base
 COPY --from=ghcr.io/astral-sh/uv:0.11 /uv /uvx /bin/
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
