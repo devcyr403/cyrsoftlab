@@ -7,6 +7,13 @@ updates:
     schedule: { interval: monthly }
     groups:
       javascript: { patterns: ["*"] }
+    ignore:
+      # TypeScript suit ce que typescript-eslint prend en charge (TS 7 refusé en décembre 2026).
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+      # @types/node suit la version de Node du site (.nvmrc et infra/docker/web.Dockerfile).
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: uv
     directory: /apps/api
     schedule: { interval: monthly }
@@ -18,3 +25,12 @@ updates:
   - package-ecosystem: docker
     directories: [/infra/docker, /infra/sauvegarde]
     schedule: { interval: monthly }
+    ignore:
+      # Changements de version de la stack, décidés à part (CLAUDE.md) : Node 26 n'a plus corepack,
+      # Python est fixé en 3.13, et l'image de sauvegarde garde la version majeure de la base (PostgreSQL 17).
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
