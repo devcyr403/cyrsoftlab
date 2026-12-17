@@ -8,7 +8,7 @@ export async function Hero() {
   const t = (await getSite()).contenus.ouverture;
   return (
     <section id="top" aria-labelledby="ouverture-titre" className="cs-stage relative overflow-hidden">
-      <div className="mx-auto grid min-h-[min(100dvh,960px)] max-w-[1280px] grid-cols-[minmax(0,1fr)] items-center gap-12 px-8 pb-16 pt-32 lg:grid-cols-[1.05fr_1fr] lg:px-16">
+      <div className="mx-auto grid min-h-[min(100dvh,960px)] max-w-[1280px] grid-cols-[minmax(0,1fr)] items-center gap-8 px-8 pb-16 pt-24 md:gap-12 md:pt-32 lg:grid-cols-[1.05fr_1fr] lg:px-16">
         <div className="flex flex-col gap-6">
           <ForgedTitle id="ouverture-titre" text={t.titre} className="display-xl m-0 max-w-[13ch] text-ink" />
           <p className="lead m-0 max-w-[52ch] text-ink-muted">

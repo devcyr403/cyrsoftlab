@@ -28,18 +28,16 @@ export async function Prototypes() {
           {contenus.cartes_prototypes.map((p) => (
             <li
               key={p.t}
-              className={`flex min-h-[360px] flex-col gap-4 rounded-xl p-8 shadow-float motion-safe:rotate-[var(--tilt)] max-md:rotate-0 ${TONE[p.tone]}`}
+              className={`flex flex-col gap-4 md:min-h-[360px] rounded-xl p-8 shadow-float motion-safe:rotate-[var(--tilt)] max-md:rotate-0 ${TONE[p.tone]}`}
               style={{ "--tilt": `${p.tilt / 3}deg` } as CSSProperties}
             >
               <Tag kind="demo" onEmber={p.tone === "ember"} />
               <h3 className="heading-1 m-0">{p.t}</h3>
               <p className="body m-0 opacity-90">{p.d}</p>
-              <Button variant={p.tone === "ember" ? "pill" : "glass"} disabled className="mt-auto self-start">
-                Bientôt
-              </Button>
             </li>
           ))}
         </ul>
+        <p className="label m-0 text-ink-muted">Prototypes bientôt disponibles.</p>
         <div className="cs-glass flex flex-wrap items-center justify-between gap-4 rounded-lg p-6">
           <p className="body m-0 text-ink">
             <strong>{t.encart_titre}</strong> {t.encart_texte}

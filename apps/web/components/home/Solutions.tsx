@@ -17,17 +17,19 @@ export async function Solutions() {
             {t.introduction}
           </p>
         </div>
-        <div className="grid gap-6 md:grid-cols-2">
+        {/* Mobile : un rail horizontal (une carte et demie visible) au lieu de quatre cartes empilées. */}
+        <div className="grid gap-6 max-md:-mx-8 max-md:flex max-md:snap-x max-md:snap-mandatory max-md:gap-4 max-md:overflow-x-auto max-md:overscroll-x-contain max-md:px-8 max-md:pb-10 max-md:-mb-4 max-md:[scrollbar-width:none] md:grid-cols-2">
           {contenus.cartes_solutions.map((s) => (
-            <SolutionCard
-              key={s.slug}
-              sector={s.sector}
-              title={s.title}
-              benefit={s.benefit}
-              action={t.bouton_carte}
-              href={`/solutions/${s.slug}`}
-              demo
-            />
+            <div key={s.slug} className="max-md:w-[82%] max-md:flex-none max-md:snap-center max-md:scroll-ml-8 [&>article]:h-full">
+              <SolutionCard
+                sector={s.sector}
+                title={s.title}
+                benefit={s.benefit}
+                action={t.bouton_carte}
+                href={`/solutions/${s.slug}`}
+                demo
+              />
+            </div>
           ))}
         </div>
 

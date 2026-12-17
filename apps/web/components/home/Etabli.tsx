@@ -30,7 +30,7 @@ export function Etabli({ textes, assistant }: { textes: Contenus["etabli"]; assi
   // Puce qui vole de la carte jusqu'au plan : ordinateur seulement, jamais en mouvement réduit.
   function fly(from: HTMLElement, text: string) {
     const dock = document.getElementById("plan-dock");
-    if (reduced || !fine || !dock) return;
+    if (reduced || !fine || !dock || dock.getClientRects().length === 0) return;
     const a = from.getBoundingClientRect();
     const b = dock.getBoundingClientRect();
     const chip = document.createElement("span");
@@ -102,7 +102,7 @@ export function Etabli({ textes, assistant }: { textes: Contenus["etabli"]; assi
           ))}
         </div>
 
-        <div ref={work} className="flex flex-col gap-12">
+        <div ref={work} id="etabli-travail" className="flex flex-col gap-12">
           <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-12 lg:grid-cols-[1.1fr_1fr]">
             <div className="flex flex-col gap-8">
               <div className="cs-tools">
@@ -123,7 +123,7 @@ export function Etabli({ textes, assistant }: { textes: Contenus["etabli"]; assi
                 {message}
               </AssistantMessage>
             </div>
-            <div className="relative h-[340px] md:h-[620px] lg:sticky lg:top-8">
+            <div className="relative h-[520px] md:h-[620px] lg:sticky lg:top-8">
               <PlanPhone />
             </div>
           </div>

@@ -27,3 +27,12 @@ export function useFinePointer(): boolean {
     () => false,
   );
 }
+
+/** Vrai sur un écran de moins de 768 px (mobile). Côté serveur : faux, la version large sert de base. */
+export function useCompactViewport(): boolean {
+  return useSyncExternalStore(
+    subscribeMedia("(max-width: 767.98px)"),
+    () => window.matchMedia("(max-width: 767.98px)").matches,
+    () => false,
+  );
+}
