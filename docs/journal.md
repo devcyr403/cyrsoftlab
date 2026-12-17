@@ -711,6 +711,39 @@ Retour arrière : retaguer les deux images `avant-lot8` en `ghcr.io/devcyr403/cy
 
 - Saisir les identifiants dans Site > Suivi marketing, puis faire l'essai avec les extensions des fournisseurs (voir l'entrée du lot 8).
 
+## 17 décembre 2026 : ménage des branches et PR de Dependabot
+
+### Branches
+
+Supprimées en local et sur GitHub, après contrôle qu'elles étaient entièrement dans `main` : `lot-1/fondations` à `lot-6/lancement`, `lot-8/suivi-marketing`. Restent sur GitHub `phase-1/directions-creatives` et `phase-2/design-system`, non examinées.
+
+### PR de Dependabot
+
+Les 9 PR dataient du 15 décembre ; leur CI avait tourné sur un `main` d'avant les lots 7 et 8. Les PR gardées ont été relancées (`@dependabot rebase`) avant fusion.
+
+Fusionnées, CI verte (14 contrôles) :
+
+- #7 `actions/setup-node` 4.4.0 → 7.2.0 ;
+- #8 `actions/upload-artifact` 4.6.2 → 7.0.2 ;
+- #10 `docker/build-push-action` 6.19.2 → 7.4.0 (les échecs du 15 décembre, un test de l'API et un test Playwright mobile de réservation, ne se reproduisent pas) ;
+- #12 `actions/checkout` 4.4.0 → 7.0.1 ;
+- #13 `pnpm/action-setup` 5.0.0 → 6.1.1 (en conflit après les autres fusions, relancée).
+
+#10 et #12 modifient aussi `deploy.yml`, que la CI n'exécute pas ; ce workflow reste inactif sans les secrets `VPS_*`.
+
+Fermées, avec un commentaire sur chaque PR :
+
+- #18 (groupe JavaScript) : TypeScript 7 casse le lint (« typescript-eslint does not support TS 7.0 ») et `@types/node` 26 ne correspond pas au Node 24 du site. La montée de Tailwind 4.3.3 → 4.3.5 reviendra dans la prochaine PR groupée.
+- #9 Node 24 → 26 : l'image du site échoue sur `corepack enable` (code 127), Node 26 ne fournissant plus corepack.
+- #11 Python 3.13 → 3.15 : la stack fixe Python 3.13, et la CI teste l'API en 3.13 seulement.
+- #19 PostgreSQL 17 → 19 dans l'image de sauvegarde : les outils de sauvegarde restent à la version majeure de la base.
+
+PR #36 : `.github/dependabot.yml` ignore désormais les versions majeures de `typescript`, `@types/node`, `node` et `postgres`, et les versions majeures et mineures de `python`.
+
+### Reste
+
+- Passage à Node 26 (Dockerfile sans corepack, `.nvmrc`, `@types/node`) et à TypeScript 7 quand typescript-eslint le prendra en charge : à planifier.
+
 ## 17 décembre 2026 : lot 9, accueil mobile (branche `lot-9/home-mobile`)
 
 Point de départ : quatre captures d'un iPhone (Safari, 420 × 912) et une critique de la page d'accueil, avec PRODUCT.md ajouté à la racine pour le contexte de design. Rien n'est fusionné dans `main` ni déployé.
