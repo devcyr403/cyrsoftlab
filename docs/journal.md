@@ -675,11 +675,38 @@ Branche `lot-8/suivi-marketing`, partie de `main`. Spécification : `docs/lot-8-
 
 ### Reste
 
-- Déploiement : recharger Caddy pour la nouvelle CSP (accord de Dev requis), appliquer les migrations `0003` et `0004`.
+- ~~Déploiement : recharger Caddy pour la nouvelle CSP (accord de Dev requis), appliquer les migrations `0003` et `0004`.~~ Fait le 17 décembre, voir l'entrée suivante.
 - L'administrateur saisit les identifiants réels dans Site > Suivi marketing.
 - Essai en production avec Meta Pixel Helper, GA4 DebugView et TikTok Pixel Helper, et relevé des violations de CSP dans la console. Domaine à vérifier en premier : ceux de Google Ads (`googleadservices.com` ajouté ; un `frame-src` pour `td.doubleclick.net` n'est pas prévu).
 - Dans les comptes des fournisseurs : désactiver la correspondance avancée automatique de Meta et de TikTok, et la mesure améliorée (historique, formulaires) de GA4. Le site ne le fait pas lui-même ; `fbq.disablePushState` est posé mais son effet est à confirmer avec Meta Pixel Helper.
 - Page Confidentialité : relecture par un juriste. La ligne existante « Google et Anthropic traitent ces données hors du Togo » ne mentionne ni Meta ni TikTok ; à compléter ou confirmer par Dev.
-- En production, un texte de confidentialité déjà modifié dans l'admin ne suit pas le nouveau texte par défaut : vérifier la page avant d'activer une balise.
+- ~~En production, un texte de confidentialité déjà modifié dans l'admin ne suit pas le nouveau texte par défaut : vérifier la page avant d'activer une balise.~~ Aucun texte n'était modifié au déploiement : la page affiche le nouveau texte.
 - Décision de Dev : une demande de rencontre qui attend validation de l'équipe compte comme conversion (c'est le cas dans le code). Les noms d'événements de la table de la spec sont à confirmer.
 - Les statistiques internes restent hors consentement (sans cookie ni identifiant).
+
+## 17 décembre 2026 : lot 8 en production (main 007cdac)
+
+PR #33 fusionnée (CI verte, 14 contrôles), puis redéploiement. Le serveur passe de `e963351` à `007cdac`.
+
+- Sauvegarde de la base avant la mise à jour : `~/sauvegardes-manuelles/avant-lot8-20261217T111440Z.dump` sur le serveur (format `pg_dump -Fc`, droits 600).
+- Images en place gardées sous `cyrsoftlab-api:avant-lot8` et `cyrsoftlab-web:avant-lot8`.
+- Build des images `api` et `web` (`--build-arg NEXT_PUBLIC_SITE_URL=https://cyrsoftlab.com`).
+- Caddyfile contrôlé avec `caddy validate` dans un conteneur jetable, avant tout redémarrage.
+- Redémarrage de `api` (migrations `0003_suivimarketing` et `0004_suivi_marketing_roles` appliquées au démarrage), puis `worker`, `beat` et `web`, puis `caddy` recréé (le Caddyfile est monté comme fichier : un rechargement aurait gardé l'ancienne version). Les cinq services sont `healthy`.
+
+Le `.env`, le nginx du serveur et les autres services ne sont pas touchés.
+
+Retour arrière : retaguer les deux images `avant-lot8` en `ghcr.io/devcyr403/cyrsoftlab-api:latest` et `ghcr.io/devcyr403/cyrsoftlab-web:latest`, revenir à `e963351` pour le Caddyfile, puis `up -d --no-deps` des services. Les migrations ajoutent une table et des permissions : les anciennes images devraient fonctionner avec (non testé) ; sinon, restaurer la sauvegarde.
+
+### Vérifié
+
+- `/`, `/reserver`, `/confidentialite`, `/mentions-legales`, `/solutions/restauration`, `/api/health` et le sitemap : 200. `/interne/erreur-test` : 404.
+- L'en-tête `Content-Security-Policy` servi contient les domaines de Meta, Google et TikTok.
+- `/api/site` renvoie `suivi: {}` : aucune intégration n'est active. Le bandeau et le bouton « Gérer mes cookies » sont absents, comme prévu. Dans Chromium sur `/confidentialite`, aucune requête vers un domaine extérieur, aucune erreur dans la console, et la neige s'affiche.
+- La page Confidentialité affiche le nouveau texte (Meta, Google Ads et TikTok cités) ; aucun texte n'est modifié dans l'admin.
+- `/admin/contenus/suivimarketing/` existe (redirection vers la connexion).
+- Journaux de l'API, du site et du worker sur 3 minutes : aucune erreur.
+
+### Reste
+
+- Saisir les identifiants dans Site > Suivi marketing, puis faire l'essai avec les extensions des fournisseurs (voir l'entrée du lot 8).
