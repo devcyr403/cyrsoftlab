@@ -715,7 +715,7 @@ Retour arrière : retaguer les deux images `avant-lot8` en `ghcr.io/devcyr403/cy
 
 ### Branches
 
-Supprimées en local et sur GitHub, après contrôle qu'elles étaient entièrement dans `main` : `lot-1/fondations` à `lot-6/lancement`, `lot-8/suivi-marketing`. Restent sur GitHub `phase-1/directions-creatives` et `phase-2/design-system`, non examinées.
+Supprimées en local et sur GitHub, après contrôle qu'elles étaient entièrement dans `main` : `lot-1/fondations` à `lot-6/lancement`, `lot-8/suivi-marketing`. Puis, sur GitHub, `phase-1/directions-creatives` et `phase-2/design-system` : dernier commit le 14 décembre, aucun commit absent de `main`, aucune PR ouverte depuis ces branches. Leur historique reste dans `main`.
 
 ### PR de Dependabot
 
