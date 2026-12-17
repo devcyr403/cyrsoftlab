@@ -1,10 +1,10 @@
 /* Bandeau de consentement : position seulement ; le reste passe par les classes Tailwind (tokens). */
 .cs-consent { bottom: var(--space-4); }
 
-/* Sur mobile, le bandeau se place au-dessus du bouton de l'assistant (48 px, bottom = space-4) et,
-   quand elle est affichée, de la barre « Réserver un échange » (60 px) sous laquelle ce bouton est remonté
-   (voir assistant.css et home.css) : il ne cache aucun des deux. */
+/* Sur mobile, le bandeau se place au-dessus de ce qui est fixé en bas d'écran : le bouton de l'assistant (48 px)
+   sur les pages ordinaires, la barre de l'accueil (66 px au plus, avatar de l'assistant compris) sur l'accueil
+   (voir assistant.css et home.css). Il n'en cache aucun. */
 @media (max-width: 767px) {
-  .cs-consent { bottom: calc(var(--space-4) * 2 + 48px); }
-  body:has(.cs-mobilebar) .cs-consent { bottom: calc(var(--space-4) * 3 + 60px + 48px); }
+  .cs-consent { bottom: calc(var(--space-4) * 2 + 48px + env(safe-area-inset-bottom)); }
+  body:has(.cs-mobilebar) .cs-consent { bottom: calc(var(--space-4) * 2 + 66px + env(safe-area-inset-bottom)); }
 }
