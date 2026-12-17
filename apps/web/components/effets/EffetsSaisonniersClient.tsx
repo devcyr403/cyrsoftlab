@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useReducedMotion } from "@/lib/motion";
 import { CHEMIN_APERCU } from "@/lib/effets/apercu";
 import { appareilPour, pageConcernee } from "@/lib/effets/config";
@@ -46,12 +46,19 @@ function Effet({ config }: { config: EffetConfig }) {
   const appareil = useAppareil();
   const pathname = usePathname();
   const dansLaPeriode = useDansLaPeriode(config.start, config.end);
+  // Sur mobile, la neige laisse la place aux braises : plus sobres, dans la matière de la marque, et sans voile
+  // gris sur le texte. Les réglages de l'admin (quantité, vitesse, opacité) s'appliquent aux deux.
+  // Objet mémorisé : le moteur ne redémarre pas à chaque rendu.
+  const reglages = useMemo(
+    () => (appareil === "mobile" && config.kind === "neige" ? { ...config, kind: "braises" } : config),
+    [appareil, config],
+  );
   const actif =
     dansLaPeriode &&
     appareil !== null &&
     config.devices.includes(appareil) &&
     pageConcernee(pathname, config.pages);
-  return actif ? <EffetCanvas config={config} /> : null;
+  return actif ? <EffetCanvas config={reglages} /> : null;
 }
 
 /**
