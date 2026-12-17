@@ -3,6 +3,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "@/lib/motion";
 import { usePlan } from "@/lib/plan";
+import { Diag3D } from "./Diag3D";
 import { PlanPhone } from "./PlanPhone";
 
 const Scene3D = lazy(() => import("./Scene3D"));
@@ -52,6 +53,8 @@ export function HeroStage() {
   const [want3d, setWant3d] = useState(false);
   const [ready, setReady] = useState(false);
   const [visible, setVisible] = useState(true);
+  const [diag, setDiag] = useState(false);
+  const [capable, setCapable] = useState<boolean | null>(null);
 
   // Choix initial, après le premier affichage.
   useEffect(() => {
@@ -63,6 +66,8 @@ export function HeroStage() {
       // 3D automatique sur ordinateur, et sur les mobiles capables ; sinon elle reste disponible par le bouton.
       const desktop = window.matchMedia("(min-width: 768px) and (pointer: fine)").matches;
       const adapte = desktop ? !isWeakDevice() : isCapableMobile();
+      setCapable(adapte);
+      setDiag(new URLSearchParams(location.search).has("diag3d"));
       setWant3d(gl && adapte && location.hash !== "#version-legere");
     });
     const onHash = () => {
@@ -99,6 +104,7 @@ export function HeroStage() {
           </Suspense>
         </div>
       ) : null}
+      {diag ? <Diag3D key={String(show3d)} capable={capable} demandee={show3d} prete={on3d} visible={visible} /> : null}
       {webgl && !reduced ? (
         <button
           type="button"

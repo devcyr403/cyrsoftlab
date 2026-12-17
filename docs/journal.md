@@ -807,3 +807,17 @@ Retour arrière : retaguer `cyrsoftlab-web:avant-lot9` en `ghcr.io/devcyr403/cyr
 
 - Regarder le site sur un iPhone et un Android réels (barres de Safari, `safe-area`, rendu des braises, fluidité de la 3D). Les seuils de `isCapableMobile` sont à ajuster d'après ces essais.
 - Décision de Dev : garder la neige sur tablette ou passer aussi aux braises.
+
+## 17 décembre 2026 : mode diagnostic de la 3D (`?diag3d`)
+
+Décision de Dev : la neige reste sur tablette.
+
+Les seuils de `isCapableMobile` ne peuvent se fixer que sur des appareils réels. Ajout d'un panneau de mesure, visible seulement avec `?diag3d` dans l'adresse (aucun effet sans ce paramètre, rien n'est envoyé).
+
+- Il affiche ce que le navigateur annonce : cœurs, mémoire, type de connexion, économie de données, taille et densité d'écran, agent utilisateur.
+- Il indique si l'appareil est jugé capable, si la 3D est demandée, et le délai entre la demande et la première image.
+- Il mesure la fluidité sur 5 secondes une fois la 3D affichée : images par seconde (moyenne et pire valeur) et nombre d'images de plus de 33 ms.
+
+Comment s'en servir : ouvrir `https://cyrsoftlab.com/?diag3d` sur l'appareil, descendre jusqu'à la scène du téléphone, attendre une dizaine de secondes, puis faire une capture d'écran. Si la 3D n'est pas lancée d'office, toucher « Version 3D » : la mesure se fait aussi dans ce cas, ce qui renseigne les appareils jugés non capables.
+
+Vérifié dans Chromium avec un profil capable simulé : le panneau s'affiche, le délai se mesure, il est absent sans le paramètre. Les images par seconde relevées en local (rendu logiciel) n'ont aucune valeur. Les seuils eux-mêmes restent inchangés tant qu'il n'y a pas de mesures réelles.
