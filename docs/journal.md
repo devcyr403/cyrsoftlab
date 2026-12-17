@@ -786,3 +786,24 @@ Le lot 9 avait masqué le bouton « Version 3D » sur mobile : la 3D n'y était 
 - Les critères sont volontairement stricts (cible : Android moyen de gamme en 3G). Ils sont à ajuster après des essais sur de vrais appareils.
 
 Vu dans Chromium avec un profil capable simulé (rendu logiciel, 420 × 800) : le téléphone se déplie, les écrans sont lisibles en Jour et en Nuit. Non vu sur un vrai GPU, ni sur iPhone. Aucun test automatique de la 3D mobile (le rendu logiciel de la CI est trop lent pour s'y fier). Le poids de la scène 3D téléchargée sur mobile n'a pas été mesuré.
+
+## 17 décembre 2026 : lot 9 en production (main 76e7038)
+
+PR #38 (accueil mobile) et #40 (3D par défaut sur les mobiles capables) fusionnées, puis redéploiement du site. Le serveur passe de `007cdac` à `76e7038`. Seul le web change : l'API, Caddy, le `.env` et les migrations ne sont pas touchés.
+
+- `git pull --ff-only` dans `~/cyrsoftlab`, image précédente gardée sous `cyrsoftlab-web:avant-lot9`.
+- Build de l'image `web` avec `--build-arg NEXT_PUBLIC_SITE_URL=https://cyrsoftlab.com`, puis `up -d --no-deps --wait web` : conteneur `healthy`.
+
+Retour arrière : retaguer `cyrsoftlab-web:avant-lot9` en `ghcr.io/devcyr403/cyrsoftlab-web:latest`, puis `up -d --no-deps web`.
+
+### Vérifié
+
+- `/`, `/reserver`, `/confidentialite`, `/mentions-legales`, `/solutions/restauration`, `/api/health` et le sitemap : 200.
+- Chromium sur cyrsoftlab.com (420 × 800, mobile simulé), sans erreur de console ni débordement horizontal : barre du bas en mode « compact » avec l'avatar, pastille « Assistant » masquée, texte du téléphone à 15 px. Dans l'atelier, la barre affiche « Votre plan · 1 outil » et « Emporter mon plan ». L'avatar ouvre l'assistant.
+- Les braises remplacent la neige sur mobile (`data-effet="braises"`). Profil standard (4 cœurs) : version légère et bouton « Version 3D ». Profil capable simulé (8 cœurs, 8 Go) : la 3D se charge, bouton « Version légère ».
+- Aucune erreur dans les journaux du site sur 10 minutes, aucune réponse 5xx dans ceux de l'API.
+
+### Reste
+
+- Regarder le site sur un iPhone et un Android réels (barres de Safari, `safe-area`, rendu des braises, fluidité de la 3D). Les seuils de `isCapableMobile` sont à ajuster d'après ces essais.
+- Décision de Dev : garder la neige sur tablette ou passer aussi aux braises.
