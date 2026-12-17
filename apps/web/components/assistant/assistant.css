@@ -11,9 +11,12 @@
   width: 40px; height: 40px; border-radius: var(--radius-pill); background: var(--gradient-ember); color: var(--on-ember);
   display: grid; place-items: center; font-family: var(--font-display); font-weight: 800; font-size: 18px;
 }
-/* Sur mobile, au-dessus de la barre « Réserver un échange » de l'accueil. */
+/* Sur l'accueil mobile, l'avatar de la barre du bas ouvre l'assistant : une seule couche fixe. */
 @media (max-width: 767px) {
-  body:has(.cs-mobilebar) .cs-assist-launch { bottom: calc(var(--space-4) * 2 + 60px); }
+  body:has(.cs-mobilebar) .cs-assist-launch { display: none; }
+  /* Le pied de page ne passe jamais sous le bouton ou la barre. */
+  body { padding-bottom: calc(var(--space-16) + env(safe-area-inset-bottom)); }
+  .cs-assist-launch { bottom: calc(var(--space-4) + env(safe-area-inset-bottom)); }
 }
 
 .cs-assist {

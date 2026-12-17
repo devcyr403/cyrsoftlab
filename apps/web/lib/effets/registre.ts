@@ -7,6 +7,8 @@ import type { EffetFabrique } from "./types";
  */
 export const MOTEURS: Record<string, () => Promise<{ default: EffetFabrique }>> = {
   neige: () => import("./neige"),
+  /** Variante mobile de la neige (voir EffetsSaisonniersClient) ; pas un effet de l'admin. */
+  braises: () => import("./braises"),
 };
 
 export const estConnu = (kind: string): boolean => Object.hasOwn(MOTEURS, kind);

@@ -7,7 +7,8 @@ import type { EffetConfig } from "@/lib/effets/types";
 /**
  * Le canvas d'un effet : plein écran, fixe, sans prise sur la souris ni le clavier. Les styles sont en
  * ligne (aucune feuille de style à charger) ; le moteur n'est téléchargé qu'au montage de ce composant.
- * z-index 35 : au-dessus du contenu et de la barre mobile (30), sous le bouton de l'assistant (40).
+ * z-index 15 : au-dessus du contenu, sous le dock (20), la barre mobile (30) et l'assistant (40) :
+ * rien de ce qui est interactif en bas d'écran n'est recouvert par l'effet.
  */
 export function EffetCanvas({ config, apercu = false }: { config: EffetConfig; apercu?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -43,7 +44,7 @@ export function EffetCanvas({ config, apercu = false }: { config: EffetConfig; a
         width: "100%",
         height: "100%",
         pointerEvents: "none",
-        zIndex: apercu ? 1 : 35,
+        zIndex: apercu ? 1 : 15,
       }}
     />
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useState, type MouseEvent } from "react";
 import { AssistantMessage, Button, Tag, ToolCard, type AssistantChoice } from "@/components/ds";
 import type { Contenus } from "@/lib/contenus";
 import { useFinePointer, useReducedMotion } from "@/lib/motion";
@@ -14,23 +14,10 @@ export function Etabli({ textes, assistant }: { textes: Contenus["etabli"]; assi
   const reduced = useReducedMotion();
   const fine = useFinePointer();
   const [announce, setAnnounce] = useState("");
-  // Le dock n'apparaît que lorsque la zone de travail occupe l'écran : il ne recouvre jamais le titre.
-  const work = useRef<HTMLDivElement>(null);
-  const [dockShown, setDockShown] = useState(false);
-  useEffect(() => {
-    const el = work.current;
-    if (!el) return;
-    const io = new IntersectionObserver(([e]) => setDockShown(Boolean(e?.isIntersecting)), {
-      rootMargin: "0px 0px -45% 0px",
-    });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
   // Puce qui vole de la carte jusqu'au plan : ordinateur seulement, jamais en mouvement réduit.
   function fly(from: HTMLElement, text: string) {
     const dock = document.getElementById("plan-dock");
-    if (reduced || !fine || !dock) return;
+    if (reduced || !fine || !dock || dock.getClientRects().length === 0) return;
     const a = from.getBoundingClientRect();
     const b = dock.getBoundingClientRect();
     const chip = document.createElement("span");
@@ -102,7 +89,7 @@ export function Etabli({ textes, assistant }: { textes: Contenus["etabli"]; assi
           ))}
         </div>
 
-        <div ref={work} className="flex flex-col gap-12">
+        <div id="etabli-travail" className="flex flex-col gap-12">
           <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-12 lg:grid-cols-[1.1fr_1fr]">
             <div className="flex flex-col gap-8">
               <div className="cs-tools">
@@ -123,14 +110,14 @@ export function Etabli({ textes, assistant }: { textes: Contenus["etabli"]; assi
                 {message}
               </AssistantMessage>
             </div>
-            <div className="relative h-[340px] md:h-[620px] lg:sticky lg:top-8">
+            <div className="relative h-[520px] md:h-[620px] lg:sticky lg:top-8">
               <PlanPhone />
             </div>
           </div>
 
           <div
             id="plan-dock"
-            className={`cs-dock cs-glass${dockShown ? "" : " cs-dock--hidden"}`}
+            className="cs-dock cs-glass"
             aria-label="Votre plan"
             role="region"
           >

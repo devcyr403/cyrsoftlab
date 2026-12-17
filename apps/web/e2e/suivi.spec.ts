@@ -154,26 +154,31 @@ test.describe("Suivi marketing", () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
     const bandeau = page.locator("section[aria-labelledby=cs-consent-titre]");
-    const assistant = page.locator(".cs-assist-launch");
+    // Sur l'accueil, l'assistant est l'avatar de la barre du bas (la pastille n'y est pas affichée).
+    const avatar = page.locator(".cs-mobilebar__assist");
     const barre = page.locator(".cs-mobilebar");
     await expect(bandeau).toBeVisible();
-    await expect(assistant).toBeVisible();
-    expect(await serecouvrent(bandeau, assistant)).toBe(false);
+    await expect(page.locator(".cs-assist-launch")).toBeHidden();
+    await expect(avatar).toBeVisible();
+    expect(await serecouvrent(bandeau, avatar)).toBe(false);
 
-    // La barre n'apparaît qu'hors de l'ouverture, de l'établi et de la conclusion.
+    // Hors de l'ouverture, de l'atelier et de la conclusion, la barre porte aussi « Réserver un échange ».
     await expect(async () => {
       await page.locator("#methode").scrollIntoViewIfNeeded();
       await page.evaluate(() => document.getElementById("methode")?.scrollIntoView({ block: "center" }));
-      await expect(barre).toBeVisible({ timeout: 1_000 });
+      await expect(barre.getByRole("link", { name: "Réserver un échange" })).toBeVisible({ timeout: 1_000 });
     }).toPass({ timeout: 15_000 });
     await expect(bandeau).toBeVisible();
-    await expect(assistant).toBeVisible();
+    await expect(avatar).toBeVisible();
     expect(await serecouvrent(bandeau, barre)).toBe(false);
-    expect(await serecouvrent(bandeau, assistant)).toBe(false);
+    expect(await serecouvrent(bandeau, avatar)).toBe(false);
 
+    // Sur les autres pages, c'est la pastille « Assistant ».
     await page.goto("/solutions/restauration");
+    const pastille = page.locator(".cs-assist-launch");
     await expect(bandeau).toBeVisible();
-    expect(await serecouvrent(bandeau, assistant)).toBe(false);
+    await expect(pastille).toBeVisible();
+    expect(await serecouvrent(bandeau, pastille)).toBe(false);
   });
 
   test("sans choix, rien ne se charge ; Refuser garde tout éteint", async ({ page }) => {

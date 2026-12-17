@@ -38,7 +38,7 @@ export default async function HomePage() {
           <Conclusion />
         </main>
         <SiteFooter />
-        <MobileBar label={contenus.barre_mobile.bouton} />
+        <MobileBar label={contenus.barre_mobile.bouton} planLabel={contenus.etabli.bouton_plan} />
         <Motion />
       </div>
     </PlanProvider>

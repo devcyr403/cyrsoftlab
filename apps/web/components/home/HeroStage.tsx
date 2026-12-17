@@ -72,7 +72,7 @@ export function HeroStage() {
   const on3d = show3d && ready;
 
   return (
-    <div ref={box} id="ouverture-scene" className="relative h-[480px] md:h-[620px]">
+    <div ref={box} id="ouverture-scene" className="relative h-[520px] md:h-[620px]">
       <div className={on3d ? "invisible absolute inset-0" : "absolute inset-0"}>
         <PlanPhone forceOpen label="Aperçu d’une application de démonstration sur un téléphone pliable" />
       </div>
@@ -86,7 +86,7 @@ export function HeroStage() {
       {webgl && !reduced ? (
         <button
           type="button"
-          className="cs-btn cs-btn--glass cs-btn--sm cs-focusable absolute bottom-0 right-0 z-10"
+          className="cs-btn cs-btn--glass cs-btn--sm cs-focusable absolute bottom-0 right-0 z-10 max-md:hidden"
           onClick={() => {
             setWant3d((v) => !v);
             setReady(false);

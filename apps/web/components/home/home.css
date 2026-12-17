@@ -1,6 +1,7 @@
 /* Page d'accueil : chapitres, téléphone pliable, établi. Valeurs issues des tokens uniquement. */
 
-.cs-chapter { max-width: 1280px; margin-inline: auto; padding: var(--space-24) var(--space-8); display: flex; flex-direction: column; gap: var(--space-12); }
+.cs-chapter { max-width: 1280px; margin-inline: auto; padding: var(--space-16) var(--space-8); display: flex; flex-direction: column; gap: var(--space-12); }
+@media (min-width: 768px) { .cs-chapter { padding: var(--space-24) var(--space-8); } }
 @media (min-width: 1024px) { .cs-chapter { padding: var(--space-32) var(--space-16); } }
 .cs-chapter__head { display: flex; flex-direction: column; gap: var(--space-3); max-width: 720px; }
 .cs-kicker { color: var(--ember-text); text-transform: uppercase; }
@@ -38,22 +39,34 @@
 .cs-screen__cta { margin-top: auto; display: flex; justify-content: center; padding: var(--space-4); border-radius: var(--radius-pill); background: var(--on-ember); color: var(--cs-cream); font-weight: 600; font-size: 15px; }
 .cs-screen__item { display: flex; gap: var(--space-3); align-items: center; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--live-wash); font-size: 15px; font-weight: 600; }
 .cs-screen__item::before { content: ""; width: 10px; height: 10px; border-radius: var(--radius-pill); background: var(--live); flex: none; }
+.cs-screen__slot { display: flex; align-items: center; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); border: 1.5px dashed var(--line-strong); color: var(--ink-muted); font-size: 15px; font-weight: 600; }
 .cs-blob { position: absolute; }
 @media (prefers-reduced-motion: no-preference) {
   .cs-blob { animation: cs-morph 9s ease-in-out infinite; }
 }
 @keyframes cs-morph { 50% { border-radius: 60% 40% 45% 55% / 40% 58% 42% 60%; } }
 
-/* Mobile : les deux écrans côte à côte, à plat et réduits (zoom agit sur la mise en page : aucun débordement). */
+/* Mobile : les deux écrans se font glisser (scroll-snap), à taille lisible. Le second dépasse du bord : on voit qu'il y en a deux. */
 @media (max-width: 767.98px) {
   .cs-device { perspective: none; }
-  .cs-device__hinge { gap: var(--space-2); zoom: 0.52; }
-  .cs-screen { transform: none; }
-  .cs-dock { gap: var(--space-2); padding-left: var(--space-4); }
-  .cs-dock { transition: opacity var(--duration-base) var(--ease-settle), visibility var(--duration-base); }
-.cs-dock--hidden { opacity: 0; visibility: hidden; }
-.cs-dock__title { font-size: 15px; }
-  .cs-dock__line { display: none; }
+  .cs-device__hinge {
+    /* Le rail déborde jusqu'aux bords de l'écran : le second téléphone dépasse, on voit qu'on peut glisser. */
+    gap: var(--space-4); width: calc(100% + 2 * var(--space-8)); margin-inline: calc(-1 * var(--space-8)); box-sizing: border-box;
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+    padding: var(--space-2) var(--space-8) var(--space-12); margin-bottom: calc(-1 * var(--space-6)); scroll-padding-inline: var(--space-8);
+  }
+  .cs-device__hinge::-webkit-scrollbar { display: none; }
+  .cs-device__hinge:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-xl); }
+  .cs-screen { flex: 0 0 min(280px, 78vw); width: auto; height: 500px; scroll-snap-align: center; transform: none; }
+  .cs-screen__title { font-size: 36px; min-height: 0; }
+}
+/* Indicateur « écran 1 sur 2 » : mobile seulement. */
+.cs-device__dots { display: none; }
+@media (max-width: 767.98px) {
+  .cs-device { flex-direction: column; justify-content: center; gap: var(--space-2); }
+  .cs-device__dots { display: flex; gap: var(--space-2); justify-content: center; }
+  .cs-device__dot { width: 8px; height: 8px; border-radius: var(--radius-pill); background: var(--line-strong); }
+  .cs-device__dot[aria-current="true"] { background: var(--ember); width: 24px; }
 }
 
 /* ---------- Établi ---------- */
@@ -64,6 +77,11 @@
   transition: color var(--duration-base) var(--ease-settle), background-color var(--duration-base) var(--ease-settle);
 }
 .cs-seg__opt[aria-pressed="true"] { background: var(--ember); color: var(--on-ember); box-shadow: var(--shadow-glow); }
+@media (max-width: 767.98px) {
+  /* Les options se partagent la largeur : jamais d'option orpheline sur une seconde ligne. */
+  .cs-seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-self: stretch; gap: 4px; }
+  .cs-seg__opt { padding: 8px 4px; font-size: 14px; line-height: 1.15; text-wrap: balance; hyphens: none; }
+}
 .cs-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-6); perspective: 1200px; }
 .cs-tools__item { border-radius: var(--radius-md); transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform var(--duration-base) var(--ease-settle); }
 .cs-dock {
@@ -94,9 +112,27 @@
 
 /* ---------- IA : trois temps reliés ---------- */
 .cs-wire { flex: 0 0 48px; align-self: center; height: 2px; border-radius: 2px; background: var(--live); box-shadow: 0 0 12px var(--live); }
-@media (max-width: 1023.98px) { .cs-wire { flex-basis: 100%; height: 24px; width: 2px; flex-grow: 0; margin-inline: auto; } }
+@media (max-width: 1023.98px) { .cs-wire { flex: 0 0 24px; height: 24px; width: 2px; margin-inline: auto; } }
 
-/* ---------- Barre d'action mobile ---------- */
-.cs-mobilebar { position: fixed; inset: auto var(--space-4) var(--space-4); z-index: 30; display: flex; gap: var(--space-2); padding: var(--space-2); border-radius: var(--radius-pill); }
+/* ---------- Barre d'action mobile : l'unique couche fixe du bas d'écran ---------- */
+/* Trois états : « compact » (avatar de l'assistant seul, là où la page a déjà son appel), « plan » (atelier), « full ». */
+.cs-mobilebar {
+  position: fixed; inset: auto var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom)); z-index: 30;
+  display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2); border-radius: var(--radius-pill);
+}
 .cs-mobilebar .cs-btn { flex: 1; }
+.cs-mobilebar--compact { left: auto; padding: 0; }
+.cs-mobilebar--plan .cs-btn { flex: none; }
+.cs-mobilebar__plan {
+  flex: 1; min-width: 0; padding-left: var(--space-4); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-family: var(--font-display); font-size: 15px; font-weight: 700; color: var(--ink);
+}
+.cs-mobilebar__assist {
+  flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--radius-pill);
+  border: 1px solid var(--line-strong); background: var(--gradient-ember); color: var(--on-ember);
+  font-family: var(--font-display); font-size: 18px; font-weight: 800; cursor: pointer; box-shadow: var(--shadow-float);
+}
 @media (min-width: 768px) { .cs-mobilebar { display: none; } }
+
+/* L'atelier : sur mobile, le résumé du plan est porté par la barre du bas (MobileBar), pas par le dock. */
+@media (max-width: 767.98px) { .cs-dock { display: none; } }

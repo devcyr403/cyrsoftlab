@@ -30,8 +30,9 @@ const BASE = "/api/assistant/conversations";
 /** Événement global : les boutons « Parler à l'assistant » ouvrent le panneau. */
 export const OPEN_EVENT = "cs:assistant";
 
-export function openAssistant(): void {
-  window.dispatchEvent(new Event(OPEN_EVENT));
+/** `opener` : l'élément qui ouvre le panneau, pour lui rendre le focus à la fermeture (Safari ne focalise pas un bouton cliqué). */
+export function openAssistant(opener?: HTMLElement | null): void {
+  window.dispatchEvent(new CustomEvent(OPEN_EVENT, { detail: { opener: opener ?? null } }));
 }
 
 function storedToken(): string | null {
