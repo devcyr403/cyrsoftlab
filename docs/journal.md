@@ -710,3 +710,36 @@ Retour arrière : retaguer les deux images `avant-lot8` en `ghcr.io/devcyr403/cy
 ### Reste
 
 - Saisir les identifiants dans Site > Suivi marketing, puis faire l'essai avec les extensions des fournisseurs (voir l'entrée du lot 8).
+
+## 17 décembre 2026 : lot 9, accueil mobile (branche `lot-9/home-mobile`)
+
+Point de départ : quatre captures d'un iPhone (Safari, 420 × 912) et une critique de la page d'accueil, avec PRODUCT.md ajouté à la racine pour le contexte de design. Rien n'est fusionné dans `main` ni déployé.
+
+### Fait
+
+- **Une seule couche fixe en bas d'écran.** La pastille « Assistant » disparaît sur l'accueil mobile : l'avatar de l'assistant est dans la barre du bas (`MobileBar`). La barre a trois états : avatar seul à l'ouverture et à la conclusion, résumé du plan avec « Emporter mon plan » dans la zone de travail de l'atelier, « Réserver un échange » ailleurs. Le dock « Votre plan » n'existe plus sur mobile. Marge basse avec `safe-area-inset-bottom` ; le pied de page ne passe plus sous la barre. Sur les autres pages, la pastille reste.
+- **Focus rendu à l'ouverture.** `openAssistant(opener)` transmet l'élément qui ouvre le panneau, et `Launcher` lui rend le focus à la fermeture (Safari ne focalise pas un bouton cliqué).
+- **Téléphone-prototype lisible.** Le `zoom: .52` (texte à 7 px) est supprimé. Les deux écrans de 280 px défilent à l'horizontale (scroll-snap), le second dépasse du bord, un indicateur 1/2 est ajouté, et le rail reçoit le focus clavier. L'écran « Votre plan » affiche des emplacements en pointillés « Outil à ajouter » pour les outils pas encore posés. Le bouton « Version 3D » est masqué sur mobile (la 3D n'y est jamais chargée par défaut). Hero resserré : le téléphone apparaît à environ 28 % sous le texte sur 420 × 760.
+- **Sélecteurs** (métier, situation IA) : une seule ligne en grille sur mobile. Le fil entre « Message », « Compris » et « Fait » ne s'effondrait plus à 0 px (`flex-basis` en colonne).
+- **Braises sur mobile.** Nouveau moteur `lib/effets/braises.ts`, utilisé à la place de la neige quand l'écran fait moins de 768 px. Mêmes réglages d'admin (densité, vitesse, taille, opacité), couleurs tirées des tokens `--ember` et `--amber`, opacité plafonnée à 35 %, dessin découpé aux sections `.cs-stage` visibles. La neige reste en tablette et sur ordinateur. Le canvas des effets passe de `z-index` 35 à 15 : il ne recouvre plus la barre, le dock ni l'assistant.
+- **Rythme.** Solutions en rail horizontal sur mobile ; marges de chapitre de 64 px au lieu de 96 sur mobile ; les trois boutons « Bientôt » désactivés de Prototypes sont remplacés par une ligne « Prototypes bientôt disponibles ».
+- **Bug corrigé.** `.cs-dock--hidden` n'agissait que sous 768 px : sur ordinateur, le dock « Votre plan » ne se masquait jamais.
+
+### Vérifié
+
+- `pnpm lint`, `pnpm typecheck` et `pnpm build` passent.
+- Playwright sur les projets mobile (Pixel 7), iphone (WebKit) et ordinateur : accueil, assistant, accessibilité (axe sur 9 pages, deux thèmes) et effets, 106 tests passés, 8 ignorés. Nouveau fichier `e2e/accueil-mobile.spec.ts` : avatar et focus, barre du plan, une seule couche fixe, sélecteurs sur une ligne, taille du texte du téléphone, pas de débordement horizontal, dock masqué sur ordinateur.
+- Les braises ont été vues dans Chromium avec une API factice qui active la neige (la base de dev n'a pas la table des effets). Résultat : moteur `braises` sur 420 px, `neige` sur 1280 px.
+
+### Limites
+
+- Aucun test ne couvre les braises (le test des effets passe par la page d'aperçu de l'admin, qui n'affiche que la neige).
+- Pas d'essai sur un iPhone réel : barres de Safari, `safe-area` et rendu WebKit des braises restent à regarder.
+- Le téléphone du hero n'est qu'en partie visible au premier écran (texte de 5 lignes conservé).
+- Non fait : le libellé « Étape 04 » du chapitre IA (il entre en collision avec les étapes 01 à 06 de Méthode) est un texte modifiable dans l'admin, à changer là-bas. L'étiquette [DÉMO] est conservée sur chaque carte : la règle du projet veut que chaque exemple la porte. Les quatre cartes « besoins » ne sont pas repliées.
+- Le bouton 3D et la scène 3D n'ont pas été retouchés (le plan 3D n'affiche pas les emplacements en pointillés).
+
+### Reste
+
+- Regarder la branche sur un iPhone et un Android modeste, puis décider de la fusion.
+- Décision de Dev : garder la neige sur tablette ou la remplacer aussi par les braises.
