@@ -723,12 +723,12 @@ Point de départ : quatre captures d'un iPhone (Safari, 420 × 912) et une criti
 - **Sélecteurs** (métier, situation IA) : une seule ligne en grille sur mobile. Le fil entre « Message », « Compris » et « Fait » ne s'effondrait plus à 0 px (`flex-basis` en colonne).
 - **Braises sur mobile.** Nouveau moteur `lib/effets/braises.ts`, utilisé à la place de la neige quand l'écran fait moins de 768 px. Mêmes réglages d'admin (densité, vitesse, taille, opacité), couleurs tirées des tokens `--ember` et `--amber`, opacité plafonnée à 35 %, dessin découpé aux sections `.cs-stage` visibles. La neige reste en tablette et sur ordinateur. Le canvas des effets passe de `z-index` 35 à 15 : il ne recouvre plus la barre, le dock ni l'assistant.
 - **Rythme.** Solutions en rail horizontal sur mobile ; marges de chapitre de 64 px au lieu de 96 sur mobile ; les trois boutons « Bientôt » désactivés de Prototypes sont remplacés par une ligne « Prototypes bientôt disponibles ».
-- **Bug corrigé.** `.cs-dock--hidden` n'agissait que sous 768 px : sur ordinateur, le dock « Votre plan » ne se masquait jamais.
+- **Dock « Votre plan » inchangé sur tablette et ordinateur.** Son état masqué (`cs-dock--hidden`, ajouté en lot 2) n'était écrit que pour moins de 768 px, où le dock a disparu. Je l'avais d'abord étendu à toutes les largeurs, ce qui faisait échouer le test de l'établi sur iPad en CI (dock masqué quand les outils sont dans la moitié basse de l'écran). Le masquage est retiré, ainsi que l'observateur qui le pilotait.
 
 ### Vérifié
 
 - `pnpm lint`, `pnpm typecheck` et `pnpm build` passent.
-- Playwright sur les projets mobile (Pixel 7), iphone (WebKit) et ordinateur : accueil, assistant, accessibilité (axe sur 9 pages, deux thèmes) et effets, 106 tests passés, 8 ignorés. Nouveau fichier `e2e/accueil-mobile.spec.ts` : avatar et focus, barre du plan, une seule couche fixe, sélecteurs sur une ligne, taille du texte du téléphone, pas de débordement horizontal, dock masqué sur ordinateur.
+- Playwright sur les projets mobile (Pixel 7), iphone (WebKit) et ordinateur : accueil, assistant, accessibilité (axe sur 9 pages, deux thèmes) et effets, 106 tests passés, 8 ignorés. Nouveau fichier `e2e/accueil-mobile.spec.ts` : avatar et focus, barre du plan, une seule couche fixe, sélecteurs sur une ligne, taille du texte du téléphone, pas de débordement horizontal.
 - Les braises ont été vues dans Chromium avec une API factice qui active la neige (la base de dev n'a pas la table des effets). Résultat : moteur `braises` sur 420 px, `neige` sur 1280 px.
 
 ### Limites

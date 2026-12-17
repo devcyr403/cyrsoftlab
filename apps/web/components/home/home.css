@@ -89,8 +89,6 @@
   padding: var(--space-2) var(--space-2) var(--space-2) var(--space-6); border-radius: var(--radius-pill); box-shadow: var(--shadow-float);
   max-width: calc(100vw - var(--space-8));
 }
-.cs-dock { transition: opacity var(--duration-base) var(--ease-settle), visibility var(--duration-base); }
-.cs-dock--hidden { opacity: 0; visibility: hidden; }
 .cs-dock__title { font-family: var(--font-display); font-size: 17px; font-weight: 700; }
 .cs-dock__line { font-size: 13px; color: var(--ink-muted); }
 

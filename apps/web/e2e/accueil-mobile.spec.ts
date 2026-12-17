@@ -69,16 +69,3 @@ test.describe("accueil mobile", () => {
     expect(scroll).toBeLessThanOrEqual(vue);
   });
 });
-
-test.describe("accueil ordinateur", () => {
-  test.skip(({ viewport }) => (viewport?.width ?? 0) < 1024, "Ordinateur seulement.");
-
-  test("le dock « Votre plan » n'apparaît que lorsque la zone de travail occupe l'écran", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/");
-    const dock = page.locator("#plan-dock");
-    await expect(dock).toHaveClass(/cs-dock--hidden/);
-    await page.locator(".cs-tools").scrollIntoViewIfNeeded();
-    await expect(dock).not.toHaveClass(/cs-dock--hidden/);
-  });
-});
