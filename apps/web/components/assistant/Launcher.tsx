@@ -19,21 +19,29 @@ export function Launcher() {
   const [open, setOpen] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
+  const opener = useRef<HTMLElement | null>(null);
 
-  const show = useCallback(() => {
+  const show = useCallback((depuis?: HTMLElement | null) => {
+    // Qui ouvre : la pastille, un bouton de la page, ou sur l'accueil mobile l'avatar de la barre du bas.
+    const actif = document.activeElement;
+    opener.current = depuis ?? (actif instanceof HTMLElement && actif !== document.body ? actif : null);
     setLoaded(true);
     setOpen(true);
   }, []);
 
   const close = useCallback(() => {
     setOpen(false);
-    // Le focus revient sur le bouton qui a ouvert le panneau.
-    requestAnimationFrame(() => button.current?.focus());
+    // Le focus revient sur l'élément qui a ouvert le panneau, sinon sur la pastille.
+    requestAnimationFrame(() => {
+      const cible = opener.current;
+      (cible?.isConnected && cible.getClientRects().length > 0 ? cible : button.current)?.focus();
+    });
   }, []);
 
   useEffect(() => {
-    window.addEventListener(OPEN_EVENT, show);
-    return () => window.removeEventListener(OPEN_EVENT, show);
+    const surOuverture = (e: Event) => show((e as CustomEvent<{ opener: HTMLElement | null }>).detail?.opener);
+    window.addEventListener(OPEN_EVENT, surOuverture);
+    return () => window.removeEventListener(OPEN_EVENT, surOuverture);
   }, [show]);
 
   // Pas d'assistant dans l'aperçu des effets (cadre de l'admin).
@@ -48,7 +56,7 @@ export function Launcher() {
         aria-expanded={open}
         aria-controls="cs-assistant"
         hidden={open}
-        onClick={show}
+        onClick={() => show(button.current)}
       >
         <span className="cs-assist-launch__avatar" aria-hidden="true">
           C
