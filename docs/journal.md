@@ -604,7 +604,24 @@ Le défaut de la PR #26 ne se voyait qu'en production : l'e2e tourne avec les r�
 
 ### Limite
 
-Le relais des erreurs (`POST /api/erreurs`) n'est pas couvert : il faudrait provoquer une erreur serveur dans le site.
+~~Le relais des erreurs (`POST /api/erreurs`) n'est pas couvert : il faudrait provoquer une erreur serveur dans le site.~~ Couvert depuis la PR #31, voir l'entrée suivante.
+
+## 16 décembre 2026 : test en CI du relais des erreurs (PR #31)
+
+Le script `verifier-appels-internes.ts` couvre maintenant le troisième appel interne, `POST /api/erreurs`, envoyé par `instrumentation.ts` quand le serveur du site rencontre une erreur.
+
+- Route `app/interne/erreur-test/route.ts` : lève une erreur si `ERREUR_TEST_INTERNE=1`, répond 404 sinon. Seul le script pose la variable. La route est sous `/interne/`, que Caddy ne sert jamais depuis l'extérieur et que `robots.txt` exclut. Elle arrive en production au prochain build du site.
+- Le script demande `/interne/erreur-test` (500 attendu), puis vérifie qu'un `POST /api/erreurs` portant ce chemin est passé par le relais et que l'API a répondu 204.
+
+### Vérifié
+
+- CI de la PR #31, sur les deux passages : « OK : 4 appels internes avec X-Forwarded-Proto: https, aucun refusé ; erreur serveur relayée (204). »
+- En local, contre une fausse API : avec un `fetch` simple à la place de `fetchInterne` dans `instrumentation.ts`, échec et `POST /api/erreurs` listé parmi les appels refusés ; sans `ERREUR_TEST_INTERNE`, la route répond 404.
+
+### Incident de CI
+
+Le passage lancé par le push est resté bloqué plus de 30 minutes à l'installation des navigateurs Playwright, avant le build. Annulé puis relancé, il est passé. Le passage de la PR, identique, était vert.
+
 
 ## 16 décembre 2026 : suivi marketing administrable (lot 8)
 
