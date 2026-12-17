@@ -1,37 +1,16 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import { setTheme } from "./helpers";
+import { setTheme, waitForMail } from "./helpers";
 
 /**
  * Parcours complet de réservation contre la vraie API Django (relayée par Next.js) et Mailpit.
  * En CI, l'API, PostgreSQL, Redis et Mailpit tournent comme services ; en local : `make dev`.
  */
 const API = process.env.API_INTERNAL_URL || "http://localhost:8000";
-const MAILPIT = process.env.MAILPIT_URL || "http://localhost:8025";
 
 async function axe(page: Page) {
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
   expect(results.violations.map((v) => `${v.id} : ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
-}
-
-interface MailSummary {
-  ID: string;
-  Subject: string;
-  Attachments: number;
-}
-
-async function waitForMail(page: Page, to: string, subject: RegExp): Promise<{ summary: MailSummary; text: string }> {
-  for (let i = 0; i < 40; i++) {
-    const res = await page.request.get(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${to}`)}`);
-    const { messages } = (await res.json()) as { messages: MailSummary[] };
-    const found = messages.find((m) => subject.test(m.Subject));
-    if (found) {
-      const full = (await (await page.request.get(`${MAILPIT}/api/v1/message/${found.ID}`)).json()) as { Text: string };
-      return { summary: found, text: full.Text };
-    }
-    await page.waitForTimeout(500);
-  }
-  throw new Error(`Aucun e-mail « ${subject} » pour ${to}`);
 }
 
 test.beforeAll(async ({ request }) => {

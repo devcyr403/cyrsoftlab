@@ -3,11 +3,15 @@
  * navigator.sendBeacon ne bloque pas la page et part même si l'on quitte la page.
  */
 
+import { signaler } from "./suivi";
+
 export type TrackName = "visite" | "etabli" | "solution" | "reservation_debut";
 
 const ENDPOINT = "/api/statistiques/evenements";
 
 export function track(name: TrackName, detail = ""): void {
+  // Balises marketing : seules ces deux étapes ont un équivalent (la page vue vient de SuiviClient).
+  if (name === "solution" || name === "reservation_debut") signaler(name, detail);
   if (typeof navigator === "undefined" || typeof navigator.sendBeacon !== "function") return;
   const body = JSON.stringify({ name, path: window.location.pathname, detail });
   try {

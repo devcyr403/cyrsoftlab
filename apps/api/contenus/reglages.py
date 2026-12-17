@@ -6,7 +6,7 @@ from decimal import Decimal
 
 from django.conf import settings
 
-from .models import Coordonnees, Identite, InformationsLegales, Notifications, Referencement
+from .models import Coordonnees, Identite, InformationsLegales, Notifications, Referencement, SuiviMarketing
 
 
 def _url(field) -> str:
@@ -51,6 +51,7 @@ def public() -> dict:
             "google_verification": seo.google_verification,
             "bing_verification": seo.bing_verification,
         },
+        "suivi": SuiviMarketing.charger().configuration(),
     }
 
 

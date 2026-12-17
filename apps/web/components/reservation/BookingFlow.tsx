@@ -17,6 +17,7 @@ import { longDay, offsetLabel, time } from "@/lib/dates";
 import { readStoredPlan } from "@/lib/plan";
 import { type Sector, SECTORS, type Tool } from "@/lib/content/etabli";
 import { cx } from "@/lib/cx";
+import { signaler } from "@/lib/suivi";
 import { AppointmentCard } from "./AppointmentCard";
 import { CodeLogin } from "./CodeLogin";
 import { SlotChooser } from "./SlotChooser";
@@ -140,6 +141,8 @@ export function BookingFlow({ sectors = SECTORS }: { sectors?: Sector[] }) {
         plan: plan && plan.tools.length ? { sector: plan.sector.id, tools: plan.tools.map((t) => t.id) } : null,
       });
       setAppointment(a);
+      // Conversion pour les balises (réservation confirmée ou demande de rencontre envoyée).
+      signaler("reservation");
       go(5);
     } catch (e) {
       setError((e as Error).message);

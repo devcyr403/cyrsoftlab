@@ -14,7 +14,15 @@ from unfold.admin import ModelAdmin
 from unfold.decorators import action, display
 
 from . import a_completer
-from .models import Coordonnees, Identite, InformationsLegales, Notifications, Referencement, Texte
+from .models import (
+    Coordonnees,
+    Identite,
+    InformationsLegales,
+    Notifications,
+    Referencement,
+    SuiviMarketing,
+    Texte,
+)
 
 
 class FicheUniqueAdmin(ModelAdmin):
@@ -118,6 +126,32 @@ class ReferencementAdmin(FicheUniqueAdmin):
 @admin.register(Notifications)
 class NotificationsAdmin(FicheUniqueAdmin):
     fields = ["email_alertes", "budget_assistant"]
+
+
+@admin.register(SuiviMarketing)
+class SuiviMarketingAdmin(FicheUniqueAdmin):
+    """Une section par intégration : interrupteur, puis seulement les champs nécessaires."""
+
+    # Phrase valable pour toute la page, affichée une fois au-dessus des sections.
+    change_form_before_template = "contenus/suivi_intro.html"
+    fieldsets = [
+        (
+            "Meta Pixel (Facebook et Instagram)",
+            {"fields": ["meta_actif", "meta_pixel_id"]},
+        ),
+        (
+            "Google Analytics 4",
+            {"fields": ["ga4_actif", "ga4_mesure_id"]},
+        ),
+        (
+            "Google Ads",
+            {"fields": ["ads_actif", "ads_conversion_id", "ads_libelle"]},
+        ),
+        (
+            "TikTok Pixel",
+            {"fields": ["tiktok_actif", "tiktok_pixel_id"]},
+        ),
+    ]
 
 
 class ModifieFilter(admin.SimpleListFilter):

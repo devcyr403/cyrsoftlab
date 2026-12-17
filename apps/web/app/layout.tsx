@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
 import { Launcher } from "@/components/assistant/Launcher";
 import { EffetsSaisonniers } from "@/components/effets/EffetsSaisonniers";
+import { Suivi } from "@/components/suivi/Suivi";
 import { Track } from "@/components/stats/Track";
 import { SITE } from "@/lib/site";
 import { getSite } from "@/lib/site-data";
@@ -66,6 +67,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a href="#contenu" className="cs-skip">
           Aller au contenu
         </a>
+        {/* Avant les pages : le module est initialisé avant les premiers événements (une file d'attente couvre le reste). */}
+        <Suspense fallback={null}>
+          <Suivi />
+        </Suspense>
         {children}
         <Track name="visite" once />
         <Launcher />

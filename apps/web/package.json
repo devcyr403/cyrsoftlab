@@ -11,7 +11,8 @@
     "test:e2e": "playwright test",
     "contenus:export": "tsx scripts/exporter-contenus.ts",
     "contenus:verifier": "tsx scripts/exporter-contenus.ts --verifier",
-    "verifier:appels-internes": "tsx scripts/verifier-appels-internes.ts"
+    "verifier:appels-internes": "tsx scripts/verifier-appels-internes.ts",
+    "suivi:verifier-csp": "tsx scripts/verifier-csp.ts"
   },
   "dependencies": {
     "@cyrsoftlab/tokens": "workspace:*",

@@ -283,6 +283,114 @@ class Notifications(Unique):
         return "Notifications et assistant"
 
 
+# ---------- Suivi marketing ----------
+
+# Ces identifiants sont insérés dans des adresses de script et dans du JavaScript : les formats ci-dessous
+# sont volontairement larges, mais n'admettent aucun caractère qui permettrait de sortir d'une chaîne.
+# \Z (et non $) : « $ » accepterait un saut de ligne final.
+FORMAT_META = RegexValidator(r"^[0-9]{10,20}\Z", "Identifiant du pixel : 10 à 20 chiffres.")
+FORMAT_GA4 = RegexValidator(
+    r"^G-[A-Z0-9]{6,12}\Z", "Identifiant de mesure : G- suivi de 6 à 12 lettres majuscules ou chiffres."
+)
+FORMAT_ADS_ID = RegexValidator(
+    r"^AW-[0-9]{6,12}\Z", "Identifiant de conversion : AW- suivi de 6 à 12 chiffres."
+)
+FORMAT_ADS_LIBELLE = RegexValidator(
+    r"^[A-Za-z0-9_-]{6,40}\Z", "Libellé : 6 à 40 lettres, chiffres, tirets ou tirets bas."
+)
+FORMAT_TIKTOK = RegexValidator(
+    r"^[A-Z0-9]{10,30}\Z", "Identifiant du pixel : 10 à 30 lettres majuscules ou chiffres."
+)
+
+
+class SuiviMarketing(Unique):
+    """
+    Balises de suivi publicitaire et d'audience. Chaque intégration s'active séparément ; le site ne
+    les charge qu'avec l'accord du visiteur. Les identifiants ne sont pas secrets (visibles dans le HTML).
+    """
+
+    meta_actif = models.BooleanField("Meta Pixel actif", default=False)
+    meta_pixel_id = models.CharField(
+        "identifiant du pixel Meta",
+        max_length=20,
+        blank=True,
+        validators=[FORMAT_META],
+        help_text="Dans le Gestionnaire d'événements de Meta, ouvrez votre pixel : l'identifiant est le "
+        "nombre affiché sous son nom. À contrôler ensuite avec l'extension Meta Pixel Helper.",
+    )
+    ga4_actif = models.BooleanField("Google Analytics 4 actif", default=False)
+    ga4_mesure_id = models.CharField(
+        "identifiant de mesure",
+        max_length=20,
+        blank=True,
+        validators=[FORMAT_GA4],
+        help_text="Dans Google Analytics : Administration, Flux de données, votre flux web. L'identifiant "
+        "commence par G-. À contrôler ensuite avec DebugView.",
+    )
+    ads_actif = models.BooleanField("Google Ads actif", default=False)
+    ads_conversion_id = models.CharField(
+        "identifiant de conversion",
+        max_length=20,
+        blank=True,
+        validators=[FORMAT_ADS_ID],
+        help_text="Dans Google Ads : Objectifs, Conversions, votre action de conversion, configuration de la "
+        "balise. L'identifiant commence par AW-.",
+    )
+    ads_libelle = models.CharField(
+        "libellé de conversion",
+        max_length=40,
+        blank=True,
+        validators=[FORMAT_ADS_LIBELLE],
+        help_text="Au même endroit : dans l'extrait fourni, le libellé suit l'identifiant dans send_to "
+        "(AW-123456789/libellé). La conversion part à la confirmation d'une réservation.",
+    )
+    tiktok_actif = models.BooleanField("TikTok Pixel actif", default=False)
+    tiktok_pixel_id = models.CharField(
+        "identifiant du pixel TikTok",
+        max_length=30,
+        blank=True,
+        validators=[FORMAT_TIKTOK],
+        help_text="Dans TikTok Ads Manager : Outils, Événements, votre pixel. L'identifiant est une suite de "
+        "lettres majuscules et de chiffres. À contrôler ensuite avec TikTok Pixel Helper.",
+    )
+
+    class Meta:
+        verbose_name = "suivi marketing"
+        verbose_name_plural = "suivi marketing"
+
+    def __str__(self) -> str:
+        return "Suivi marketing"
+
+    def clean(self) -> None:
+        requis = [
+            ("meta_actif", "meta_pixel_id", "Meta Pixel"),
+            ("ga4_actif", "ga4_mesure_id", "Google Analytics 4"),
+            ("ads_actif", "ads_conversion_id", "Google Ads"),
+            ("ads_actif", "ads_libelle", "Google Ads"),
+            ("tiktok_actif", "tiktok_pixel_id", "TikTok Pixel"),
+        ]
+        erreurs = {
+            champ: f"Obligatoire pour activer {nom}."
+            for actif, champ, nom in requis
+            if getattr(self, actif) and not getattr(self, champ)
+        }
+        if erreurs:
+            raise ValidationError(erreurs)
+
+    def configuration(self) -> dict:
+        """Intégrations actives et complètes, telles que le site les lit."""
+        out: dict = {}
+        if self.meta_actif and self.meta_pixel_id:
+            out["meta"] = {"pixel_id": self.meta_pixel_id}
+        if self.ga4_actif and self.ga4_mesure_id:
+            out["ga4"] = {"mesure_id": self.ga4_mesure_id}
+        if self.ads_actif and self.ads_conversion_id and self.ads_libelle:
+            out["ads"] = {"conversion_id": self.ads_conversion_id, "libelle": self.ads_libelle}
+        if self.tiktok_actif and self.tiktok_pixel_id:
+            out["tiktok"] = {"pixel_id": self.tiktok_pixel_id}
+        return out
+
+
 # ---------- Textes du site ----------
 
 

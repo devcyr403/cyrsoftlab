@@ -196,6 +196,12 @@ def sidebar() -> dict:
                         admin_only=True,
                     ),
                     _item(
+                        "Suivi marketing",
+                        "ads_click",
+                        "admin:contenus_suivimarketing_changelist",
+                        admin_only=True,
+                    ),
+                    _item(
                         "Notifications et assistant",
                         "notifications",
                         "admin:contenus_notifications_changelist",

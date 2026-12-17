@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { whatsappLink } from "@/lib/site";
 import { getSite, RESEAUX } from "@/lib/site-data";
+import { GererCookies } from "./suivi/GererCookies";
 
 /** Pied de page : coordonnées et réseaux (affichés seulement s'ils sont renseignés), solutions, liens légaux. */
 export async function SiteFooter() {
@@ -87,6 +88,7 @@ export async function SiteFooter() {
             {contenus.conditions.titre}
           </Link>
         ) : null}
+        {Object.keys(parametres.suivi).length ? <GererCookies className={link} /> : null}
         <span className="body-s text-ink-muted">© {identite.nom}</span>
         <span className="body-s text-ink-muted">{t.mention_demo}</span>
       </div>
