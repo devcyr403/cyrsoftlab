@@ -821,3 +821,15 @@ Les seuils de `isCapableMobile` ne peuvent se fixer que sur des appareils réels
 Comment s'en servir : ouvrir `https://cyrsoftlab.com/?diag3d` sur l'appareil, descendre jusqu'à la scène du téléphone, attendre une dizaine de secondes, puis faire une capture d'écran. Si la 3D n'est pas lancée d'office, toucher « Version 3D » : la mesure se fait aussi dans ce cas, ce qui renseigne les appareils jugés non capables.
 
 Vérifié dans Chromium avec un profil capable simulé : le panneau s'affiche, le délai se mesure, il est absent sans le paramètre. Les images par seconde relevées en local (rendu logiciel) n'ont aucune valeur. Les seuils eux-mêmes restent inchangés tant qu'il n'y a pas de mesures réelles.
+
+## 17 décembre 2026 : 3D d'office sur iPhone seulement
+
+Décision de Dev, d'après les essais avec `?diag3d` sur un iPhone réel (iOS 18, Safari) et des simulations.
+
+- L'iPhone annonce 4 cœurs, sans mémoire ni type de connexion. L'ancien seuil (6 cœurs) l'écartait, comme il écarterait probablement tous les iPhone : à confirmer sur un second modèle. La 3D demandée par le bouton s'est affichée en 1,5 s, rendu correct.
+- `isCapableMobile` ne retient plus que l'iPhone (agent utilisateur), sauf s'il annonce 2 cœurs ou l'économie de données (`isWeakDevice`). Sur Android, la version légère est la valeur par défaut, avec le bouton « Version 3D ». Il n'y a pas de signal fiable pour trier les Android, et aucun n'a pu être essayé.
+- Simulation Chromium avec GPU réel (profil Pixel 7, processeur ralenti 4× et 6×) : 60 images/s partout, seul le chargement ralentit (2,4 s à 6×). Cela mesure le coût processeur, pas celui d'un GPU d'Android moyen de gamme.
+
+Limite : les images par seconde sur l'iPhone n'ont pas été relevées (la capture est partie avant la fin des 5 secondes de mesure). Le choix repose sur le rendu correct et sur la puissance habituelle des GPU d'iPhone. À contrôler avec une nouvelle capture de `?diag3d` après « Version 3D » : attendre 10 secondes sans faire défiler.
+
+Vérifié en local (Chromium, GPU réel) : iPhone à 4 cœurs, 3D d'office ; iPhone à 2 cœurs, version légère ; Android à 8 cœurs et 8 Go, version légère.

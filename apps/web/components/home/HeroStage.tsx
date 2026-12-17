@@ -17,18 +17,15 @@ function isWeakDevice(): boolean {
 }
 
 /**
- * Mobile « capable » : la 3D s'y charge d'office. Critères volontairement stricts, parce que la cible est
- * souvent un Android moyen de gamme en 3G : au moins 6 cœurs, 8 Go ou plus quand l'appareil le dit (Safari ne le dit
- * pas : on se fie aux cœurs), pas d'économie de données, et une connexion 4g quand le navigateur la mesure.
- * Tous les autres mobiles gardent la version légère, et le bouton « Version 3D » reste disponible.
+ * Mobile où la 3D se charge d'office : l'iPhone seulement. Ses GPU sont homogènes et solides, et Safari n'annonce ni
+ * mémoire ni connexion, donc aucun critère ne permettrait de trier les iPhone entre eux ; un iPhone ancien
+ * (2 cœurs annoncés) ou en économie de données reste écarté par isWeakDevice. Sur Android, les appareils vont du
+ * très modeste au haut de gamme sans signal fiable : la version légère est la valeur par défaut, et le bouton
+ * « Version 3D » reste disponible. Décision de Dev, d'après des mesures sur iPhone réel (voir docs/journal.md).
  */
 function isCapableMobile(): boolean {
   if (isWeakDevice()) return false;
-  const nav = navigator as Navigator & { deviceMemory?: number; connection?: { effectiveType?: string } };
-  if ((nav.hardwareConcurrency || 0) < 6) return false;
-  if (nav.deviceMemory !== undefined && nav.deviceMemory < 8) return false;
-  const type = nav.connection?.effectiveType;
-  return type === undefined || type === "4g";
+  return /iPhone/.test(navigator.userAgent);
 }
 
 function hasWebGL(): boolean {
@@ -42,7 +39,7 @@ function hasWebGL(): boolean {
 
 /**
  * Scène de l'ouverture. La version légère (CSS) est rendue par le serveur et occupe l'emplacement réservé ;
- * la 3D se charge après le premier affichage sur ordinateur et sur les mobiles capables (voir isCapableMobile), et
+ * la 3D se charge après le premier affichage sur ordinateur et sur iPhone (voir isCapableMobile), et
  * remplace la version légère une fois prête. Ailleurs, elle ne se charge qu'à la demande (bouton « Version 3D »).
  */
 export function HeroStage() {
