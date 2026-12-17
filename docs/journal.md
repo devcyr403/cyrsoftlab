@@ -776,3 +776,13 @@ Point de départ : quatre captures d'un iPhone (Safari, 420 × 912) et une criti
 
 - Regarder la branche sur un iPhone et un Android modeste, puis décider de la fusion.
 - Décision de Dev : garder la neige sur tablette ou la remplacer aussi par les braises.
+
+## 17 décembre 2026 : 3D par défaut sur les mobiles capables (branche `lot-9/3d-mobile`)
+
+Le lot 9 avait masqué le bouton « Version 3D » sur mobile : la 3D n'y était plus accessible du tout. Correction, à la demande de Dev :
+
+- Le bouton « Version 3D » / « Version légère » est de retour sur mobile.
+- La 3D se charge d'office sur un mobile « capable » (`isCapableMobile` dans `HeroStage.tsx`) : au moins 6 cœurs, 8 Go ou plus quand le navigateur annonce la mémoire (Safari ne l'annonce pas : on se fie aux cœurs), pas d'économie de données, connexion 4g quand elle est mesurée, WebGL disponible, mouvement non réduit. Les autres mobiles gardent la version légère.
+- Les critères sont volontairement stricts (cible : Android moyen de gamme en 3G). Ils sont à ajuster après des essais sur de vrais appareils.
+
+Vu dans Chromium avec un profil capable simulé (rendu logiciel, 420 × 800) : le téléphone se déplie, les écrans sont lisibles en Jour et en Nuit. Non vu sur un vrai GPU, ni sur iPhone. Aucun test automatique de la 3D mobile (le rendu logiciel de la CI est trop lent pour s'y fier). Le poids de la scène 3D téléchargée sur mobile n'a pas été mesuré.

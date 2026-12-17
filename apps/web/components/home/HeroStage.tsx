@@ -15,6 +15,21 @@ function isWeakDevice(): boolean {
   );
 }
 
+/**
+ * Mobile « capable » : la 3D s'y charge d'office. Critères volontairement stricts, parce que la cible est
+ * souvent un Android moyen de gamme en 3G : au moins 6 cœurs, 8 Go ou plus quand l'appareil le dit (Safari ne le dit
+ * pas : on se fie aux cœurs), pas d'économie de données, et une connexion 4g quand le navigateur la mesure.
+ * Tous les autres mobiles gardent la version légère, et le bouton « Version 3D » reste disponible.
+ */
+function isCapableMobile(): boolean {
+  if (isWeakDevice()) return false;
+  const nav = navigator as Navigator & { deviceMemory?: number; connection?: { effectiveType?: string } };
+  if ((nav.hardwareConcurrency || 0) < 6) return false;
+  if (nav.deviceMemory !== undefined && nav.deviceMemory < 8) return false;
+  const type = nav.connection?.effectiveType;
+  return type === undefined || type === "4g";
+}
+
 function hasWebGL(): boolean {
   try {
     const c = document.createElement("canvas");
@@ -26,8 +41,8 @@ function hasWebGL(): boolean {
 
 /**
  * Scène de l'ouverture. La version légère (CSS) est rendue par le serveur et occupe l'emplacement réservé ;
- * la 3D se charge après le premier affichage sur ordinateur, quand l'appareil s'y prête, et la remplace une fois
- * prête. Sur mobile, elle ne se charge qu'à la demande (bouton « Version 3D »).
+ * la 3D se charge après le premier affichage sur ordinateur et sur les mobiles capables (voir isCapableMobile), et
+ * remplace la version légère une fois prête. Ailleurs, elle ne se charge qu'à la demande (bouton « Version 3D »).
  */
 export function HeroStage() {
   const { sector, activeTools } = usePlan();
@@ -45,9 +60,10 @@ export function HeroStage() {
     const handle = idle(() => {
       const gl = hasWebGL();
       setWebgl(gl);
-      // 3D automatique sur ordinateur seulement ; sur mobile, elle reste disponible par le bouton.
+      // 3D automatique sur ordinateur, et sur les mobiles capables ; sinon elle reste disponible par le bouton.
       const desktop = window.matchMedia("(min-width: 768px) and (pointer: fine)").matches;
-      setWant3d(gl && desktop && !isWeakDevice() && location.hash !== "#version-legere");
+      const adapte = desktop ? !isWeakDevice() : isCapableMobile();
+      setWant3d(gl && adapte && location.hash !== "#version-legere");
     });
     const onHash = () => {
       if (location.hash === "#version-legere") setWant3d(false);
@@ -86,7 +102,7 @@ export function HeroStage() {
       {webgl && !reduced ? (
         <button
           type="button"
-          className="cs-btn cs-btn--glass cs-btn--sm cs-focusable absolute bottom-0 right-0 z-10 max-md:hidden"
+          className="cs-btn cs-btn--glass cs-btn--sm cs-focusable absolute bottom-0 right-0 z-10"
           onClick={() => {
             setWant3d((v) => !v);
             setReady(false);
