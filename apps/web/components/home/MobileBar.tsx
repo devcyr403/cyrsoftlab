@@ -25,7 +25,7 @@ export function MobileBar({ label, planLabel }: { label: string; planLabel: stri
       else if (visible.has("top") || visible.has("conclusion")) setMode("compact");
       else setMode("full");
     };
-    const suivre = (ids: string[], options?: IntersectionObserverInit) => {
+    const suivre = (ids: string[]) => {
       const cibles = ids.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => Boolean(el));
       const io = new IntersectionObserver((entries) => {
         for (const e of entries) {
@@ -33,13 +33,14 @@ export function MobileBar({ label, planLabel }: { label: string; planLabel: stri
           else visible.delete(e.target.id);
         }
         update();
-      }, options);
+      });
       cibles.forEach((c) => io.observe(c));
       return io;
     };
-    // La zone de travail compte quand elle occupe le haut de l'écran : le résumé du plan ne cache pas le titre du chapitre.
+    // Dès qu'une partie de la zone de travail est à l'écran, la barre montre le plan : le retour d'un clic sur un outil
+    // doit rester visible, quelle que soit la position de la carte dans l'écran (la barre est en bas, elle ne cache pas le titre).
     const chapitres = suivre(["top", "conclusion"]);
-    const travail = suivre(["etabli-travail"], { rootMargin: "0px 0px -45% 0px" });
+    const travail = suivre(["etabli-travail"]);
     return () => {
       chapitres.disconnect();
       travail.disconnect();
