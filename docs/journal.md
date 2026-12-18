@@ -833,3 +833,24 @@ Décision de Dev, d'après les essais avec `?diag3d` sur un iPhone réel (iOS 18
 Limite : les images par seconde sur l'iPhone n'ont pas été relevées (la capture est partie avant la fin des 5 secondes de mesure). Le choix repose sur le rendu correct et sur la puissance habituelle des GPU d'iPhone. À contrôler avec une nouvelle capture de `?diag3d` après « Version 3D » : attendre 10 secondes sans faire défiler.
 
 Vérifié en local (Chromium, GPU réel) : iPhone à 4 cœurs, 3D d'office ; iPhone à 2 cœurs, version légère ; Android à 8 cœurs et 8 Go, version légère.
+
+## 18 décembre 2026 : 3D d'office sur iPhone en production, mesures sur iPhone réel
+
+La règle « 3D d'office sur iPhone seulement » (PR #43, `be80bf4`) est en ligne. Mesures relevées avec `?diag3d` sur un iPhone réel (iOS 18, Safari, modèle non noté, onglet privé, batterie à 90 %), sans toucher « Version 3D » :
+
+| Mesure | Valeur |
+| --- | --- |
+| Cœurs annoncés | 4 (mémoire et connexion non annoncées) |
+| Jugé capable, 3D demandée | oui, oui |
+| Délai jusqu'à la 3D | 406 ms |
+| Images par seconde, moyenne sur 5 s | 55 |
+| Images par seconde, pire valeur | 15 |
+| Images de plus de 33 ms | 2 (sur 275 environ) |
+
+La moyenne est correcte et le pire cas est un accroc isolé, sans doute la préparation des shaders au démarrage (non vérifié). Le rendu est correct. Les seuils ne changent pas.
+
+Limites : un seul iPhone, dont le modèle n'est pas connu (l'iOS 18 exige au moins un iPhone XS). Le mode économie d'énergie n'a pas été essayé ; Safari y limite l'affichage à 30 images/s. Aucune mesure sur Android : la version légère y reste la valeur par défaut.
+
+Vérifié en ligne avec Chromium (GPU réel) : iPhone à 4 cœurs, 3D d'office ; Android à 8 cœurs et 8 Go, version légère. Le cas de l'iPhone à 2 cœurs n'a pas pu être revérifié en ligne (deux essais expirés sur le poste de test, le site répondait normalement) ; il a été vérifié en local avant le déploiement.
+
+Reste : mesurer un second iPhone et un Android quand un appareil sera disponible, et essayer le mode économie d'énergie.
