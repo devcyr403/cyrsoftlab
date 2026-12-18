@@ -856,3 +856,23 @@ Limites : un seul iPhone, dont le modèle n'est pas connu (l'iOS 18 exige au moi
 Vérifié en ligne avec Chromium (GPU réel) : iPhone à 4 cœurs, 3D d'office ; Android à 8 cœurs et 8 Go, version légère. Le cas de l'iPhone à 2 cœurs n'a pas pu être revérifié en ligne (deux essais expirés sur le poste de test, le site répondait normalement) ; il a été vérifié en local avant le déploiement.
 
 Reste : mesurer un second iPhone et un Android quand un appareil sera disponible, et essayer le mode économie d'énergie.
+
+## 18 décembre 2026 : Tailwind 4.3.5 en production (main ae1e75e)
+
+Le serveur passe de `a1cfd43` à `ae1e75e`. Entre les deux : PR #37 de Dependabot (`tailwindcss` et `@tailwindcss/turbopack` de 4.3.3 à 4.3.5, versions correctives) et des entrées de journal. L'API, Caddy, le `.env` et les migrations ne sont pas touchés. La CI de `main` est verte sur `ae1e75e`.
+
+Les quatre branches laissées par les PR de Dependabot fusionnées le 17 décembre (#7, #8, #10, #13) ont été supprimées sur GitHub : elles ne contenaient aucun commit absent de `main`. GitHub ne les avait pas supprimées seul, l'option « Automatically delete head branches » du dépôt semble désactivée (non vérifié dans les réglages).
+
+- `git pull --ff-only` dans `~/cyrsoftlab`.
+- Image précédente gardée sous le tag `cyrsoftlab-web:avant-tailwind`.
+- Build de l'image `web` en tâche détachée, puis `up -d --no-deps --wait web` : conteneur `healthy`.
+
+Erreur pendant le déploiement : le premier build a été lancé sans `--build-arg NEXT_PUBLIC_SITE_URL=https://cyrsoftlab.com`. Le site a servi un sitemap pointant sur `http://localhost:3000` pendant environ 25 minutes. Le build a été refait avec l'argument et le conteneur redémarré. Pour éviter que cela se reproduise, la valeur pourrait être lue depuis le `.env` dans `docker-compose.prod.yml` (non fait).
+
+Retour arrière : retaguer `cyrsoftlab-web:avant-tailwind` en `ghcr.io/devcyr403/cyrsoftlab-web:latest`, puis `up -d --no-deps web`.
+
+### Vérifié
+
+- `/`, `/reserver`, `/confidentialite`, `/mentions-legales`, `/solutions/restauration` et `/api/health` : 200. `/interne/erreur-test` : 404.
+- Sitemap et `robots.txt` pointent sur `https://cyrsoftlab.com` ; aucune mention de `localhost:3000` dans l'accueil.
+- Chromium (Playwright), mode Jour, sur `/`, `/reserver` et `/confidentialite` : styles appliqués (fond, police Geist, tailles des titres), aucune erreur dans la console. Mode Nuit non revérifié.
