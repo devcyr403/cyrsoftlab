@@ -740,7 +740,7 @@ Fermées, avec un commentaire sur chaque PR :
 
 PR #36 : `.github/dependabot.yml` ignore désormais les versions majeures de `typescript`, `@types/node`, `node` et `postgres`, et les versions majeures et mineures de `python`.
 
-CI de `main` après ces fusions, vérifiée le 18 décembre : verte sur tous les commits terminés depuis le 17 décembre 10 h (40 passages), jusqu'au dernier, `e490410`. Quatre passages ont été annulés (`1bc19a3`, `c8c1242`, `b9326ea`, `c163e1c`, fusions des PR #36, #7, #8 et #10 à quelques secondes d'écart) : chaque nouveau passage sur `main` annule le précédent, et celui de `a2c8c9f`, qui les contient tous, est vert.
+CI de `main` après ces fusions, vérifiée le 18 décembre : verte sur tous les commits terminés depuis le 17 décembre 10 h (40 passages), jusqu'à `e490410`. Revérifiée ensuite sur `a1cfd43` (PR #46) : verte ; le passage de `e1d9790` (PR #45) avait été annulé par celui-ci, qui le contient. Quatre passages ont été annulés (`1bc19a3`, `c8c1242`, `b9326ea`, `c163e1c`, fusions des PR #36, #7, #8 et #10 à quelques secondes d'écart) : chaque nouveau passage sur `main` annule le précédent, et celui de `a2c8c9f`, qui les contient tous, est vert.
 
 ### Reste
 
